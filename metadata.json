@@ -1,0 +1,6 @@
+{
+  "name": "VOSCOMO",
+  "description": "High-Tier Cinema. Elite Photography. Avant-Garde Digital Design. Official digital flagship of VOSCOMO.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

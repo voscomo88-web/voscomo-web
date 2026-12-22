@@ -1,0 +1,35 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.uid == 'YOUR_ADMIN_UID' ||
+        (
+          request.auth.token.email_verified == true &&
+          request.auth.token.email == 'muneneian17a@gmail.com'
+        )
+      );
+    }
+
+    // Public can view & play uploaded media; only the authenticated admin can upload or delete
+    match /gallery/{userId}/{fileName} {
+      allow read: if true;
+
+      allow create, update: if isAdmin()
+        && request.auth.uid == userId
+        && request.resource != null
+        && (
+          (request.resource.contentType.matches('image/(jpeg|jpg|png|webp|avif|gif)') && request.resource.size <= 20 * 1024 * 1024) ||
+          (request.resource.contentType.matches('video/(mp4|quicktime|webm|x-m4v)') && request.resource.size <= 150 * 1024 * 1024)
+        );
+
+      allow delete: if isAdmin() && request.auth.uid == userId;
+    }
+
+    // Deny everything else by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "MediaPost": {
+      "title": "MediaPost",
+      "description": "Publicly readable photo or video post uploaded by the VOSCOMO studio admin to Firebase Storage and indexed in Firestore.",
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "type": "string",
+          "enum": ["image", "video"],
+          "description": "Whether the media file is a photograph or video."
+        },
+        "mediaUrl": {
+          "type": "string",
+          "maxLength": 1500,
+          "pattern": "^https://",
+          "description": "Firebase Storage HTTPS download URL."
+        },
+        "storagePath": {
+          "type": "string",
+          "maxLength": 400,
+          "pattern": "^gallery/",
+          "description": "Object path inside Firebase Storage bucket."
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1500,
+          "description": "Editorial caption describing the photo or video."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Optional short title for the gallery item."
+        },
+        "division": {
+          "type": "string",
+          "enum": ["videography", "photography", "digitalDesign", "creativeDirection"],
+          "description": "Target VOSCOMO division showcase."
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Division category tag."
+        },
+        "aspect": {
+          "type": "string",
+          "enum": ["landscape", "portrait", "square"],
+          "description": "Natural media aspect framing."
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the studio admin."
+        },
+        "createdAtMs": {
+          "type": "number",
+          "description": "Unix epoch ms fallback used alongside createdAt server timestamp."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore serverTimestamp() creation instant."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the post is published in the public gallery."
+        }
+      },
+      "required": [
+        "mediaType",
+        "mediaUrl",
+        "storagePath",
+        "caption",
+        "division",
+        "category",
+        "authorUid",
+        "createdAt",
+        "createdAtMs",
+        "published"
+      ]
+    }
+  },
+  "firestore": {
+    "/mediaPosts/{postId}": {
+      "schema": { "$ref": "#/entities/MediaPost" },
+      "description": "Publicly readable studio media feed ordered newest-first; writes and deletes restricted exclusively to the studio admin."
+    }
+  }
+}

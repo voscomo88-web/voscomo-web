@@ -1,0 +1,153 @@
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import {
+  normalizeRoute,
+  resolveTransitionDirection,
+  VOSCOMO_ROUTES,
+  type TransitionDirection,
+  type VoscomoRoute,
+} from '../lib/navigation';
+import type { ServiceInquiryType } from '../lib/contact';
+
+interface RouterContextValue {
+  route: VoscomoRoute;
+  direction: TransitionDirection;
+  transitionKey: number;
+  navigate: (to: VoscomoRoute) => void;
+  inquiryOpen: boolean;
+  inquiryService: ServiceInquiryType;
+  inquiryContextNote: string;
+  openInquiryDrawer: (service?: ServiceInquiryType, contextNote?: string) => void;
+  closeInquiryDrawer: () => void;
+}
+
+const RouterContext = createContext<RouterContextValue | null>(null);
+
+export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [route, setRoute] = useState<VoscomoRoute>(() =>
+    typeof window !== 'undefined' ? normalizeRoute(window.location.pathname) : '/studio',
+  );
+  const [direction, setDirection] = useState<TransitionDirection>('none');
+  const [transitionKey, setTransitionKey] = useState(0);
+  const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [inquiryService, setInquiryService] = useState<ServiceInquiryType>('general');
+  const [inquiryContextNote, setInquiryContextNote] = useState('');
+  const routeRef = useRef(route);
+  routeRef.current = route;
+
+  useEffect(() => {
+    const meta = VOSCOMO_ROUTES[route];
+    if (!meta) return;
+
+    document.title = meta.title;
+    const canonicalUrl = `${window.location.origin}${route === '/' ? '/' : route}`;
+
+    const setMetaTag = (attr: 'name' | 'property', key: string, value: string) => {
+      let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', value);
+    };
+
+    setMetaTag('name', 'description', meta.description);
+    setMetaTag(
+      'name',
+      'robots',
+      meta.robots === 'index, follow'
+        ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+        : meta.robots,
+    );
+    setMetaTag('property', 'og:title', meta.title);
+    setMetaTag('property', 'og:description', meta.description);
+    setMetaTag('property', 'og:url', canonicalUrl);
+    setMetaTag('name', 'twitter:title', meta.title);
+    setMetaTag('name', 'twitter:description', meta.description);
+
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', canonicalUrl);
+  }, [route]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const next = normalizeRoute(window.location.pathname);
+      const dir = resolveTransitionDirection(routeRef.current, next);
+      setDirection(dir);
+      setTransitionKey((k) => k + 1);
+      setRoute(next);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigate = useCallback((to: VoscomoRoute) => {
+    const target = normalizeRoute(to);
+    const current = routeRef.current;
+    if (target === current) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const dir = resolveTransitionDirection(current, target);
+    const applyRoute = () => {
+      window.history.pushState({ route: target }, '', target);
+      setDirection(dir);
+      setTransitionKey((k) => k + 1);
+      setRoute(target);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+
+    applyRoute();
+  }, []);
+
+  const openInquiryDrawer = useCallback(
+    (service: ServiceInquiryType = 'general', contextNote = '') => {
+      setInquiryService(service);
+      setInquiryContextNote(contextNote);
+      setInquiryOpen(true);
+    },
+    [],
+  );
+
+  const closeInquiryDrawer = useCallback(() => {
+    setInquiryOpen(false);
+  }, []);
+
+  return (
+    <RouterContext.Provider
+      value={{
+        route,
+        direction,
+        transitionKey,
+        navigate,
+        inquiryOpen,
+        inquiryService,
+        inquiryContextNote,
+        openInquiryDrawer,
+        closeInquiryDrawer,
+      }}
+    >
+      {children}
+    </RouterContext.Provider>
+  );
+};
+
+export function useVoscomoRouter(): RouterContextValue {
+  const ctx = useContext(RouterContext);
+  if (!ctx) throw new Error('useVoscomoRouter must be used inside RouterProvider');
+  return ctx;
+}

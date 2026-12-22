@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything unless explicitly allowed below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Replace YOUR_ADMIN_UID with your User UID from:
+    // Firebase Console -> Authentication -> Users
+    // Or verify your admin email address to authenticate via verified email claim.
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.uid == 'YOUR_ADMIN_UID' ||
+        (
+          request.auth.token.email_verified == true &&
+          request.auth.token.email == 'muneneian17a@gmail.com'
+        )
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMediaPost(data) {
+      return data.keys().hasAll([
+          'mediaType',
+          'mediaUrl',
+          'storagePath',
+          'caption',
+          'division',
+          'category',
+          'authorUid',
+          'createdAt',
+          'createdAtMs',
+          'published'
+        ])
+        && data.keys().hasOnly([
+          'mediaType',
+          'mediaUrl',
+          'storagePath',
+          'caption',
+          'title',
+          'division',
+          'category',
+          'aspect',
+          'authorUid',
+          'createdAt',
+          'createdAtMs',
+          'published'
+        ])
+        && data.mediaType in ['image', 'video']
+        && data.mediaUrl is string && data.mediaUrl.size() >= 10 && data.mediaUrl.size() <= 1500 && data.mediaUrl.matches('^https://[a-zA-Z0-9.-]+/.*')
+        && data.storagePath is string && data.storagePath.size() >= 8 && data.storagePath.size() <= 400 && data.storagePath.matches('^gallery/[a-zA-Z0-9_\\-]+/[a-zA-Z0-9._\\-]+$') && !data.storagePath.matches('.*\\.\\..*')
+        && data.caption is string && data.caption.size() >= 2 && data.caption.size() <= 1500
+        && (!('title' in data) || (data.title is string && data.title.size() <= 140))
+        && data.division in ['videography', 'photography', 'digitalDesign', 'creativeDirection']
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
+        && (!('aspect' in data) || (data.aspect in ['landscape', 'portrait', 'square']))
+        && data.authorUid is string && data.authorUid.size() <= 128 && data.authorUid == request.auth.uid
+        && data.createdAt is timestamp
+        && (data.createdAtMs is int || data.createdAtMs is float) && data.createdAtMs >= 0 && data.createdAtMs <= 4102444800000
+        && data.published is bool;
+    }
+
+    // Public gallery posts: visitors can read & view newest-first; ONLY admin can create, update, or delete
+    match /mediaPosts/{postId} {
+      allow get: if isValidId(postId);
+      allow list: if true;
+
+      allow create: if isAdmin()
+        && isValidId(postId)
+        && isValidMediaPost(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(postId)
+        && isValidMediaPost(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().authorUid == existing().authorUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['caption', 'title', 'category', 'division', 'published']);
+
+      allow delete: if isAdmin() && isValidId(postId);
+    }
+  }
+}
