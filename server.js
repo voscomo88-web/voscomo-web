@@ -1619,8 +1619,8 @@ function createRateLimiter(options) {
   };
 }
 function buildCspHeader(options) {
-  const scriptSrc = options.isProd ? "script-src 'self'" : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
-  const connectSrc = options.isProd ? "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://*.firebasestorage.app https://firebasestorage.googleapis.com https://*.cloudfunctions.net" : "connect-src 'self' ws: wss: https://fonts.googleapis.com https://fonts.gstatic.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://*.firebasestorage.app https://firebasestorage.googleapis.com https://*.cloudfunctions.net";
+  const scriptSrc = options.isProd ? "script-src 'self' https://www.googletagmanager.com" : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com";
+  const connectSrc = options.isProd ? "connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://fonts.googleapis.com https://fonts.gstatic.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://*.firebasestorage.app https://firebasestorage.googleapis.com https://*.cloudfunctions.net" : "connect-src 'self' ws: wss: https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://fonts.googleapis.com https://fonts.gstatic.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://*.firebasestorage.app https://firebasestorage.googleapis.com https://*.cloudfunctions.net";
   const frameAncestors = options.allowPreviewIframe ? "frame-ancestors 'self' https://aistudio.google.com https://*.google.com" : "frame-ancestors 'none'";
   const directives = [
     "default-src 'self'",
@@ -1650,6 +1650,7 @@ var IS_PROD = process.env.NODE_ENV === "production";
 var ALLOW_PREVIEW_IFRAME = !IS_PROD && process.env.DISABLE_HMR === "true" && process.env.ALLOW_PREVIEW_IFRAME !== "false";
 var DATA_DIR = path.resolve(process.cwd(), ".voscomo-data");
 var STORE_PATH = path.join(DATA_DIR, "store.json");
+var EXPORT_ZIP_PATH = path.resolve(process.cwd(), ".export", "voscomo-project.zip");
 function getConfiguredLegacyAdminPasscode() {
   const value = process.env.VOSCOMO_ADMIN_PASSCODE?.trim() ?? "";
   return value.length >= 8 ? value : null;
@@ -1770,6 +1771,11 @@ var adminMutationLimiter = createRateLimiter({
   maxRequests: 30,
   maxEntries: 1e3
 });
+var downloadLimiter = createRateLimiter({
+  windowMs: 6e4,
+  maxRequests: 10,
+  maxEntries: 1e3
+});
 function createRateLimitMiddleware(limiter, message) {
   return (req, res, next) => {
     const key = req.ip || req.socket.remoteAddress || "unknown";
@@ -1799,6 +1805,10 @@ var enforceAuthRateLimit = createRateLimitMiddleware(
 var enforceAdminMutationRateLimit = createRateLimitMiddleware(
   adminMutationLimiter,
   "Too many admin update requests. Please slow down."
+);
+var enforceDownloadRateLimit = createRateLimitMiddleware(
+  downloadLimiter,
+  "Too many download requests. Please wait a moment before trying again."
 );
 async function startServer() {
   const app = express();
@@ -1953,6 +1963,20 @@ ${urls}
   });
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", brand: "VOSCOMO" });
+  });
+  app.get("/api/download-zip", enforceDownloadRateLimit, (_req, res) => {
+    if (!fs.existsSync(EXPORT_ZIP_PATH)) {
+      res.status(404).json({ error: "Project archive is not available." });
+      return;
+    }
+    res.setHeader("Content-Type", "application/zip");
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.download(EXPORT_ZIP_PATH, "voscomo-project.zip", (err) => {
+      if (err && !res.headersSent) {
+        res.status(500).json({ error: "Unable to send project archive." });
+      }
+    });
   });
   app.get("/api/content", (_req, res) => {
     const store = loadStore();

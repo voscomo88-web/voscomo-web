@@ -391,10 +391,11 @@ test('Security utilities enforce CORS allowlist, bounded rate limiting, XML esca
   assert.equal(isSafeGalleryStoragePath('gallery/uid_123/../secret.jpg'), false);
   assert.equal(isSafeGalleryStoragePath('other/uid_123/photo.jpg'), false);
 
-  // Production CSP removes unsafe-eval, locks down framing/objects, and upgrades HTTP requests
+  // Production CSP removes unsafe-eval/unsafe-inline from script-src, allows HTTPS GA4, locks down framing/objects, and upgrades HTTP requests
   const prodCsp = buildCspHeader({ isProd: true, allowPreviewIframe: false });
   assert.ok(!prodCsp.includes("'unsafe-eval'"));
-  assert.ok(prodCsp.includes("script-src 'self'"));
+  assert.ok(prodCsp.includes("script-src 'self' https://www.googletagmanager.com"));
+  assert.ok(prodCsp.includes('https://www.google-analytics.com'));
   assert.ok(prodCsp.includes("object-src 'none'"));
   assert.ok(prodCsp.includes("base-uri 'self'"));
   assert.ok(prodCsp.includes("form-action 'self'"));
