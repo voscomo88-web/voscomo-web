@@ -1,22 +1,69 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { RouterProvider, useVoscomoRouter } from './context/RouterContext';
 import { StudioDataProvider } from './context/StudioDataContext';
 import { IntroAudioProvider, useIntroAudio } from './context/IntroAudioContext';
-import { StatueIntro } from './components/statue-intro/StatueIntro';
 import { Navbar } from './components/navigation/Navbar';
 import { Footer } from './components/footer/Footer';
 import { InquiryDrawer } from './components/contact/InquiryDrawer';
 import { VoscomoTransition } from './components/transitions/VoscomoTransition';
 import { HomePage } from './pages/HomePage';
-import { MotionPage } from './pages/MotionPage';
-import { StillPage } from './pages/StillPage';
-import { DesignPage } from './pages/DesignPage';
-import { CreativeDirectionPage } from './pages/CreativeDirectionPage';
-import { UniversePage } from './pages/UniversePage';
-import { FashionPage } from './pages/FashionPage';
-import { JournalPage } from './pages/JournalPage';
-import { ContactPage } from './pages/ContactPage';
-import { AdminPage } from './pages/AdminPage';
+
+const StatueIntro = lazy(() =>
+  import('./components/statue-intro/StatueIntro').then((m) => ({ default: m.StatueIntro })),
+);
+const MotionPage = lazy(() =>
+  import('./pages/MotionPage').then((m) => ({ default: m.MotionPage })),
+);
+const StillPage = lazy(() =>
+  import('./pages/StillPage').then((m) => ({ default: m.StillPage })),
+);
+const DesignPage = lazy(() =>
+  import('./pages/DesignPage').then((m) => ({ default: m.DesignPage })),
+);
+const CreativeDirectionPage = lazy(() =>
+  import('./pages/CreativeDirectionPage').then((m) => ({ default: m.CreativeDirectionPage })),
+);
+const UniversePage = lazy(() =>
+  import('./pages/UniversePage').then((m) => ({ default: m.UniversePage })),
+);
+const FashionPage = lazy(() =>
+  import('./pages/FashionPage').then((m) => ({ default: m.FashionPage })),
+);
+const JournalPage = lazy(() =>
+  import('./pages/JournalPage').then((m) => ({ default: m.JournalPage })),
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
+);
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })),
+);
+
+const IntroShellFallback: React.FC = () => (
+  <div
+    className="fixed inset-0 z-50 bg-[#020203] flex flex-col items-center justify-center px-6"
+    data-testid="intro-3d-loader"
+    aria-live="polite"
+  >
+    <span className="font-display font-extrabold uppercase text-white tracking-[0.26em] text-lg sm:text-xl">
+      VOSCOMO
+    </span>
+    <div className="mt-5 w-36 sm:w-44 h-[2px] bg-white/15 overflow-hidden">
+      <div className="voscomo-loader-bar h-full w-1/2 bg-[#FF4D00]" />
+    </div>
+    <span className="mt-3 text-[10px] tracking-[0.22em] uppercase text-white/50">
+      Loading 3D Experience
+    </span>
+  </div>
+);
+
+const RouteLoadingFallback: React.FC = () => (
+  <div className="min-h-[60vh] bg-[#0B0B0B] flex flex-col items-center justify-center px-6">
+    <div className="w-28 h-[2px] bg-white/15 overflow-hidden">
+      <div className="voscomo-loader-bar h-full w-1/2 bg-[#FF4D00]" />
+    </div>
+  </div>
+);
 
 function shouldSkipIntroOnLoad(): boolean {
   if (typeof window === 'undefined') return true;
@@ -77,13 +124,17 @@ const FlagshipShell: React.FC<FlagshipShellProps> = ({ showIntro, setShowIntro }
 
   return (
     <>
-      {showIntro && <StatueIntro onComplete={() => setShowIntro(false)} />}
+      {showIntro && (
+        <Suspense fallback={<IntroShellFallback />}>
+          <StatueIntro onComplete={() => setShowIntro(false)} />
+        </Suspense>
+      )}
 
       <div className="min-h-screen flex flex-col bg-[#0B0B0B]">
         <Navbar />
         <main className="flex-1">
           <VoscomoTransition transitionKey={transitionKey} direction={direction}>
-            {renderPage()}
+            <Suspense fallback={<RouteLoadingFallback />}>{renderPage()}</Suspense>
           </VoscomoTransition>
         </main>
         <Footer

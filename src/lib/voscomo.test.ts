@@ -532,6 +532,54 @@ test('Finale intro sweep drops low-left, sweeps slow half then fast half right, 
   assert.ok(getIntroStageLabel(FINALE_LOGO_START_SEC + 0.2).includes('VOSCOMO'));
 });
 
+test('3D sculpture quality profile cuts mobile polygons, textures, DPR, motes, and disables shadows', async () => {
+  const { computeSculptureQualityProfile } = await import('../three/qualityProfile');
 
+  const desktop = computeSculptureQualityProfile({
+    viewportWidth: 1440,
+    devicePixelRatio: 2,
+    isSoftwareGl: false,
+  });
+  const mobile = computeSculptureQualityProfile({
+    viewportWidth: 390,
+    devicePixelRatio: 3,
+    isSoftwareGl: false,
+    isTouchDevice: true,
+  });
+  const lowMemMobile = computeSculptureQualityProfile({
+    viewportWidth: 390,
+    devicePixelRatio: 3,
+    isSoftwareGl: false,
+    isTouchDevice: true,
+    deviceMemoryGb: 3,
+  });
+  const software = computeSculptureQualityProfile({
+    viewportWidth: 1280,
+    devicePixelRatio: 2,
+    isSoftwareGl: true,
+  });
 
+  assert.equal(desktop.tier, 'desktop');
+  assert.equal(mobile.tier, 'mobile');
+  assert.equal(lowMemMobile.tier, 'mobile');
+  assert.equal(software.tier, 'software');
 
+  // At least 75% polygon reduction on mobile vs desktop
+  const desktopTris = desktop.segX * desktop.segY * 2;
+  const mobileTris = mobile.segX * mobile.segY * 2;
+  assert.ok(mobileTris <= desktopTris * 0.25, `Expected mobile (${mobileTris}) <= 25% of desktop (${desktopTris})`);
+  assert.ok(lowMemMobile.segX * lowMemMobile.segY < mobile.segX * mobile.segY);
+
+  // Mobile cuts CPU texture size, motes, anisotropy, DPR, and disables shadows/grain
+  assert.ok(mobile.procWidth < desktop.procWidth);
+  assert.ok(mobile.albedoWidth < desktop.albedoWidth);
+  assert.ok(mobile.moteCount < desktop.moteCount);
+  assert.ok(mobile.maxPixelRatio <= 1.35);
+  assert.ok(lowMemMobile.maxPixelRatio <= 1.15);
+  assert.equal(mobile.shadowsEnabled, false);
+  assert.equal(desktop.shadowsEnabled, false);
+  assert.equal(mobile.enableGrain, false);
+  assert.equal(desktop.enableGrain, true);
+  assert.equal(software.maxPixelRatio, 1);
+  assert.equal(software.antialias, false);
+});

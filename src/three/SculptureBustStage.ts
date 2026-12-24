@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { SculptureQualityProfile } from './qualityProfile';
 
 export interface FinaleMotionState {
   craneDrop: number;
@@ -79,6 +80,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uSideShift;
   uniform float uExposure;
   uniform float uLogoDim;
+  uniform float uEnableGrain;
 
   varying vec2 vUv;
   varying vec3 vWorldPos;
@@ -198,9 +200,11 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 mapped = acesToneMap(color * 1.82);
     vec3 srgb = pow(max(mapped, vec3(0.0)), vec3(1.0 / 2.2));
 
-    // Subtle organic medium-format grain & anti-banding dither (only inside lit marble)
-    float grain = (hash12(gl_FragCoord.xy + fract(uElapsed * 0.17) * 97.0) - 0.5) * 0.012;
-    srgb = clamp(srgb + grain * smoothstep(0.03, 0.22, alpha * max(srgb.r, srgb.b)), 0.0, 1.0);
+    // Subtle organic medium-format grain & anti-banding dither (skipped on mobile GPUs for speed)
+    if (uEnableGrain > 0.5) {
+      float grain = (hash12(gl_FragCoord.xy + fract(uElapsed * 0.17) * 97.0) - 0.5) * 0.012;
+      srgb = clamp(srgb + grain * smoothstep(0.03, 0.22, alpha * max(srgb.r, srgb.b)), 0.0, 1.0);
+    }
 
     if (alpha < 0.004) discard;
     gl_FragColor = vec4(srgb, alpha);
@@ -251,7 +255,7 @@ function separableBoxBlur(src: Float32Array, width: number, height: number, radi
 function buildSculptureMaps(
   img: HTMLImageElement,
   anisotropy: number,
-  isSoftwareGl: boolean,
+  profile: SculptureQualityProfile,
 ): {
   albedoMap: THREE.CanvasTexture;
   depthMap: THREE.DataTexture;
@@ -294,8 +298,8 @@ function buildSculptureMaps(
   const cropH = Math.max(1, natH - cropY);
   const aspect = natW / cropH;
 
-  // Build full-resolution cropped albedo canvas
-  const albedoW = isSoftwareGl ? 512 : Math.min(736, natW);
+  // Build cropped albedo canvas sized to device quality tier (dramatically faster on mobile)
+  const albedoW = Math.min(profile.albedoWidth, natW);
   const albedoH = Math.round(albedoW / aspect);
   const albedoCanvas = document.createElement('canvas');
   albedoCanvas.width = albedoW;
@@ -306,13 +310,14 @@ function buildSculptureMaps(
   const albedoMap = new THREE.CanvasTexture(albedoCanvas);
   albedoMap.colorSpace = THREE.SRGBColorSpace;
   albedoMap.anisotropy = anisotropy;
-  albedoMap.minFilter = THREE.LinearMipmapLinearFilter;
+  albedoMap.minFilter = profile.tier === 'mobile' ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter;
   albedoMap.magFilter = THREE.LinearFilter;
+  albedoMap.generateMipmaps = profile.tier !== 'mobile';
   albedoMap.wrapS = THREE.ClampToEdgeWrapping;
   albedoMap.wrapT = THREE.ClampToEdgeWrapping;
 
   // Process linear luminance for depth, mask, and Sobel normal maps
-  const procW = isSoftwareGl ? 256 : 384;
+  const procW = Math.min(profile.procWidth, natW);
   const procH = Math.round(procW / aspect);
   const procCanvas = document.createElement('canvas');
   procCanvas.width = procW;
@@ -338,8 +343,9 @@ function buildSculptureMaps(
   }
 
   // Dilate + soften mask so dark eyes, nostrils & cloak folds stay completely solid marble
-  let maskBlur = separableBoxBlur(maskRaw, procW, procH, 5);
-  maskBlur = separableBoxBlur(maskBlur, procW, procH, 3);
+  const scaleRadius = (r: number) => Math.max(1, Math.round(r * profile.blurScale));
+  let maskBlur = separableBoxBlur(maskRaw, procW, procH, scaleRadius(5));
+  maskBlur = separableBoxBlur(maskBlur, procW, procH, scaleRadius(3));
   const maskData = new Uint8Array(count * 4);
   for (let i = 0; i < count; i++) {
     const solid = Math.min(1, Math.max(0, Math.max(maskRaw[i], maskBlur[i] * 1.45)));
@@ -352,9 +358,9 @@ function buildSculptureMaps(
   }
 
   // Multi-scale anatomical depth field (smooth macro volume + preserved micro relief)
-  const macro1 = separableBoxBlur(lumaRaw, procW, procH, 14);
-  const macro2 = separableBoxBlur(macro1, procW, procH, 10);
-  const midBlur = separableBoxBlur(lumaRaw, procW, procH, 3);
+  const macro1 = separableBoxBlur(lumaRaw, procW, procH, scaleRadius(14));
+  const macro2 = separableBoxBlur(macro1, procW, procH, scaleRadius(10));
+  const midBlur = separableBoxBlur(lumaRaw, procW, procH, scaleRadius(3));
 
   const depthData = new Uint8Array(count * 4);
   const normalHeight = new Float32Array(count);
@@ -469,8 +475,9 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 export function createSculptureBustStage(options: {
   imageUrl: string;
   anisotropy: number;
-  isSoftwareGl: boolean;
+  profile: SculptureQualityProfile;
   onLoaded?: () => void;
+  onError?: () => void;
 }): SculptureBustHandle {
   const group = new THREE.Group();
   group.name = 'voscomo_chiaroscuro_bust_stage';
@@ -480,8 +487,7 @@ export function createSculptureBustStage(options: {
 
   const bustHeight = 2.65;
   const defaultAspect = 0.82;
-  const segX = options.isSoftwareGl ? 72 : 128;
-  const segY = options.isSoftwareGl ? 92 : 160;
+  const { segX, segY, moteCount } = options.profile;
   const geometry = new THREE.PlaneGeometry(bustHeight * defaultAspect, bustHeight, segX, segY);
 
   const uniforms = {
@@ -500,6 +506,7 @@ export function createSculptureBustStage(options: {
     uSideShift: { value: 0 },
     uExposure: { value: 1.12 },
     uLogoDim: { value: 0 },
+    uEnableGrain: { value: options.profile.enableGrain ? 1 : 0 },
   };
 
   const material = new THREE.ShaderMaterial({
@@ -516,7 +523,6 @@ export function createSculptureBustStage(options: {
   group.add(bustMesh);
 
   // Subtle volumetric dark-silver obsidian gallery motes for authentic 3D orbital depth
-  const moteCount = options.isSoftwareGl ? 65 : 140;
   const motePositions = new Float32Array(moteCount * 3);
   for (let i = 0; i < moteCount; i++) {
     // Deterministic seeded scatter around sculpture volume
@@ -554,7 +560,7 @@ export function createSculptureBustStage(options: {
   img.decoding = 'async';
   img.onload = () => {
     if (disposed) return;
-    const maps = buildSculptureMaps(img, options.anisotropy, options.isSoftwareGl);
+    const maps = buildSculptureMaps(img, options.anisotropy, options.profile);
     loadedTextures = [maps.albedoMap, maps.depthMap, maps.normalMap, maps.maskMap];
 
     uniforms.uAlbedoMap.value = maps.albedoMap;
@@ -565,6 +571,10 @@ export function createSculptureBustStage(options: {
     // Match mesh X scale precisely to cropped bust aspect ratio (zero distortion!)
     bustMesh.scale.x = maps.aspect / defaultAspect;
     options.onLoaded?.();
+  };
+  img.onerror = () => {
+    if (disposed) return;
+    options.onError?.();
   };
   img.src = options.imageUrl;
 
@@ -660,6 +670,7 @@ export function createSculptureBustStage(options: {
   function dispose(): void {
     disposed = true;
     img.onload = null;
+    img.onerror = null;
     geometry.dispose();
     material.dispose();
     moteGeo.dispose();

@@ -125,6 +125,7 @@ export const EditorialImage: React.FC<EditorialImageProps> = ({
       alt={alt}
       referrerPolicy="no-referrer"
       loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
       onError={() => setFailed(true)}
       className={className}

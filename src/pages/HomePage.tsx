@@ -10,6 +10,7 @@ import {
   MagneticButton,
   PerspectiveCard,
 } from '../components/interactions/InteractivePrimitives';
+import { LazySection } from '../components/interactions/LazySection';
 import type { PortfolioProject } from '../data/portfolioData';
 
 import { mediaPostToPortfolioProject } from '../lib/mediaPosts';
@@ -110,6 +111,7 @@ export const HomePage: React.FC = () => {
                 src={VOSCOMO_ASSETS.heroCinema}
                 alt="Luxury concrete cliffside residence cinema production at twilight"
                 title="VOSCOMO Motion Production Frame"
+                priority
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
@@ -183,6 +185,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 3. FOUR DISTINCT SERVICE ARCHITECTURES */}
+      <LazySection minHeight="620px" className="bg-[#F4F4F4]">
       <section className="bg-[#F4F4F4] text-[#0B0B0B] py-20 lg:py-28 border-b border-black/10">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-10 border-b border-black/15">
@@ -270,8 +273,10 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+      </LazySection>
 
       {/* 4. FEATURED EDITORIAL PORTFOLIO */}
+      <LazySection minHeight="640px" className="bg-[#0B0B0B]">
       <section className="bg-[#0B0B0B] text-white py-20 lg:py-28">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
@@ -355,8 +360,10 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+      </LazySection>
 
       {/* 5. DYNAMIC 5-STAGE STUDIO PROCESS TIMELINE */}
+      <LazySection minHeight="420px" className="bg-[#EAEAEA]">
       <section className="bg-[#EAEAEA] text-[#0B0B0B] py-20 lg:py-28 border-b border-black/10">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
           <div className="max-w-2xl mb-12">
@@ -417,8 +424,10 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+      </LazySection>
 
       {/* 6. CLOSING CONVERSION CTA */}
+      <LazySection minHeight="260px" className="bg-[#FFFFFF]">
       <section className="bg-[#FFFFFF] text-[#0B0B0B] py-20 lg:py-28">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-10 flex flex-col lg:flex-row lg:items-center justify-between gap-10">
           <div>
@@ -448,6 +457,7 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+      </LazySection>
 
       {/* Showreel Modal */}
       {showreelOpen &&

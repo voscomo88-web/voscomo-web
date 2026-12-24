@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { createSculptureBustStage } from './SculptureBustStage';
+import { computeSculptureQualityProfile } from './qualityProfile';
 import {
   computeAsymmetricTurnProgress,
   computeFinaleCloseUp,
@@ -17,6 +18,7 @@ interface StatueSceneProps {
   elapsedRef: React.MutableRefObject<number>;
   isPausedRef: React.MutableRefObject<boolean>;
   onWebGLUnsupported: () => void;
+  onSceneReady?: () => void;
 }
 
 // Reusable scratch vectors (zero GC per frame)
@@ -50,10 +52,13 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
   elapsedRef,
   isPausedRef,
   onWebGLUnsupported,
+  onSceneReady,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const onUnsupportedRef = useRef(onWebGLUnsupported);
   onUnsupportedRef.current = onWebGLUnsupported;
+  const onSceneReadyRef = useRef(onSceneReady);
+  onSceneReadyRef.current = onSceneReady;
 
   useEffect(() => {
     const container = mountRef.current;
@@ -65,42 +70,74 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
       return;
     }
 
+    const initialWidth = container.clientWidth || window.innerWidth;
+    const initialHeight = container.clientHeight || window.innerHeight;
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+    const deviceMemoryGb = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+    const qualityProfile = computeSculptureQualityProfile({
+      viewportWidth: initialWidth,
+      devicePixelRatio: window.devicePixelRatio || 1,
+      isSoftwareGl,
+      isTouchDevice,
+      deviceMemoryGb,
+    });
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
-        powerPreference: 'high-performance',
+        antialias: qualityProfile.antialias,
+        powerPreference: qualityProfile.powerPreference,
         alpha: false,
+        stencil: false,
+        preserveDrawingBuffer: false,
       });
     } catch {
       onUnsupportedRef.current();
       return;
     }
 
-    // Custom bust shader performs exact linear ACES Filmic tone mapping + sRGB encode + dither
+    // Custom bust shader performs exact linear ACES Filmic tone mapping + sRGB encode; no shadow map pass needed
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(
-      container.clientWidth || window.innerWidth,
-      container.clientHeight || window.innerHeight,
-    );
+    renderer.shadowMap.enabled = qualityProfile.shadowsEnabled;
+    renderer.setPixelRatio(qualityProfile.maxPixelRatio);
+    renderer.setSize(initialWidth, initialHeight);
     renderer.setClearColor(0x020203, 1);
 
     container.appendChild(renderer.domElement);
+    container.dataset.renderTier = qualityProfile.tier;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x020203);
 
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 30);
+    const camera = new THREE.PerspectiveCamera(36, initialWidth / initialHeight, 0.1, 30);
 
-    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const maxAnisotropy = Math.min(
+      qualityProfile.anisotropyCap,
+      renderer.capabilities.getMaxAnisotropy(),
+    );
+    let textureLoaded = false;
+    let readyNotified = false;
+    const notifyReadyOnce = () => {
+      if (readyNotified || disposed) return;
+      readyNotified = true;
+      onSceneReadyRef.current?.();
+    };
+
     const bustStage = createSculptureBustStage({
       imageUrl: VOSCOMO_ASSETS.statueReference,
       anisotropy: maxAnisotropy,
-      isSoftwareGl,
+      profile: qualityProfile,
+      onLoaded: () => {
+        textureLoaded = true;
+        // Render one immediate textured frame before hiding the loading indicator
+        renderer.render(scene, camera);
+        notifyReadyOnce();
+      },
+      onError: () => {
+        notifyReadyOnce();
+        onUnsupportedRef.current();
+      },
     });
     scene.add(bustStage.group);
 
@@ -124,6 +161,18 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
     };
     window.addEventListener('resize', handleResize);
 
+    const handleVisibilityChange = () => {
+      if (disposed) return;
+      if (document.hidden) {
+        cancelAnimationFrame(frameId);
+        clearTimeout(frameId);
+      } else {
+        lastTimestamp = performance.now();
+        tick(lastTimestamp);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     function afterDraw(cb: () => void): void {
       const gl = renderer.getContext() as WebGL2RenderingContext;
       const sync = gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
@@ -146,11 +195,11 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
     }
 
     function tick(now: number = performance.now()): void {
-      if (disposed) return;
+      if (disposed || document.hidden) return;
       const dt = Math.min(0.45, Math.max(0.001, (now - lastTimestamp) / 1000));
       lastTimestamp = now;
 
-      if (!isPausedRef.current) {
+      if (textureLoaded && !isPausedRef.current) {
         elapsedRef.current = Math.min(INTRO_AUTO_END_SEC, elapsedRef.current + dt);
       }
 
@@ -262,6 +311,7 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       bustStage.dispose();
       renderer.dispose();

@@ -40,11 +40,23 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
   } = useIntroAudio();
   const [elapsed, setElapsed] = useState(0);
   const [webglUnsupported, setWebglUnsupported] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false,
   );
+
+  // Never trap the user on slow connections if texture decoding stalls
+  useEffect(() => {
+    if (webglUnsupported || reducedMotion || sceneReady) return;
+    const safetyTimer = window.setTimeout(() => setSceneReady(true), 4500);
+    return () => window.clearTimeout(safetyTimer);
+  }, [webglUnsupported, reducedMotion, sceneReady]);
+
+  const handleSceneReady = useCallback(() => {
+    setSceneReady(true);
+  }, []);
   const elapsedRef = useRef(0);
   const isPausedRef = useRef(false);
   const soundEnabled = isPlaying && !isMuted;
@@ -441,6 +453,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
       data-manifesto-visible={showManifesto && !hideManifesto ? '1' : '0'}
       data-finale-closeup={closeUpProgress.toFixed(2)}
       data-finale-logo-visible={showFinaleLogo ? '1' : '0'}
+      data-scene-ready={sceneReady || webglUnsupported || reducedMotion ? '1' : '0'}
       data-lockup-side="left"
       style={{ opacity: Math.max(0, 1 - exitFadeProgress) }}
     >
@@ -455,8 +468,34 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
         <StatueScene
           elapsedRef={elapsedRef}
           isPausedRef={isPausedRef}
-          onWebGLUnsupported={() => setWebglUnsupported(true)}
+          onWebGLUnsupported={() => {
+            setSceneReady(true);
+            setWebglUnsupported(true);
+          }}
+          onSceneReady={handleSceneReady}
         />
+      )}
+
+      {/* Fast CSS loading indicator while 3D statue textures and WebGL scene initialize */}
+      {!webglUnsupported && !reducedMotion && (
+        <div
+          data-testid="intro-3d-loader"
+          aria-live="polite"
+          aria-hidden={sceneReady}
+          className={`fixed inset-0 z-15 bg-[#020203] flex flex-col items-center justify-center px-6 transition-opacity duration-500 ${
+            sceneReady ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        >
+          <span className="font-display font-extrabold uppercase text-white tracking-[0.26em] text-lg sm:text-xl">
+            VOSCOMO
+          </span>
+          <div className="mt-5 w-36 sm:w-44 h-[2px] bg-white/15 overflow-hidden">
+            <div className="voscomo-loader-bar h-full w-1/2 bg-[#FF4D00]" />
+          </div>
+          <span className="mt-3 text-[10px] tracking-[0.22em] uppercase text-white/50">
+            Preparing 3D Gallery
+          </span>
+        </div>
       )}
 
       {/* Seamless obsidian scrim so dynamic typography reads crisply beside the marble bust */}

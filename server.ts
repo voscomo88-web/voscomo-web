@@ -399,6 +399,11 @@ async function startServer(): Promise<void> {
       theme_color: '#0B0B0B',
       icons: [
         {
+          src: '/favicon.svg',
+          sizes: 'any',
+          type: 'image/svg+xml',
+        },
+        {
           src: '/assets/aistudio/file_00000000f274820bbc440db23742bc62-removebg-preview_5f8d3063.png',
           sizes: '612x408',
           type: 'image/png',
@@ -408,6 +413,11 @@ async function startServer(): Promise<void> {
   });
 
   app.get('/favicon.ico', (_req, res) => {
+    const svgPath = path.resolve(process.cwd(), 'public/favicon.svg');
+    if (fs.existsSync(svgPath)) {
+      res.type('image/svg+xml').sendFile(svgPath);
+      return;
+    }
     const iconPath = path.resolve(
       process.cwd(),
       'public/assets/aistudio/file_00000000f274820bbc440db23742bc62-removebg-preview_5f8d3063.png',
