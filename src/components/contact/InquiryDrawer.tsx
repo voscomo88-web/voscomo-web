@@ -4,7 +4,10 @@ import { useVoscomoRouter } from '../../context/RouterContext';
 import {
   buildMailtoUrl,
   buildWhatsAppUrl,
+  getServiceLabel,
   VOSCOMO_EMAIL,
+  WEB3FORMS_ACCESS_KEY,
+  WEB3FORMS_ENDPOINT,
   type ServiceInquiryType,
 } from '../../lib/contact';
 import {
@@ -69,31 +72,48 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
     };
 
     const clientCheck = validateInquiryInput(payload);
-    if (!clientCheck.valid) {
+    if (!clientCheck.valid || !clientCheck.sanitized) {
       setErrors(clientCheck.errors);
       return;
     }
+
+    const clean = clientCheck.sanitized;
+    const serviceLabel = getServiceLabel(clean.preferredService);
 
     setErrors({});
     setSubmitting(true);
 
     try {
-      const res = await fetch('/api/inquiries', {
+      const res = await fetch(WEB3FORMS_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `VOSCOMO Project Inquiry — ${serviceLabel}`,
+          from_name: clean.name,
+          name: clean.name,
+          email: clean.email,
+          service: serviceLabel,
+          budget: clean.budget || 'Not specified',
+          preferred_contact_method: clean.preferredMethod,
+          message: clean.description,
+          botcheck: companyWebsite,
+        }),
       });
       const data = (await res.json()) as {
-        id?: string;
-        error?: string;
-        errors?: Record<string, string>;
+        success?: boolean;
+        message?: string;
       };
 
-      if (!res.ok) {
-        if (data.errors) setErrors(data.errors);
-        setServerError(data.error || 'Unable to log inquiry. Please verify your entries.');
+      if (!res.ok || data.success !== true) {
+        setServerError(
+          data.message || 'Unable to submit inquiry right now. Please verify your entries and try again.',
+        );
       } else {
-        setSubmittedId(data.id || 'LOGGED');
+        setSubmittedId(`W3F-${Date.now().toString(36).toUpperCase().slice(-6)}`);
       }
     } catch {
       setServerError('Network interruption. You may still reach VOSCOMO directly via WhatsApp or email below.');

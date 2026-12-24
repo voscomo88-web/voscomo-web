@@ -9,6 +9,8 @@ export type ServiceInquiryType =
 
 export const VOSCOMO_WHATSAPP_NUMBER = '254795895846';
 export const VOSCOMO_EMAIL = 'voscomo.x@gmail.com';
+export const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+export const WEB3FORMS_ACCESS_KEY = 'efdabad3-1a09-4d95-8381-adf51b6f196d';
 
 const WHATSAPP_MESSAGES: Record<ServiceInquiryType, string> = {
   videography: 'Hello VOSCOMO, I would like to discuss a videography project.',

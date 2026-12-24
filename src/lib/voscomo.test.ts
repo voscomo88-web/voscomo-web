@@ -395,6 +395,7 @@ test('Security utilities enforce CORS allowlist, bounded rate limiting, XML esca
   const prodCsp = buildCspHeader({ isProd: true, allowPreviewIframe: false });
   assert.ok(!prodCsp.includes("'unsafe-eval'"));
   assert.ok(prodCsp.includes("script-src 'self' https://www.googletagmanager.com"));
+  assert.ok(prodCsp.includes('https://api.web3forms.com'));
   assert.ok(prodCsp.includes('https://www.google-analytics.com'));
   assert.ok(prodCsp.includes("object-src 'none'"));
   assert.ok(prodCsp.includes("base-uri 'self'"));
