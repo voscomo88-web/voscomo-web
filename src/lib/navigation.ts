@@ -8,6 +8,7 @@ export type VoscomoRoute =
   | '/universe'
   | '/fashion'
   | '/journal'
+  | '/school-world'
   | '/contact'
   | '/admin';
 
@@ -112,6 +113,16 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     depth: 7,
     divisionTheme: 'architectural',
   },
+  '/school-world': {
+    path: '/school-world',
+    label: 'School World',
+    title: 'VOSCOMO School World — Photos, Videos & Digital Design',
+    description:
+      'Browse and directly download full-resolution School World photography, school videos, and digital design artwork from VOSCOMO.',
+    robots: 'index, follow',
+    depth: 8,
+    divisionTheme: 'obsidian',
+  },
   '/contact': {
     path: '/contact',
     label: 'Contact',
@@ -119,7 +130,7 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     description:
       'Start a project with VOSCOMO Studio via WhatsApp Business or direct project brief for videography, video editing, photography, or design.',
     robots: 'index, follow',
-    depth: 8,
+    depth: 9,
     divisionTheme: 'architectural',
   },
   '/admin': {
@@ -128,7 +139,7 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     title: 'VOSCOMO Studio CMS',
     description: 'Internal VOSCOMO content management workspace.',
     robots: 'noindex, nofollow',
-    depth: 9,
+    depth: 10,
     divisionTheme: 'obsidian',
   },
 };

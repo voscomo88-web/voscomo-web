@@ -143,6 +143,18 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
                   Brand Journal
                 </a>
               </li>
+              <li>
+                <a
+                  href="/school-world"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/school-world');
+                  }}
+                  className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
+                >
+                  School World
+                </a>
+              </li>
             </ul>
           </div>
 

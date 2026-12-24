@@ -583,3 +583,49 @@ test('3D sculpture quality profile cuts mobile polygons, textures, DPR, motes, a
   assert.equal(software.maxPixelRatio, 1);
   assert.equal(software.antialias, false);
 });
+
+test('School World catalog serves all 8 local photos with thumbnails and accurate category filtering', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const {
+    getSchoolWorldCounts,
+    SCHOOL_WORLD_DESIGNS,
+    SCHOOL_WORLD_PHOTOS,
+    SCHOOL_WORLD_VIDEOS,
+    shouldShowSchoolWorldSection,
+  } = await import('../data/schoolWorldData');
+  const { normalizeRoute, resolveTransitionDirection } = await import('./navigation');
+
+  assert.equal(SCHOOL_WORLD_PHOTOS.length, 8);
+  assert.equal(normalizeRoute('/school-world/'), '/school-world');
+  assert.equal(resolveTransitionDirection('/studio', '/school-world'), 'forward');
+  assert.equal(resolveTransitionDirection('/school-world', '/studio'), 'backward');
+
+  const counts = getSchoolWorldCounts();
+  assert.equal(counts.photos, 8);
+  assert.equal(counts.all, 8 + SCHOOL_WORLD_VIDEOS.length + SCHOOL_WORLD_DESIGNS.length);
+
+  for (const photo of SCHOOL_WORLD_PHOTOS) {
+    assert.ok(photo.imageUrl.startsWith('/images/school-world/'));
+    assert.ok(photo.downloadFilename.endsWith('.jpg'));
+    const fullDiskPath = path.resolve(process.cwd(), 'public', photo.imageUrl.slice(1));
+    const thumbDiskPath = path.resolve(process.cwd(), 'public', photo.thumbnailUrl.slice(1));
+    assert.ok(fs.existsSync(fullDiskPath), `Missing full-res photo: ${fullDiskPath}`);
+    assert.ok(fs.existsSync(thumbDiskPath), `Missing thumbnail: ${thumbDiskPath}`);
+  }
+
+  // 'all' displays all three sections together
+  assert.equal(shouldShowSchoolWorldSection('all', 'photos'), true);
+  assert.equal(shouldShowSchoolWorldSection('all', 'videos'), true);
+  assert.equal(shouldShowSchoolWorldSection('all', 'design'), true);
+
+  // Individual tabs filter strictly to their section
+  assert.equal(shouldShowSchoolWorldSection('photos', 'photos'), true);
+  assert.equal(shouldShowSchoolWorldSection('photos', 'videos'), false);
+  assert.equal(shouldShowSchoolWorldSection('videos', 'videos'), true);
+  assert.equal(shouldShowSchoolWorldSection('videos', 'photos'), false);
+  assert.equal(shouldShowSchoolWorldSection('design', 'design'), true);
+  assert.equal(shouldShowSchoolWorldSection('design', 'photos'), false);
+});
+
+

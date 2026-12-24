@@ -11,6 +11,7 @@ const PRIMARY_NAV_ITEMS: Array<{ label: string; route: VoscomoRoute }> = [
   { label: 'Videography', route: '/motion' },
   { label: 'Photography', route: '/still' },
   { label: 'Digital Design', route: '/design' },
+  { label: 'School World', route: '/school-world' },
   { label: 'Universe', route: '/universe' },
   { label: 'Contact', route: '/contact' },
 ];
@@ -51,7 +52,7 @@ export const Navbar: React.FC = () => {
         </a>
 
         {/* Zone 2: Single-line Primary Navigation */}
-        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-6">
+        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-3.5 xl:gap-5">
           {PRIMARY_NAV_ITEMS.map((item) => {
             const active = route === item.route;
             return (
@@ -62,7 +63,7 @@ export const Navbar: React.FC = () => {
                   e.preventDefault();
                   handleNav(item.route);
                 }}
-                className={`relative py-1 text-xs font-medium tracking-[0.14em] uppercase whitespace-nowrap shrink-0 transition-colors ${
+                className={`relative py-1 text-[11px] xl:text-xs font-medium tracking-[0.12em] uppercase whitespace-nowrap shrink-0 transition-colors ${
                   active
                     ? isArchitecturalLight
                       ? 'text-[#0B0B0B]'
