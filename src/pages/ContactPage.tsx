@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useVoscomoRouter } from '../context/RouterContext';
 import { InquiryPanel } from '../components/contact/InquiryDrawer';
+import { StudioFaqAccordion, StudioWorkflowStrip } from '../components/trust/StudioWorkflowAndFaq';
 import { buildWhatsAppUrl, type ServiceInquiryType } from '../lib/contact';
 
 const CONTEXTUAL_WHATSAPP_CARDS: Array<{
@@ -90,6 +91,26 @@ export const ContactPage: React.FC = () => {
             Validated server-side intake · Direct response via email or WhatsApp.
           </p>
           <InquiryPanel initialService="general" embedded />
+        </div>
+      </section>
+
+      <section className="max-w-[1440px] mx-auto px-5 sm:px-10 py-14 border-t border-white/10 space-y-12">
+        <div>
+          <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">How We Work</p>
+          <h2 className="mt-2 font-display font-bold text-2xl sm:text-3xl tracking-tight">
+            Three Clear Steps From Brief to Delivery
+          </h2>
+          <div className="mt-6">
+            <StudioWorkflowStrip theme="dark" />
+          </div>
+        </div>
+
+        <div>
+          <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">Common Questions</p>
+          <h2 className="mt-2 font-display font-bold text-2xl sm:text-3xl tracking-tight mb-6">
+            Studio FAQ &amp; Booking Terms
+          </h2>
+          <StudioFaqAccordion theme="dark" />
         </div>
       </section>
     </div>

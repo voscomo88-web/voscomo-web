@@ -207,6 +207,8 @@ export const MotionPage: React.FC = () => {
                     alt=""
                     aria-hidden="true"
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                     className="absolute inset-0 w-full h-full object-cover opacity-25 blur-2xl scale-110 pointer-events-none"
                   />
                 )}
@@ -214,6 +216,7 @@ export const MotionPage: React.FC = () => {
                   src={currentFilm.imageUrl}
                   alt={currentFilm.title}
                   referrerPolicy="no-referrer"
+                  decoding="async"
                   className={`relative z-10 w-full h-full transition-transform duration-300 ${
                     currentFilm.aspect === 'portrait' ? 'object-contain' : 'object-cover'
                   }`}
@@ -350,13 +353,14 @@ export const MotionPage: React.FC = () => {
                           aria-hidden="true"
                           referrerPolicy="no-referrer"
                           loading="lazy"
+                          decoding="async"
                           className="absolute inset-0 w-full h-full object-cover opacity-25 blur-xl scale-110 pointer-events-none"
                         />
                       )}
                       <EditorialImage
                         src={film.imageUrl}
                         alt={film.title}
-                        priority={idx < 6}
+                        priority={false}
                         className={`relative z-10 w-full h-full transition-transform duration-700 ${
                           isPortrait ? 'object-contain' : 'object-cover'
                         } ${isHovered ? 'scale-105' : 'scale-100'}`}

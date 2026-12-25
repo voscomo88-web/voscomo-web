@@ -19,6 +19,7 @@ import {
   shouldShowSchoolWorldSection,
   type SchoolWorldCategory,
 } from '../data/schoolWorldData';
+import { resolveVideoEmbed } from '../lib/videoEmbed';
 
 const SCHOOL_WORLD_TABS: Array<{ id: SchoolWorldCategory; label: string }> = [
   { id: 'all', label: 'All Media' },
@@ -174,7 +175,7 @@ export const SchoolWorldPage: React.FC = () => {
                     <EditorialImage
                       src={photo.thumbnailUrl}
                       alt={`${photo.title} — ${photo.caption}`}
-                      priority={idx < 4}
+                      priority={false}
                       className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
                     />
                     <span className="sr-only">Open fullscreen preview</span>
@@ -233,20 +234,34 @@ export const SchoolWorldPage: React.FC = () => {
 
             {SCHOOL_WORLD_VIDEOS.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {SCHOOL_WORLD_VIDEOS.map((video) => (
+                {SCHOOL_WORLD_VIDEOS.map((video) => {
+                  const embed = resolveVideoEmbed(video.videoUrl, { autoplay: false });
+                  return (
                   <article
                     key={video.id}
                     className="border border-white/15 bg-[#111113] flex flex-col overflow-hidden"
                   >
                     <div className="aspect-video bg-black overflow-hidden">
-                      <video
-                        src={video.videoUrl}
-                        poster={video.posterUrl}
-                        controls
-                        playsInline
-                        preload="metadata"
-                        className="w-full h-full object-contain bg-black"
-                      />
+                      {embed.kind === 'iframe' ? (
+                        <iframe
+                          src={embed.embedUrl}
+                          title={video.title}
+                          allow="encrypted-media; picture-in-picture; fullscreen"
+                          allowFullScreen
+                          loading="lazy"
+                          referrerPolicy="strict-origin-when-cross-origin"
+                          className="w-full h-full border-0"
+                        />
+                      ) : (
+                        <video
+                          src={embed.kind === 'video' ? embed.src : video.videoUrl}
+                          poster={video.posterUrl}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-contain bg-black"
+                        />
+                      )}
                     </div>
                     <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                       <div>
@@ -272,7 +287,8 @@ export const SchoolWorldPage: React.FC = () => {
                       </a>
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="border border-dashed border-white/20 bg-[#111113] px-6 py-12 sm:py-14 flex flex-col items-center justify-center text-center">
@@ -400,6 +416,8 @@ export const SchoolWorldPage: React.FC = () => {
               <img
                 src={activePhoto.imageUrl}
                 alt={activePhoto.title}
+                loading="lazy"
+                decoding="async"
                 className="max-h-full max-w-full object-contain"
               />
             </div>

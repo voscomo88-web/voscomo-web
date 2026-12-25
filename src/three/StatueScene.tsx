@@ -106,6 +106,8 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
 
     container.appendChild(renderer.domElement);
     container.dataset.renderTier = qualityProfile.tier;
+    container.dataset.dpr = String(qualityProfile.maxPixelRatio);
+    container.dataset.renderPaused = 'false';
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x020203);
@@ -142,8 +144,10 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
     scene.add(bustStage.group);
 
     let disposed = false;
+    let inView = true;
     let frameId = 0;
     let lastTimestamp = performance.now();
+    let lastRenderAt = 0;
 
     const handleContextLost = (e: Event) => {
       e.preventDefault();
@@ -161,17 +165,33 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
     };
     window.addEventListener('resize', handleResize);
 
-    const handleVisibilityChange = () => {
+    const syncLoopState = () => {
       if (disposed) return;
-      if (document.hidden) {
-        cancelAnimationFrame(frameId);
-        clearTimeout(frameId);
-      } else {
+      const shouldPause = document.hidden || !inView;
+      container.dataset.renderPaused = shouldPause ? 'true' : 'false';
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
+      if (!shouldPause) {
         lastTimestamp = performance.now();
+        lastRenderAt = 0;
         tick(lastTimestamp);
       }
     };
+
+    const handleVisibilityChange = () => syncLoopState();
     document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    let intersectionObserver: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          inView = entries.some((entry) => entry.isIntersecting);
+          syncLoopState();
+        },
+        { threshold: 0.01 },
+      );
+      intersectionObserver.observe(container);
+    }
 
     function afterDraw(cb: () => void): void {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -195,7 +215,16 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
     }
 
     function tick(now: number = performance.now()): void {
-      if (disposed || document.hidden) return;
+      if (disposed || document.hidden || !inView) return;
+      if (
+        qualityProfile.frameIntervalMs > 0 &&
+        lastRenderAt > 0 &&
+        now - lastRenderAt < qualityProfile.frameIntervalMs
+      ) {
+        frameId = requestAnimationFrame(tick);
+        return;
+      }
+      lastRenderAt = now;
       const dt = Math.min(0.45, Math.max(0.001, (now - lastTimestamp) / 1000));
       lastTimestamp = now;
 
@@ -312,6 +341,7 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
       clearTimeout(frameId);
       window.removeEventListener('resize', handleResize);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      intersectionObserver?.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       bustStage.dispose();
       renderer.dispose();

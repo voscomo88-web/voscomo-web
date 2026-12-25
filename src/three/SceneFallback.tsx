@@ -65,6 +65,7 @@ export const SceneFallback: React.FC<SceneFallbackProps> = ({
           src={VOSCOMO_ASSETS.statueReference}
           alt="Classical Greek marble bust anatomy reference"
           referrerPolicy="no-referrer"
+          decoding="async"
           className="w-full h-full object-cover object-bottom select-none pointer-events-none"
           style={{
             filter: 'grayscale(0.92) contrast(1.08) brightness(0.98)',

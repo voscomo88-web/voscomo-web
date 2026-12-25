@@ -58,6 +58,9 @@ export const VoscomoLogo: React.FC<VoscomoLogoProps> = ({
       <img
         src={VOSCOMO_ASSETS.officialLogo}
         alt="VOSCOMO Official Logo"
+        width={612}
+        height={408}
+        decoding="async"
         onError={() => setImgFailed(true)}
         className={`w-full h-full object-contain pointer-events-none transition-[filter] duration-300 ${
           invert ? 'brightness-0' : 'brightness-100'

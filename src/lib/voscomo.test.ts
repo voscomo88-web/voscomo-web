@@ -574,8 +574,11 @@ test('3D sculpture quality profile cuts mobile polygons, textures, DPR, motes, a
   assert.ok(mobile.procWidth < desktop.procWidth);
   assert.ok(mobile.albedoWidth < desktop.albedoWidth);
   assert.ok(mobile.moteCount < desktop.moteCount);
+  assert.ok(mobile.maxPixelRatio >= 1 && mobile.maxPixelRatio <= 1.5);
   assert.ok(mobile.maxPixelRatio <= 1.35);
-  assert.ok(lowMemMobile.maxPixelRatio <= 1.15);
+  assert.ok(lowMemMobile.maxPixelRatio >= 1 && lowMemMobile.maxPixelRatio <= 1.15);
+  assert.equal(mobile.frameIntervalMs, 16);
+  assert.equal(desktop.frameIntervalMs, 0);
   assert.equal(mobile.shadowsEnabled, false);
   assert.equal(desktop.shadowsEnabled, false);
   assert.equal(mobile.enableGrain, false);
@@ -627,5 +630,84 @@ test('School World catalog serves all 8 local photos with thumbnails and accurat
   assert.equal(shouldShowSchoolWorldSection('design', 'design'), true);
   assert.equal(shouldShowSchoolWorldSection('design', 'photos'), false);
 });
+
+test('Safe video embed resolver converts YouTube, Vimeo, and Google Drive links and blocks unsafe URLs', async () => {
+  const { resolveVideoEmbed } = await import('./videoEmbed');
+
+  const yt = resolveVideoEmbed('https://www.youtube.com/watch?v=dQw4w9WgXcQ', { autoplay: true });
+  assert.equal(yt.kind, 'iframe');
+  if (yt.kind === 'iframe') {
+    assert.equal(yt.provider, 'youtube');
+    assert.ok(yt.embedUrl.startsWith('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1'));
+  }
+
+  const ytShort = resolveVideoEmbed('https://youtu.be/dQw4w9WgXcQ');
+  assert.equal(ytShort.kind, 'iframe');
+
+  const vimeo = resolveVideoEmbed('https://vimeo.com/76979871', { autoplay: false });
+  assert.equal(vimeo.kind, 'iframe');
+  if (vimeo.kind === 'iframe') {
+    assert.equal(vimeo.provider, 'vimeo');
+    assert.ok(vimeo.embedUrl.startsWith('https://player.vimeo.com/video/76979871'));
+  }
+
+  const drive = resolveVideoEmbed('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing');
+  assert.equal(drive.kind, 'iframe');
+  if (drive.kind === 'iframe') {
+    assert.equal(drive.provider, 'gdrive');
+    assert.equal(drive.embedUrl, 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/preview');
+  }
+
+  const mp4 = resolveVideoEmbed('/videos/school-world/clip.mp4');
+  assert.equal(mp4.kind, 'video');
+
+  // Block dangerous or untrusted origins
+  assert.equal(resolveVideoEmbed('javascript:alert(1)').kind, 'invalid');
+  assert.equal(resolveVideoEmbed('http://youtube.com/watch?v=dQw4w9WgXcQ').kind, 'invalid');
+  assert.equal(resolveVideoEmbed('https://evil.example/embed/123').kind, 'invalid');
+  assert.equal(resolveVideoEmbed('/videos/../secret.mp4').kind, 'invalid');
+});
+
+test('Project estimator calculates KES/USD ranges accurately and builds structured WhatsApp brief URLs', async () => {
+  const { calculateProjectEstimate } = await import('./estimator');
+  const { buildStructuredWhatsAppBriefUrl } = await import('./contact');
+  const { buildCspHeader } = await import('./security');
+
+  const kes = calculateProjectEstimate('videography', 'event-school', 'KES');
+  const usd = calculateProjectEstimate('videography', 'event-school', 'USD');
+  const fullPkg = calculateProjectEstimate('full-package', 'brand-commercial', 'KES');
+
+  assert.equal(kes.currency, 'KES');
+  assert.ok(kes.formattedRange.startsWith('KES '));
+  assert.ok(kes.minAmount < kes.maxAmount);
+  assert.equal(usd.currency, 'USD');
+  assert.ok(usd.formattedRange.startsWith('$'));
+  assert.ok(fullPkg.minAmount > kes.maxAmount);
+  assert.equal(fullPkg.inquiryService, 'creative-direction');
+
+  const waUrl = buildStructuredWhatsAppBriefUrl({
+    service: kes.inquiryService,
+    estimateDivision: kes.divisionLabel,
+    estimateScope: kes.scopeLabel,
+    budget: kes.formattedRange,
+    name: 'Amani <script>Schools',
+    description: 'Annual graduation film and photo set.',
+  });
+  assert.ok(waUrl.startsWith('https://wa.me/254795895846?text='));
+  const decoded = decodeURIComponent(waUrl.split('?text=')[1] ?? '');
+  assert.ok(decoded.includes('Videography (VOSCOMO Motion)'));
+  assert.ok(decoded.includes('Event / School Coverage'));
+  assert.ok(decoded.includes(kes.formattedRange));
+  assert.ok(!decoded.includes('<script>'));
+
+  // CSP preserves Web3Forms, GA4, and strictly scoped video embeds without Supabase
+  const prodCsp = buildCspHeader({ isProd: true, allowPreviewIframe: false });
+  assert.ok(prodCsp.includes('https://api.web3forms.com'));
+  assert.ok(prodCsp.includes('https://www.youtube-nocookie.com'));
+  assert.ok(prodCsp.includes('https://player.vimeo.com'));
+  assert.ok(prodCsp.includes('https://drive.google.com'));
+  assert.ok(!prodCsp.includes('supabase'));
+});
+
 
 

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, ArrowUpRight, Play, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Download, Play, X } from 'lucide-react';
 import { useVoscomoRouter } from '../context/RouterContext';
 import { useStudioData } from '../context/StudioDataContext';
-import { STUDIO_PROCESS, VOSCOMO_SERVICES } from '../data/services';
+import { VOSCOMO_SERVICES } from '../data/services';
+import { SCHOOL_WORLD_PHOTOS } from '../data/schoolWorldData';
 import { VOSCOMO_ASSETS } from '../lib/media';
 import {
   EditorialImage,
@@ -11,14 +12,28 @@ import {
   PerspectiveCard,
 } from '../components/interactions/InteractivePrimitives';
 import { LazySection } from '../components/interactions/LazySection';
+import { BeforeAfterSlider } from '../components/interactions/BeforeAfterSlider';
+import { ShowreelModal } from '../components/modals/ShowreelModal';
+import { StudioFaqAccordion, StudioWorkflowStrip } from '../components/trust/StudioWorkflowAndFaq';
+import { ProjectEstimator } from '../components/contact/ProjectEstimator';
 import type { PortfolioProject } from '../data/portfolioData';
 
 import { mediaPostToPortfolioProject } from '../lib/mediaPosts';
 
+type HomePortfolioFilter = 'all' | 'videography' | 'photography' | 'digitalDesign' | 'school-world';
+
+const HOME_PORTFOLIO_TABS: Array<{ id: HomePortfolioFilter; label: string }> = [
+  { id: 'all', label: 'All Work' },
+  { id: 'videography', label: 'Videography' },
+  { id: 'photography', label: 'Photography' },
+  { id: 'digitalDesign', label: 'Digital Design' },
+  { id: 'school-world', label: 'School World' },
+];
+
 export const HomePage: React.FC = () => {
   const { navigate, openInquiryDrawer } = useVoscomoRouter();
   const { curatedProjects, mediaPosts } = useStudioData();
-  const [activeProcessIdx, setActiveProcessIdx] = useState(0);
+  const [portfolioFilter, setPortfolioFilter] = useState<HomePortfolioFilter>('all');
   const [showreelOpen, setShowreelOpen] = useState(false);
   const [selectedWork, setSelectedWork] = useState<PortfolioProject | null>(null);
 
@@ -30,16 +45,35 @@ export const HomePage: React.FC = () => {
     curatedProjects.creativeDirection[0],
   ].filter((p): p is PortfolioProject => Boolean(p));
 
-  const featuredWorks: PortfolioProject[] =
-    liveUploads.length > 0 ? [...liveUploads, ...curatedHighlights] : curatedHighlights;
+  const schoolWorldHighlights: PortfolioProject[] = SCHOOL_WORLD_PHOTOS.slice(0, 4).map((photo) => ({
+    id: photo.id,
+    title: photo.title,
+    division: 'photography',
+    category: 'School World',
+    description: photo.caption,
+    directionNotes: `High-resolution campus archive (${photo.resolutionLabel}) available for one-tap download.`,
+    imageUrl: photo.thumbnailUrl,
+    year: photo.year,
+    services: ['School World', 'Editorial Photography'],
+    isConcept: false,
+    published: true,
+    aspect: 'portrait',
+  }));
+
+  const featuredWorks: PortfolioProject[] = (() => {
+    if (portfolioFilter === 'school-world') return schoolWorldHighlights;
+    if (portfolioFilter === 'videography') return curatedProjects.videography.slice(0, 4);
+    if (portfolioFilter === 'photography') return curatedProjects.photography.slice(0, 4);
+    if (portfolioFilter === 'digitalDesign') return curatedProjects.digitalDesign.slice(0, 4);
+    return liveUploads.length > 0 ? [...liveUploads, ...curatedHighlights] : curatedHighlights;
+  })();
 
   useEffect(() => {
-    if (!showreelOpen && !selectedWork) return;
+    if (!selectedWork) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setShowreelOpen(false);
         setSelectedWork(null);
       }
     };
@@ -48,14 +82,26 @@ export const HomePage: React.FC = () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
     };
-  }, [showreelOpen, selectedWork]);
-
-  const currentProcess = STUDIO_PROCESS[activeProcessIdx];
+  }, [selectedWork]);
 
   return (
     <div className="bg-[#EAEAEA] text-[#0B0B0B]">
-      {/* 1. HERO COMPOSITION */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-10 pb-16 lg:pt-14 lg:pb-24">
+      {/* 1. HERO BANNER (full wide uncropped directly below navbar) */}
+      <div className="w-full bg-[#0B0B0B]" data-testid="home-hero-banner">
+        <img
+          src="/images/hero-banner.png"
+          alt="VOSCOMO Creative Studio — Videography, Photography and Digital Design banner"
+          width={1920}
+          height={1079}
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          className="w-full h-auto block max-w-[1920px] mx-auto"
+        />
+      </div>
+
+      {/* 1B. HERO COMPOSITION */}
+      <section className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-10 pb-16 lg:pt-12 lg:pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           {/* Left Typographic Anchor */}
           <div className="lg:col-span-7 flex flex-col justify-between">
@@ -111,7 +157,6 @@ export const HomePage: React.FC = () => {
                 src={VOSCOMO_ASSETS.heroCinema}
                 alt="Luxury concrete cliffside residence cinema production at twilight"
                 title="VOSCOMO Motion Production Frame"
-                priority
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
@@ -279,7 +324,7 @@ export const HomePage: React.FC = () => {
       <LazySection minHeight="640px" className="bg-[#0B0B0B]">
       <section className="bg-[#0B0B0B] text-white py-20 lg:py-28">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8">
             <div>
               <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
                 Selected Portfolio
@@ -289,9 +334,49 @@ export const HomePage: React.FC = () => {
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-white/65 max-w-md">
-              Concept projects are explicitly labelled below while VOSCOMO expands its commissioned
-              archive.
+              Filter by division to preview highlights across motion, photography, design, and our
+              downloadable School World archive.
             </p>
+          </div>
+
+          {/* Instant Portfolio Category Filter Tabs */}
+          <div
+            className="mb-10 flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/10"
+            role="tablist"
+            aria-label="Filter featured portfolio"
+          >
+            <div className="flex flex-wrap gap-2">
+              {HOME_PORTFOLIO_TABS.map((tab) => {
+                const active = portfolioFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setPortfolioFilter(tab.id)}
+                    className={`px-4 py-2 min-h-[40px] text-xs font-medium tracking-[0.12em] uppercase border transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'bg-[#FF4D00] border-[#FF4D00] text-white'
+                        : 'border-white/15 text-white/75 hover:border-white/40 hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {portfolioFilter === 'school-world' && (
+              <button
+                type="button"
+                onClick={() => navigate('/school-world')}
+                className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#FF4D00] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span>Open Full School World</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8" data-testid="public-gallery-feed">
@@ -362,164 +447,105 @@ export const HomePage: React.FC = () => {
       </section>
       </LazySection>
 
-      {/* 5. DYNAMIC 5-STAGE STUDIO PROCESS TIMELINE */}
-      <LazySection minHeight="420px" className="bg-[#EAEAEA]">
-      <section className="bg-[#EAEAEA] text-[#0B0B0B] py-20 lg:py-28 border-b border-black/10">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
-          <div className="max-w-2xl mb-12">
-            <p className="text-xs tracking-[0.22em] uppercase text-[#0B0B0B]/60">
-              Studio Methodology
-            </p>
-            <h2 className="mt-3 font-display font-bold text-3xl sm:text-4xl tracking-tight">
-              From Concept to Flagship Delivery
-            </h2>
+      {/* 4B. INTERACTIVE BEFORE & AFTER COLOR GRADING SLIDER */}
+      <LazySection minHeight="520px" className="bg-[#111113]">
+        <section className="bg-[#111113] text-white py-20 lg:py-24 border-t border-white/10">
+          <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
+            <BeforeAfterSlider theme="dark" />
           </div>
+        </section>
+      </LazySection>
 
-          {/* Horizontal Timeline Selector */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 border-y border-black/15">
-            {STUDIO_PROCESS.map((stage, idx) => {
-              const active = idx === activeProcessIdx;
-              return (
-                <button
-                  key={stage.step}
-                  type="button"
-                  onClick={() => setActiveProcessIdx(idx)}
-                  className={`p-5 text-left border-r last:border-r-0 border-black/10 transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#0B0B0B] text-white'
-                      : 'bg-transparent text-[#0B0B0B] hover:bg-black/5'
-                  }`}
-                >
-                  <span
-                    className={`block font-mono text-xs tabular-nums ${
-                      active ? 'text-[#FF4D00]' : 'text-[#0B0B0B]/50'
-                    }`}
-                  >
-                    {stage.step}
-                  </span>
-                  <span className="mt-2 block font-display font-bold text-sm sm:text-base tracking-wider">
-                    {stage.title}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-3 font-display font-extrabold text-6xl sm:text-7xl text-[#0B0B0B]/15 tabular-nums">
-              {currentProcess.step}
-            </div>
-            <div className="lg:col-span-6">
-              <h3 className="font-display font-bold text-2xl">{currentProcess.title}</h3>
-              <p className="mt-3 text-base text-[#0B0B0B]/80 leading-relaxed">
-                {currentProcess.summary}
+      {/* 5. 3-STEP "HOW WE WORK" WORKFLOW */}
+      <LazySection minHeight="360px" className="bg-[#EAEAEA]">
+        <section className="bg-[#EAEAEA] text-[#0B0B0B] py-20 lg:py-24 border-b border-black/10">
+          <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
+            <div className="max-w-2xl mb-10">
+              <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+                How We Work
               </p>
+              <h2 className="voscomo-headline mt-3 font-display font-bold text-3xl sm:text-4xl tracking-tight">
+                Three Clear Steps From Brief to Delivery
+              </h2>
             </div>
-            <div className="lg:col-span-3 lg:text-right">
-              <span className="text-xs tracking-[0.16em] uppercase text-[#0B0B0B]/60 block">
-                Stage Deliverables
-              </span>
-              <span className="mt-2 block text-sm font-medium">{currentProcess.artifacts}</span>
-            </div>
+
+            <StudioWorkflowStrip theme="light" />
           </div>
-        </div>
-      </section>
+        </section>
       </LazySection>
 
-      {/* 6. CLOSING CONVERSION CTA */}
-      <LazySection minHeight="260px" className="bg-[#FFFFFF]">
-      <section className="bg-[#FFFFFF] text-[#0B0B0B] py-20 lg:py-28">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-10 flex flex-col lg:flex-row lg:items-center justify-between gap-10">
-          <div>
-            <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
-              Commissions &amp; Collaborations
-            </p>
-            <h2 className="voscomo-headline mt-3 font-display font-extrabold text-3xl sm:text-5xl tracking-tight max-w-2xl">
-              LET&apos;S CREATE SOMETHING DISTINCTIVE.
-            </h2>
+      {/* 5B. EXPANDABLE STUDIO FAQ */}
+      <LazySection minHeight="420px" className="bg-[#0B0B0B]">
+        <section className="bg-[#0B0B0B] text-white py-20 lg:py-24 border-b border-white/10">
+          <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+              <div className="lg:col-span-4">
+                <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+                  Client Trust &amp; Clarity
+                </p>
+                <h2 className="voscomo-headline mt-3 font-display font-bold text-3xl sm:text-4xl tracking-tight">
+                  Frequently Asked Questions
+                </h2>
+                <p className="mt-4 text-sm text-white/70 leading-relaxed">
+                  Straightforward answers on delivery timelines, file rights, nationwide Kenya
+                  coverage, and booking terms.
+                </p>
+              </div>
+              <div className="lg:col-span-8">
+                <StudioFaqAccordion theme="dark" />
+              </div>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <MagneticButton
-              type="button"
-              onClick={() => openInquiryDrawer('general')}
-              className="inline-flex items-center gap-3 px-8 py-4 min-h-[48px] bg-[#0B0B0B] hover:bg-[#FF4D00] text-white text-xs sm:text-sm font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <span>Start a Project</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </MagneticButton>
-            <button
-              type="button"
-              onClick={() => navigate('/universe')}
-              className="px-6 py-4 min-h-[48px] border border-black/20 hover:border-[#0B0B0B] text-xs sm:text-sm font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
-            >
-              Explore Universe
-            </button>
-          </div>
-        </div>
-      </section>
+        </section>
       </LazySection>
 
-      {/* Showreel Modal */}
-      {showreelOpen &&
-        createPortal(
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="VOSCOMO Showreel Preview"
-            className="fixed inset-0 z-[90] bg-black/90 flex items-center justify-center p-5"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setShowreelOpen(false);
-            }}
-          >
-            <div className="w-full max-w-4xl bg-[#0B0B0B] border border-white/15 p-6 sm:p-8 text-white">
-              <div className="flex items-center justify-between gap-4 pb-4 border-b border-white/10">
-                <div>
-                  <p className="text-xs tracking-[0.18em] uppercase text-[#FF4D00]">
-                    VOSCOMO Motion · Studio Preview
-                  </p>
-                  <h3 className="font-display font-bold text-xl mt-1">
-                    Architectural &amp; Brand Film Reel
-                  </h3>
-                </div>
+      {/* 6. CLOSING CONVERSION CTA + PROJECT ESTIMATOR */}
+      <LazySection minHeight="320px" className="bg-[#FFFFFF]">
+        <section className="bg-[#FFFFFF] text-[#0B0B0B] py-20 lg:py-24">
+          <div className="max-w-[1440px] mx-auto px-5 sm:px-10 space-y-10">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+              <div>
+                <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+                  Commissions &amp; Collaborations
+                </p>
+                <h2 className="voscomo-headline mt-3 font-display font-extrabold text-3xl sm:text-5xl tracking-tight max-w-2xl">
+                  LET&apos;S CREATE SOMETHING DISTINCTIVE.
+                </h2>
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <MagneticButton
+                  type="button"
+                  onClick={() => openInquiryDrawer('general')}
+                  className="inline-flex items-center gap-3 px-8 py-4 min-h-[48px] bg-[#0B0B0B] hover:bg-[#FF4D00] text-white text-xs sm:text-sm font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>Start a Project</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </MagneticButton>
                 <button
                   type="button"
-                  onClick={() => setShowreelOpen(false)}
-                  aria-label="Close showreel modal"
-                  className="w-10 h-10 border border-white/20 flex items-center justify-center hover:border-[#FF4D00] cursor-pointer"
+                  onClick={() => navigate('/contact')}
+                  className="px-6 py-4 min-h-[48px] border border-black/20 hover:border-[#0B0B0B] text-xs sm:text-sm font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <X className="w-5 h-5" />
+                  Open Booking Desk
                 </button>
               </div>
-              <div className="mt-6 aspect-video relative overflow-hidden bg-black">
-                <EditorialImage
-                  src={VOSCOMO_ASSETS.heroCinema}
-                  alt="VOSCOMO Motion Showreel Frame"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 flex flex-col justify-end p-6">
-                  <p className="text-sm text-[#EAEAEA]/90 max-w-xl">
-                    Enter VOSCOMO Motion for the full interactive cinema player, Video Editing &amp;
-                    DaVinci Resolve suite, category filters, and playback controls.
-                  </p>
-                  <div className="mt-4">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowreelOpen(false);
-                        navigate('/motion');
-                      }}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FF4D00] text-white text-xs font-semibold tracking-[0.15em] uppercase cursor-pointer"
-                    >
-                      <span>Open VOSCOMO Motion</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
             </div>
-          </div>,
-          document.body,
-        )}
+
+            <ProjectEstimator
+              defaultOpen={false}
+              onApplyEstimate={(est) => openInquiryDrawer(est.inquiryService, `${est.divisionLabel} — ${est.scopeLabel} (${est.formattedRange})`)}
+            />
+          </div>
+        </section>
+      </LazySection>
+
+      {/* Full-Screen Theater Showreel Modal */}
+      <ShowreelModal
+        open={showreelOpen}
+        onClose={() => setShowreelOpen(false)}
+        onExploreMotion={() => navigate('/motion')}
+        onStartProject={() => openInquiryDrawer('videography')}
+      />
 
       {/* Selected Work Detail Modal */}
       {selectedWork &&
@@ -567,6 +593,8 @@ export const HomePage: React.FC = () => {
                         src={selectedWork.imageUrl}
                         alt=""
                         aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
                         className="absolute inset-0 w-full h-full object-cover opacity-25 blur-xl scale-110 pointer-events-none"
                       />
                     )}
@@ -590,7 +618,15 @@ export const HomePage: React.FC = () => {
                   Services: {selectedWork.services.join(' · ')}
                 </p>
               </div>
-              <div className="mt-8 pt-5 border-t border-white/10 flex flex-wrap justify-end gap-3">
+              <div className="mt-8 pt-5 border-t border-white/10 flex flex-wrap justify-between items-center gap-3">
+                <a
+                  href={selectedWork.videoUrl || selectedWork.imageUrl.replace('/thumbs/', '/')}
+                  download={`${selectedWork.id}.jpg`}
+                  className="inline-flex items-center gap-2 px-4 py-3 min-h-[44px] border border-white/25 hover:border-white text-white text-xs font-semibold tracking-[0.14em] uppercase transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span>Download</span>
+                </a>
                 <button
                   type="button"
                   onClick={() => {
@@ -598,7 +634,7 @@ export const HomePage: React.FC = () => {
                     setSelectedWork(null);
                     openInquiryDrawer('general', title);
                   }}
-                  className="px-5 py-3 bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold tracking-[0.15em] uppercase cursor-pointer"
+                  className="px-5 py-3 min-h-[44px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold tracking-[0.15em] uppercase cursor-pointer"
                 >
                   Discuss a Similar Commission
                 </button>

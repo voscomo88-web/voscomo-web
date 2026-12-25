@@ -12,7 +12,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
   const { navigate, openInquiryDrawer } = useVoscomoRouter();
 
   return (
-    <footer className="bg-[#0B0B0B] text-white border-t border-white/10">
+    <footer className="bg-[#0B0B0B] text-white border-t border-white/10 pb-12 lg:pb-0">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-14 border-b border-white/10">
           {/* Brand Column */}

@@ -71,3 +71,41 @@ export function buildMailtoUrl(payload: MailtoInquiryPayload = {}): string {
   }
   return `mailto:${VOSCOMO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
 }
+
+export interface WhatsAppBriefPayload {
+  service: ServiceInquiryType;
+  estimateDivision?: string;
+  estimateScope?: string;
+  budget?: string;
+  name?: string;
+  email?: string;
+  description?: string;
+}
+
+export function buildStructuredWhatsAppBriefUrl(payload: WhatsAppBriefPayload): string {
+  const serviceLabel = payload.estimateDivision
+    ? sanitizePlainText(payload.estimateDivision, 100)
+    : getServiceLabel(payload.service);
+  const lines = [
+    `Hello VOSCOMO Studio, I would like to book a project:`,
+    '',
+    `Service: ${serviceLabel}`,
+  ];
+
+  const cleanScope = sanitizePlainText(payload.estimateScope, 100);
+  const cleanBudget = sanitizePlainText(payload.budget, 100);
+  const cleanName = sanitizePlainText(payload.name, 120);
+  const cleanEmail = sanitizePlainText(payload.email, 254);
+  const cleanDesc = sanitizePlainText(payload.description, 1000);
+
+  if (cleanScope) lines.push(`Scope: ${cleanScope}`);
+  if (cleanBudget) lines.push(`Estimated Budget: ${cleanBudget}`);
+  if (cleanName) lines.push(`Client: ${cleanName}`);
+  if (cleanEmail) lines.push(`Email: ${cleanEmail}`);
+  if (cleanDesc) {
+    lines.push('', `Project Details: ${cleanDesc}`);
+  }
+
+  return `https://wa.me/${VOSCOMO_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+

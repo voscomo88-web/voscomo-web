@@ -537,6 +537,7 @@ export const AdminPage: React.FC = () => {
                 <img
                   src={previewUrl}
                   alt="Upload preview"
+                  decoding="async"
                   onLoad={(e) => {
                     const img = e.currentTarget;
                     if (img.naturalWidth && img.naturalHeight) {
@@ -716,6 +717,8 @@ export const AdminPage: React.FC = () => {
                           <img
                             src={post.mediaUrl}
                             alt={post.caption}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         )}

@@ -26,6 +26,7 @@ export interface SculptureQualityProfile {
   antialias: boolean;
   enableGrain: boolean;
   shadowsEnabled: boolean;
+  frameIntervalMs: number;
   powerPreference: 'default' | 'high-performance';
 }
 
@@ -53,6 +54,7 @@ export function computeSculptureQualityProfile(
       antialias: false,
       enableGrain: false,
       shadowsEnabled: false,
+      frameIntervalMs: 0,
       powerPreference: 'default',
     };
   }
@@ -68,11 +70,12 @@ export function computeSculptureQualityProfile(
       procWidth: isLowMemory ? 160 : 192,
       blurScale: 0.55,
       moteCount: isLowMemory ? 28 : 42,
-      maxPixelRatio: Math.min(safeDpr, isLowMemory ? 1.15 : 1.35),
+      maxPixelRatio: Math.max(1, Math.min(safeDpr, isLowMemory ? 1.15 : 1.35)),
       anisotropyCap: 2,
       antialias: !isLowMemory,
       enableGrain: false,
       shadowsEnabled: false,
+      frameIntervalMs: 16,
       powerPreference: 'default',
     };
   }
@@ -90,6 +93,7 @@ export function computeSculptureQualityProfile(
     antialias: true,
     enableGrain: true,
     shadowsEnabled: false,
+    frameIntervalMs: 0,
     powerPreference: 'high-performance',
   };
 }

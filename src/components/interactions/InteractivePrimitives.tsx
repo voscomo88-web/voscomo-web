@@ -18,7 +18,12 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
 
   const handleMove = (e: React.MouseEvent<HTMLButtonElement>) => {
     onMouseMove?.(e);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !window.matchMedia('(pointer: fine)').matches
+    ) {
+      return;
+    }
     const el = btnRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -62,7 +67,12 @@ export const PerspectiveCard: React.FC<PerspectiveCardProps> = ({
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !window.matchMedia('(pointer: fine)').matches
+    ) {
+      return;
+    }
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();

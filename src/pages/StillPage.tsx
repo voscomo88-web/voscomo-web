@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, Download, X } from 'lucide-react';
 import { useStudioData } from '../context/StudioDataContext';
 import { useVoscomoRouter } from '../context/RouterContext';
 import { EditorialImage } from '../components/interactions/InteractivePrimitives';
+import { BeforeAfterSlider } from '../components/interactions/BeforeAfterSlider';
 
 const STILL_CATEGORIES = [
   'All',
@@ -120,6 +121,11 @@ export const StillPage: React.FC = () => {
         </div>
       </section>
 
+      {/* Interactive Before & After Photo & Color-Grading Slider */}
+      <section className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-12 pb-8 border-b border-white/10">
+        <BeforeAfterSlider theme="dark" />
+      </section>
+
       {/* Masonry Photography Gallery */}
       <section className="max-w-[1440px] mx-auto px-5 sm:px-10 py-12 pb-24">
         <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
@@ -151,7 +157,7 @@ export const StillPage: React.FC = () => {
                     <EditorialImage
                       src={plate.imageUrl}
                       alt={plate.title}
-                      priority={idx < 6}
+                      priority={false}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                     />
                   )}
@@ -225,6 +231,8 @@ export const StillPage: React.FC = () => {
                   src={activePlate.imageUrl}
                   alt={activePlate.title}
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   className="max-h-full max-w-full object-contain"
                 />
               )}
@@ -238,14 +246,22 @@ export const StillPage: React.FC = () => {
                   {activePlate.cameraMeta ? ` — ${activePlate.cameraMeta.camera} · ${activePlate.cameraMeta.settings}` : ''}
                 </p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={activePlate.videoUrl || activePlate.imageUrl}
+                  download={`${activePlate.id}.jpg`}
+                  className="px-4 py-2.5 min-h-[42px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span>Download</span>
+                </a>
                 <button
                   type="button"
                   onClick={() =>
                     setLightboxIdx((lightboxIdx - 1 + plates.length) % plates.length)
                   }
                   aria-label="Previous plate"
-                  className="px-4 py-2.5 border border-white/20 hover:border-white text-xs uppercase tracking-wider cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-4 py-2.5 min-h-[42px] border border-white/20 hover:border-white text-xs uppercase tracking-wider cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Prev</span>
@@ -254,7 +270,7 @@ export const StillPage: React.FC = () => {
                   type="button"
                   onClick={() => setLightboxIdx((lightboxIdx + 1) % plates.length)}
                   aria-label="Next plate"
-                  className="px-4 py-2.5 border border-white/20 hover:border-white text-xs uppercase tracking-wider cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-4 py-2.5 min-h-[42px] border border-white/20 hover:border-white text-xs uppercase tracking-wider cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <span>Next</span>
                   <ArrowRight className="w-3.5 h-3.5" />

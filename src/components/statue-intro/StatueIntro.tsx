@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { Volume2, VolumeX, ArrowRight, RotateCcw } from 'lucide-react';
 import { StatueScene } from '../../three/StatueScene';
 import { SceneFallback } from '../../three/SceneFallback';
+import { StatueErrorBoundary } from './StatueErrorBoundary';
 import { VoscomoLogo } from '../branding/VoscomoLogo';
 import { useIntroAudio } from '../../context/IntroAudioContext';
 import {
@@ -465,15 +466,29 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
           reason={reducedMotion ? 'reduced-motion' : 'webgl-unavailable'}
         />
       ) : (
-        <StatueScene
-          elapsedRef={elapsedRef}
-          isPausedRef={isPausedRef}
-          onWebGLUnsupported={() => {
+        <StatueErrorBoundary
+          onError={() => {
             setSceneReady(true);
             setWebglUnsupported(true);
           }}
-          onSceneReady={handleSceneReady}
-        />
+          fallback={
+            <SceneFallback
+              elapsedSec={elapsed}
+              reducedMotion={reducedMotion}
+              reason="webgl-unavailable"
+            />
+          }
+        >
+          <StatueScene
+            elapsedRef={elapsedRef}
+            isPausedRef={isPausedRef}
+            onWebGLUnsupported={() => {
+              setSceneReady(true);
+              setWebglUnsupported(true);
+            }}
+            onSceneReady={handleSceneReady}
+          />
+        </StatueErrorBoundary>
       )}
 
       {/* Fast CSS loading indicator while 3D statue textures and WebGL scene initialize */}

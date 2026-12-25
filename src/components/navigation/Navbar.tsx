@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Menu, X, ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
 import { VoscomoLogo } from '../branding/VoscomoLogo';
 import { useVoscomoRouter } from '../../context/RouterContext';
@@ -24,6 +24,15 @@ export const Navbar: React.FC = () => {
 
   const isArchitecturalLight = VOSCOMO_ROUTES[route]?.divisionTheme === 'architectural';
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
+
   const handleNav = (target: VoscomoRoute) => {
     setMobileOpen(false);
     navigate(target);
@@ -37,7 +46,7 @@ export const Navbar: React.FC = () => {
           : 'bg-[#0B0B0B]/95 text-white border-white/10'
       }`}
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-10 h-16 flex items-center justify-between gap-6">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-10 h-14 sm:h-16 flex items-center justify-between gap-6">
         {/* Zone 1: Brand Wordmark */}
         <a
           href="/studio"

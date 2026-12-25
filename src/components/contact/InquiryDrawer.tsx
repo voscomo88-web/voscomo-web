@@ -3,6 +3,7 @@ import { Check, Copy, Mail, MessageSquare, Send, X } from 'lucide-react';
 import { useVoscomoRouter } from '../../context/RouterContext';
 import {
   buildMailtoUrl,
+  buildStructuredWhatsAppBriefUrl,
   buildWhatsAppUrl,
   getServiceLabel,
   VOSCOMO_EMAIL,
@@ -14,6 +15,8 @@ import {
   validateInquiryInput,
   type PreferredContactMethod,
 } from '../../lib/validation';
+import { ProjectEstimator } from './ProjectEstimator';
+import type { ProjectEstimate } from '../../lib/estimator';
 
 interface InquiryPanelProps {
   initialService: ServiceInquiryType;
@@ -42,10 +45,23 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [appliedEstimate, setAppliedEstimate] = useState<ProjectEstimate | null>(null);
 
   useEffect(() => {
     setPreferredService(initialService);
   }, [initialService]);
+
+  const handleApplyEstimate = (estimate: ProjectEstimate) => {
+    setAppliedEstimate(estimate);
+    setPreferredService(estimate.inquiryService);
+    setBudget(estimate.formattedRange);
+    setDescription((prev) => {
+      const cleaned = prev.trim();
+      if (cleaned.includes(estimate.scopeLabel)) return prev;
+      const prefix = `Project Estimate: ${estimate.divisionLabel} — ${estimate.scopeLabel} (${estimate.formattedRange})`;
+      return cleaned ? `${prefix}\n${cleaned}` : `${prefix}\n`;
+    });
+  };
 
   const handleCopyEmail = async () => {
     try {
@@ -123,6 +139,15 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
   };
 
   const whatsappHref = buildWhatsAppUrl(preferredService, description || initialContext);
+  const structuredWhatsAppHref = buildStructuredWhatsAppBriefUrl({
+    service: preferredService,
+    estimateDivision: appliedEstimate?.divisionLabel,
+    estimateScope: appliedEstimate?.scopeLabel,
+    budget,
+    name,
+    email,
+    description: description || initialContext,
+  });
   const mailtoHref = buildMailtoUrl({
     name,
     email,
@@ -202,6 +227,11 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
         </div>
       </div>
 
+      {/* Optional Interactive Project Estimator */}
+      <div className="mt-5">
+        <ProjectEstimator defaultOpen={embedded} onApplyEstimate={handleApplyEstimate} />
+      </div>
+
       {submittedId ? (
         <div
           className="mt-8 p-6 border border-[#FF4D00] bg-[#141416] text-white"
@@ -279,7 +309,7 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Full name or studio"
-                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-sm text-white outline-none"
+                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-base sm:text-sm text-white outline-none"
               />
               {errors.name && (
                 <p className="mt-1.5 text-xs text-[#FF4D00]" role="alert">
@@ -302,7 +332,7 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.com"
-                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-sm text-white outline-none"
+                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-base sm:text-sm text-white outline-none"
               />
               {errors.email && (
                 <p className="mt-1.5 text-xs text-[#FF4D00]" role="alert">
@@ -324,7 +354,7 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
                 id="inq-service"
                 value={preferredService}
                 onChange={(e) => setPreferredService(e.target.value as ServiceInquiryType)}
-                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-sm text-white outline-none"
+                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-base sm:text-sm text-white outline-none"
               >
                 <option value="videography">VOSCOMO Motion (Videography)</option>
                 <option value="photography">VOSCOMO Still (Photography)</option>
@@ -347,7 +377,7 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
                 placeholder="e.g. Flexible / Discussing Scope"
-                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-sm text-white outline-none"
+                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-base sm:text-sm text-white outline-none"
               />
             </div>
           </div>
@@ -397,7 +427,7 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Share location, timeline, visual goals, and deliverables..."
-              className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-sm text-white outline-none resize-y"
+              className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-base sm:text-sm text-white outline-none resize-y"
             />
             {errors.description && (
               <p className="mt-1.5 text-xs text-[#FF4D00]" role="alert">
@@ -412,19 +442,30 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
             </p>
           )}
 
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+          <div className="pt-2 flex flex-wrap items-center gap-3">
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[44px] bg-[#FF4D00] hover:bg-[#D94E1F] disabled:opacity-60 text-white text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-[44px] bg-[#FF4D00] hover:bg-[#D94E1F] disabled:opacity-60 text-white text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="w-3.5 h-3.5 shrink-0" />
               <span>{submitting ? 'Submitting Brief...' : 'Submit Project Inquiry'}</span>
             </button>
 
             <a
+              href={structuredWhatsAppHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="send-brief-whatsapp"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3.5 min-h-[44px] border border-white/25 hover:border-[#FF4D00] hover:text-[#FF4D00] text-white text-xs font-semibold tracking-[0.14em] uppercase transition-colors whitespace-nowrap"
+            >
+              <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+              <span>Send Brief via WhatsApp</span>
+            </a>
+
+            <a
               href={mailtoHref}
-              className="text-xs uppercase tracking-wider text-white/60 hover:text-white underline underline-offset-4"
+              className="text-xs uppercase tracking-wider text-white/60 hover:text-white underline underline-offset-4 ml-auto"
             >
               Open in Email Client Instead
             </a>

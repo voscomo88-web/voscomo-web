@@ -33,6 +33,7 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
     const enterX = direction === 'forward' ? '6vw' : '-6vw';
 
     const ctx = gsap.context(() => {
+      gsap.set(container, { willChange: 'transform, opacity' });
       gsap.fromTo(
         container,
         { opacity: 0.25, x: enterX },
@@ -41,7 +42,7 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
           x: 0,
           duration: 0.48,
           ease: 'power3.out',
-          clearProps: 'transform,opacity',
+          clearProps: 'transform,opacity,willChange',
         },
       );
 
@@ -63,7 +64,7 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
   }, [transitionKey, direction]);
 
   return (
-    <div className="relative overflow-x-hidden">
+    <div className="relative overflow-x-clip">
       {/* Diagonal geometric sweep derived from the VOSCOMO mark */}
       <div
         ref={sweepRef}
@@ -74,7 +75,7 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
             'linear-gradient(112deg, transparent 20%, rgba(255, 77, 0, 0.14) 48%, rgba(255, 255, 255, 0.08) 52%, transparent 80%)',
         }}
       />
-      <div ref={containerRef} className="will-change-transform">
+      <div ref={containerRef}>
         {children}
       </div>
     </div>

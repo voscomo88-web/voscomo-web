@@ -3,6 +3,7 @@ import { RouterProvider, useVoscomoRouter } from './context/RouterContext';
 import { StudioDataProvider } from './context/StudioDataContext';
 import { IntroAudioProvider, useIntroAudio } from './context/IntroAudioContext';
 import { Navbar } from './components/navigation/Navbar';
+import { MobileQuickBar } from './components/navigation/MobileQuickBar';
 import { Footer } from './components/footer/Footer';
 import { InquiryDrawer } from './components/contact/InquiryDrawer';
 import { VoscomoTransition } from './components/transitions/VoscomoTransition';
@@ -150,6 +151,7 @@ const FlagshipShell: React.FC<FlagshipShellProps> = ({ showIntro, setShowIntro }
         />
       </div>
 
+      {!showIntro && <MobileQuickBar />}
       <InquiryDrawer />
     </>
   );

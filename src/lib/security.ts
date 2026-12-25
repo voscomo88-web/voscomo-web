@@ -258,7 +258,7 @@ export function buildCspHeader(options: { isProd: boolean; allowPreviewIframe: b
     "img-src 'self' data: blob: https:",
     "media-src 'self' data: blob: https:",
     connectSrc,
-    "frame-src 'self' https://*.firebaseapp.com",
+    "frame-src 'self' https://*.firebaseapp.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

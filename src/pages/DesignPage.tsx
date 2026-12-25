@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Monitor, Smartphone, BookOpen, Maximize2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download, Monitor, Smartphone, BookOpen, Maximize2, X } from 'lucide-react';
 import { useStudioData } from '../context/StudioDataContext';
 import { useVoscomoRouter } from '../context/RouterContext';
 import { EditorialImage } from '../components/interactions/InteractivePrimitives';
@@ -195,7 +195,7 @@ export const DesignPage: React.FC = () => {
                           <EditorialImage
                             src={study.imageUrl}
                             alt={study.title}
-                            priority={idx < 3}
+                            priority={false}
                             className={`w-full h-full transition-transform duration-700 group-hover:scale-[1.02] ${
                               isPortrait ? 'object-contain' : 'object-cover'
                             }`}
@@ -210,7 +210,7 @@ export const DesignPage: React.FC = () => {
                           <EditorialImage
                             src={study.imageUrl}
                             alt={study.title}
-                            priority={idx < 3}
+                            priority={false}
                             className={`w-full h-full ${isPortrait ? 'object-contain' : 'object-cover'}`}
                           />
                         </div>
@@ -227,7 +227,7 @@ export const DesignPage: React.FC = () => {
                           <EditorialImage
                             src={study.imageUrl}
                             alt={study.title}
-                            priority={idx < 3}
+                            priority={false}
                             className={`w-full h-full ${isPortrait ? 'object-contain' : 'object-cover'}`}
                           />
                         </div>
@@ -341,6 +341,8 @@ export const DesignPage: React.FC = () => {
                   src={activeStudy.imageUrl}
                   alt={activeStudy.title}
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   className="max-h-full max-w-full object-contain"
                 />
               )}
@@ -351,14 +353,22 @@ export const DesignPage: React.FC = () => {
                 <h3 className="font-display font-bold text-xl text-white">{activeStudy.title}</h3>
                 <p className="text-xs text-white/65 mt-1">{activeStudy.directionNotes}</p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={activeStudy.videoUrl || activeStudy.imageUrl}
+                  download={`${activeStudy.id}.png`}
+                  className="px-4 py-2.5 min-h-[42px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span>Download</span>
+                </a>
                 <button
                   type="button"
                   onClick={() =>
                     setLightboxIdx((lightboxIdx - 1 + items.length) % items.length)
                   }
                   aria-label="Previous design study"
-                  className="px-4 py-2.5 border border-white/20 hover:border-white text-xs uppercase tracking-wider cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-4 py-2.5 min-h-[42px] border border-white/20 hover:border-white text-xs uppercase tracking-wider cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Prev</span>
@@ -367,7 +377,7 @@ export const DesignPage: React.FC = () => {
                   type="button"
                   onClick={() => setLightboxIdx((lightboxIdx + 1) % items.length)}
                   aria-label="Next design study"
-                  className="px-4 py-2.5 border border-white/20 hover:border-white text-xs uppercase tracking-wider cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-4 py-2.5 min-h-[42px] border border-white/20 hover:border-white text-xs uppercase tracking-wider cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <span>Next</span>
                   <ArrowRight className="w-3.5 h-3.5" />
