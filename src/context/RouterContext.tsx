@@ -20,6 +20,7 @@ interface RouterContextValue {
   direction: TransitionDirection;
   transitionKey: number;
   navigate: (to: VoscomoRoute) => void;
+  navigateToSection: (sectionId: string) => void;
   inquiryOpen: boolean;
   inquiryService: ServiceInquiryType;
   inquiryContextNote: string;
@@ -88,9 +89,17 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setDirection(dir);
       setTransitionKey((k) => k + 1);
       setRoute(next);
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (!window.location.hash) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
     };
     window.addEventListener('popstate', handlePopState);
+    if (window.location.hash && (routeRef.current === '/' || routeRef.current === '/studio')) {
+      const targetId = window.location.hash.replace(/^#/, '');
+      window.setTimeout(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+    }
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
@@ -114,6 +123,44 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     applyRoute();
   }, []);
 
+  const navigateToSection = useCallback((sectionId: string) => {
+    const cleanId = sectionId.replace(/^#/, '');
+    const scrollToTarget = () => {
+      const targetEl = document.getElementById(cleanId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return true;
+      }
+      return false;
+    };
+
+    const current = routeRef.current;
+    if (current === '/' || current === '/studio') {
+      if (!scrollToTarget()) {
+        window.setTimeout(scrollToTarget, 120);
+      }
+      if (window.location.hash !== `#${cleanId}`) {
+        window.history.replaceState({ route: current }, '', `${current}#${cleanId}`);
+      }
+      return;
+    }
+
+    const dir = resolveTransitionDirection(current, '/');
+    window.history.pushState({ route: '/' }, '', `/#${cleanId}`);
+    setDirection(dir);
+    setTransitionKey((k) => k + 1);
+    setRoute('/');
+
+    // Wait briefly for HomePage mount before scrolling cleanly to the target section
+    let attempts = 0;
+    const tryScroll = () => {
+      if (scrollToTarget() || attempts >= 10) return;
+      attempts += 1;
+      window.setTimeout(tryScroll, 80);
+    };
+    window.setTimeout(tryScroll, 80);
+  }, []);
+
   const openInquiryDrawer = useCallback(
     (service: ServiceInquiryType = 'general', contextNote = '') => {
       setInquiryService(service);
@@ -134,6 +181,7 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         direction,
         transitionKey,
         navigate,
+        navigateToSection,
         inquiryOpen,
         inquiryService,
         inquiryContextNote,

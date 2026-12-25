@@ -249,9 +249,9 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
         </div>
 
         {/* Subtle Bottom Readout */}
-        <div className="absolute bottom-3.5 left-3.5 right-3.5 sm:bottom-5 sm:left-5 sm:right-5 flex items-center justify-between text-[11px] font-mono text-white/80 pointer-events-none">
-          <span className="bg-black/60 px-2.5 py-1">Drag or use arrow keys</span>
-          <span className="bg-black/60 px-2.5 py-1 tabular-nums">{Math.round(splitPct)}%</span>
+        <div className="absolute bottom-3.5 left-3.5 right-3.5 sm:bottom-5 sm:left-5 sm:right-5 flex items-center justify-between text-[11px] font-mono text-white/90 pointer-events-none">
+          <span className="bg-black/75 px-2.5 py-1">Drag or use arrow keys</span>
+          <span className="bg-black/75 px-2.5 py-1 tabular-nums">{Math.round(splitPct)}%</span>
         </div>
       </div>
     </div>

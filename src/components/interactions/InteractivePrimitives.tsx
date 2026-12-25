@@ -117,14 +117,14 @@ export const EditorialImage: React.FC<EditorialImageProps> = ({
   if (failed || !src) {
     return (
       <div
-        className={`w-full h-full bg-gradient-to-br from-[#19191B] to-[#0B0B0B] flex flex-col items-center justify-center p-6 text-center border border-white/10 ${className}`}
+        className={`w-full h-full bg-[#141414] flex flex-col items-center justify-center p-6 text-center border border-white/10 ${className}`}
         role="img"
         aria-label={alt}
       >
-        <span className="font-display text-xs tracking-[0.25em] uppercase text-[#FF4D00] mb-2">
-          VOSCOMO Plate
+        <span className="font-display text-xs tracking-[0.22em] uppercase text-[#FF4D00] mb-2">
+          VOSCOMO
         </span>
-        <span className="text-sm text-[#EAEAEA]/80 max-w-xs">{title || alt}</span>
+        <span className="text-xs sm:text-sm text-[#EAEAEA]/75 max-w-xs">{title || alt}</span>
       </div>
     );
   }
@@ -138,7 +138,7 @@ export const EditorialImage: React.FC<EditorialImageProps> = ({
       fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
       onError={() => setFailed(true)}
-      className={className}
+      className={`bg-[#141414] ${className}`}
     />
   );
 };

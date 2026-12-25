@@ -7,6 +7,7 @@ import {
   Film,
   Image as ImageIcon,
   Palette,
+  Play,
   X,
 } from 'lucide-react';
 import { useVoscomoRouter } from '../context/RouterContext';
@@ -32,6 +33,7 @@ export const SchoolWorldPage: React.FC = () => {
   const { navigate } = useVoscomoRouter();
   const [activeTab, setActiveTab] = useState<SchoolWorldCategory>('all');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [activeEmbedIds, setActiveEmbedIds] = useState<Record<string, boolean>>({});
 
   const counts = getSchoolWorldCounts();
   const showPhotos = shouldShowSchoolWorldSection(activeTab, 'photos');
@@ -169,7 +171,7 @@ export const SchoolWorldPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLightboxIdx(idx)}
-                    className="relative block w-full aspect-[3/4] overflow-hidden bg-black text-left cursor-pointer focus-visible:outline-2"
+                    className="relative block w-full aspect-[3/4] overflow-hidden bg-[#141414] text-left cursor-pointer focus-visible:outline-2"
                     aria-label={`View full size photo: ${photo.title}`}
                   >
                     <EditorialImage
@@ -235,23 +237,48 @@ export const SchoolWorldPage: React.FC = () => {
             {SCHOOL_WORLD_VIDEOS.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {SCHOOL_WORLD_VIDEOS.map((video) => {
-                  const embed = resolveVideoEmbed(video.videoUrl, { autoplay: false });
+                  const embed = resolveVideoEmbed(video.videoUrl, { autoplay: true });
+                  const isActivated = Boolean(activeEmbedIds[video.id]);
                   return (
                   <article
                     key={video.id}
                     className="border border-white/15 bg-[#111113] flex flex-col overflow-hidden"
                   >
-                    <div className="aspect-video bg-black overflow-hidden">
+                    <div className="aspect-video bg-[#141414] overflow-hidden relative">
                       {embed.kind === 'iframe' ? (
-                        <iframe
-                          src={embed.embedUrl}
-                          title={video.title}
-                          allow="encrypted-media; picture-in-picture; fullscreen"
-                          allowFullScreen
-                          loading="lazy"
-                          referrerPolicy="strict-origin-when-cross-origin"
-                          className="w-full h-full border-0"
-                        />
+                        isActivated ? (
+                          <iframe
+                            src={embed.embedUrl}
+                            title={video.title}
+                            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                            allowFullScreen
+                            loading="lazy"
+                            referrerPolicy="strict-origin-when-cross-origin"
+                            className="w-full h-full border-0"
+                          />
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveEmbedIds((prev) => ({ ...prev, [video.id]: true }))
+                            }
+                            aria-label={`Play video: ${video.title}`}
+                            className="w-full h-full relative flex items-center justify-center bg-[#141414] cursor-pointer group"
+                          >
+                            {video.posterUrl && (
+                              <img
+                                src={video.posterUrl}
+                                alt={video.title}
+                                loading="lazy"
+                                decoding="async"
+                                className="absolute inset-0 w-full h-full object-cover"
+                              />
+                            )}
+                            <span className="relative z-10 w-14 h-14 rounded-full bg-[#FF4D00] group-hover:bg-[#D94E1F] text-white flex items-center justify-center transition-colors">
+                              <Play className="w-5 h-5 fill-current ml-0.5" />
+                            </span>
+                          </button>
+                        )
                       ) : (
                         <video
                           src={embed.kind === 'video' ? embed.src : video.videoUrl}
@@ -337,7 +364,7 @@ export const SchoolWorldPage: React.FC = () => {
                     key={design.id}
                     className="border border-white/15 bg-[#111113] flex flex-col overflow-hidden group"
                   >
-                    <div className="aspect-[4/5] bg-black overflow-hidden">
+                    <div className="aspect-[4/5] bg-[#141414] overflow-hidden">
                       <EditorialImage
                         src={design.thumbnailUrl || design.imageUrl}
                         alt={design.title}

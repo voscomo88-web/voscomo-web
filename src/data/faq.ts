@@ -8,16 +8,16 @@ export interface WorkflowStep {
 export const THREE_STEP_WORKFLOW: WorkflowStep[] = [
   {
     step: '01',
-    title: 'Discovery & Concept',
+    title: 'Concept',
     summary:
-      'We align on your visual goals, target audience, locations, shot list, and delivery timeline via WhatsApp or studio call before shoot day.',
+      'We align on your visual goals, audience, locations, shot list, and delivery timeline before shoot day.',
     deliverable: 'Creative Brief & Moodboard',
   },
   {
     step: '02',
-    title: 'Production & Direction',
+    title: 'Production',
     summary:
-      'On-location capture or studio design build with intentional lighting, stable framing, and real-time art direction for unmistakable craft.',
+      'On-location capture or studio design build with intentional lighting, stable framing, and real-time art direction.',
     deliverable: 'Directed Shoot & Design Drafts',
   },
   {

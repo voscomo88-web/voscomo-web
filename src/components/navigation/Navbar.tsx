@@ -5,24 +5,30 @@ import { useVoscomoRouter } from '../../context/RouterContext';
 import { useIntroAudio } from '../../context/IntroAudioContext';
 import { VOSCOMO_ROUTES, type VoscomoRoute } from '../../lib/navigation';
 
-const PRIMARY_NAV_ITEMS: Array<{ label: string; route: VoscomoRoute }> = [
-  { label: 'Home', route: '/' },
-  { label: 'Studio', route: '/studio' },
-  { label: 'Videography', route: '/motion' },
-  { label: 'Photography', route: '/still' },
-  { label: 'Digital Design', route: '/design' },
-  { label: 'School World', route: '/school-world' },
-  { label: 'Universe', route: '/universe' },
-  { label: 'Contact', route: '/contact' },
+interface PrimaryNavItem {
+  label: string;
+  href: string;
+  route?: VoscomoRoute;
+  sectionId?: string;
+}
+
+const PRIMARY_NAV_ITEMS: PrimaryNavItem[] = [
+  { label: 'Home', href: '/', route: '/' },
+  { label: 'Work', href: '/#work', sectionId: 'work' },
+  { label: 'Services', href: '/#services', sectionId: 'services' },
+  { label: 'School World', href: '/school-world', route: '/school-world' },
+  { label: 'About', href: '/#about', sectionId: 'about' },
+  { label: 'Contact', href: '/#contact', sectionId: 'contact' },
 ];
 
 export const Navbar: React.FC = () => {
-  const { route, navigate, openInquiryDrawer } = useVoscomoRouter();
+  const { route, navigate, navigateToSection, openInquiryDrawer } = useVoscomoRouter();
   const { isActive, isPlaying, isMuted, remainingSec, toggleMute } = useIntroAudio();
   const [mobileOpen, setMobileOpen] = useState(false);
   const soundEnabled = isPlaying && !isMuted;
 
   const isArchitecturalLight = VOSCOMO_ROUTES[route]?.divisionTheme === 'architectural';
+  const isHomeRoute = route === '/' || route === '/studio';
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -33,9 +39,19 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [mobileOpen]);
 
-  const handleNav = (target: VoscomoRoute) => {
+  const handleNavItem = (item: PrimaryNavItem) => {
     setMobileOpen(false);
-    navigate(target);
+    if (item.sectionId) {
+      navigateToSection(item.sectionId);
+      return;
+    }
+    navigate(item.route ?? '/');
+  };
+
+  const isItemActive = (item: PrimaryNavItem): boolean => {
+    if (item.sectionId) return false;
+    if (item.route === '/') return isHomeRoute;
+    return route === item.route;
   };
 
   return (
@@ -49,10 +65,11 @@ export const Navbar: React.FC = () => {
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10 h-14 sm:h-16 flex items-center justify-between gap-6">
         {/* Zone 1: Brand Wordmark */}
         <a
-          href="/studio"
+          href="/"
           onClick={(e) => {
             e.preventDefault();
-            handleNav('/studio');
+            setMobileOpen(false);
+            navigate('/');
           }}
           className="shrink-0 whitespace-nowrap focus-visible:outline-2"
           aria-label="VOSCOMO Studio Home"
@@ -60,19 +77,19 @@ export const Navbar: React.FC = () => {
           <VoscomoLogo variant="lockup" invert={isArchitecturalLight} />
         </a>
 
-        {/* Zone 2: Single-line Primary Navigation */}
-        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-3.5 xl:gap-5">
+        {/* Zone 2: Streamlined 6-Link Primary Navigation */}
+        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-6 xl:gap-8">
           {PRIMARY_NAV_ITEMS.map((item) => {
-            const active = route === item.route;
+            const active = isItemActive(item);
             return (
               <a
-                key={item.route}
-                href={item.route}
+                key={item.label}
+                href={item.href}
                 onClick={(e) => {
                   e.preventDefault();
-                  handleNav(item.route);
+                  handleNavItem(item);
                 }}
-                className={`relative py-1 text-[11px] xl:text-xs font-medium tracking-[0.12em] uppercase whitespace-nowrap shrink-0 transition-colors ${
+                className={`relative py-1 text-xs font-medium tracking-[0.14em] uppercase whitespace-nowrap shrink-0 transition-colors ${
                   active
                     ? isArchitecturalLight
                       ? 'text-[#0B0B0B]'
@@ -94,7 +111,7 @@ export const Navbar: React.FC = () => {
           })}
         </nav>
 
-        {/* Zone 3: Active Intro Soundtrack Control + Primary Action + Mobile Menu Trigger */}
+        {/* Zone 3: Optional Active Soundtrack Control + Primary CTA + Mobile Menu Trigger */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           {isActive && (
             <button
@@ -142,7 +159,7 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Responsive Mobile Navigation Drawer */}
+      {/* Responsive Mobile Navigation Drawer (Exact 6 Links) */}
       {mobileOpen && (
         <nav
           aria-label="Mobile Navigation"
@@ -152,20 +169,15 @@ export const Navbar: React.FC = () => {
               : 'bg-[#0B0B0B] text-white border-white/10'
           }`}
         >
-          {[
-            ...PRIMARY_NAV_ITEMS,
-            { label: 'Creative Direction', route: '/creative-direction' as VoscomoRoute },
-            { label: 'Fashion Venture', route: '/fashion' as VoscomoRoute },
-            { label: 'Journal', route: '/journal' as VoscomoRoute },
-          ].map((item) => {
-            const active = route === item.route;
+          {PRIMARY_NAV_ITEMS.map((item) => {
+            const active = isItemActive(item);
             return (
               <a
-                key={item.route}
-                href={item.route}
+                key={item.label}
+                href={item.href}
                 onClick={(e) => {
                   e.preventDefault();
-                  handleNav(item.route);
+                  handleNavItem(item);
                 }}
                 className={`py-3 min-h-[44px] flex items-center justify-between text-sm font-medium tracking-[0.16em] uppercase border-b border-current/10 ${
                   active ? 'text-[#FF4D00]' : ''

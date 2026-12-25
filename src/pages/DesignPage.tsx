@@ -191,7 +191,7 @@ export const DesignPage: React.FC = () => {
                           <span>VOSCOMO · {(idx + 1).toString().padStart(2, '0')}</span>
                           <span>{isPortrait ? '1080 × 1350' : '1440 × 900'}</span>
                         </div>
-                        <div className={isPortrait ? 'aspect-[4/5] bg-black overflow-hidden' : 'aspect-[16/10] bg-black overflow-hidden'}>
+                        <div className={isPortrait ? 'aspect-[4/5] bg-[#141414] overflow-hidden' : 'aspect-[16/10] bg-[#141414] overflow-hidden'}>
                           <EditorialImage
                             src={study.imageUrl}
                             alt={study.title}

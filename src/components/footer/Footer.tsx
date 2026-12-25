@@ -9,138 +9,61 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
-  const { navigate, openInquiryDrawer } = useVoscomoRouter();
+  const { navigate, navigateToSection } = useVoscomoRouter();
 
   return (
-    <footer className="bg-[#0B0B0B] text-white border-t border-white/10 pb-12 lg:pb-0">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-14 border-b border-white/10">
+    <footer className="bg-[#0B0B0B] text-white border-t border-white/10 pb-14 lg:pb-0">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-14">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/10">
           {/* Brand Column */}
-          <div className="md:col-span-5 flex flex-col justify-between gap-8">
+          <div className="md:col-span-5 flex flex-col justify-between gap-6">
             <div>
-              <VoscomoLogo variant="lockup" className="h-16" />
-              <p className="mt-5 text-sm text-[#EAEAEA]/75 max-w-sm leading-relaxed">
+              <VoscomoLogo variant="lockup" className="h-14" />
+              <p className="mt-4 text-sm text-[#EAEAEA]/70 max-w-sm leading-relaxed">
                 High-tier cinema, elite photography, avant-garde digital design, and creative
-                direction. Create beyond the ordinary. Communicate beyond the visual.
+                direction.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-4">
+            <div>
               <button
                 type="button"
                 onClick={onReplayIntro}
                 className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] text-xs tracking-[0.14em] uppercase border border-white/20 hover:border-[#FF4D00] hover:text-[#FF4D00] transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Replay Statue Intro</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => openInquiryDrawer('general')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] text-xs font-semibold tracking-[0.14em] uppercase bg-[#FF4D00] hover:bg-[#D94E1F] text-white transition-colors cursor-pointer"
-              >
-                <span>Start a Project</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <span>Replay Intro</span>
               </button>
             </div>
           </div>
 
-          {/* Studio Divisions */}
-          <div className="md:col-span-2">
+          {/* Compact Navigation */}
+          <div className="md:col-span-3">
             <h3 className="text-xs font-semibold tracking-[0.18em] uppercase text-white/50 mb-4">
-              Divisions
+              Explore
             </h3>
             <ul className="space-y-2.5 text-sm">
               <li>
                 <a
-                  href="/motion"
+                  href="/#work"
                   onClick={(e) => {
                     e.preventDefault();
-                    navigate('/motion');
+                    navigateToSection('work');
                   }}
                   className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
                 >
-                  VOSCOMO Motion
+                  Selected Work
                 </a>
               </li>
               <li>
                 <a
-                  href="/still"
+                  href="/#services"
                   onClick={(e) => {
                     e.preventDefault();
-                    navigate('/still');
+                    navigateToSection('services');
                   }}
                   className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
                 >
-                  VOSCOMO Still
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/design"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/design');
-                  }}
-                  className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
-                >
-                  VOSCOMO Design
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/creative-direction"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/creative-direction');
-                  }}
-                  className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
-                >
-                  Creative Direction
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Ecosystem */}
-          <div className="md:col-span-2">
-            <h3 className="text-xs font-semibold tracking-[0.18em] uppercase text-white/50 mb-4">
-              Ecosystem
-            </h3>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <a
-                  href="/universe"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/universe');
-                  }}
-                  className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
-                >
-                  VOSCOMO Universe
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/fashion"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/fashion');
-                  }}
-                  className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
-                >
-                  VOSCOMO Fashion
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/journal"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/journal');
-                  }}
-                  className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
-                >
-                  Brand Journal
+                  Services
                 </a>
               </li>
               <li>
@@ -155,13 +78,37 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
                   School World
                 </a>
               </li>
+              <li>
+                <a
+                  href="/#about"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToSection('about');
+                  }}
+                  className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
+                >
+                  About
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/contact');
+                  }}
+                  className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
+                >
+                  Contact
+                </a>
+              </li>
             </ul>
           </div>
 
           {/* Direct Channels */}
-          <div className="md:col-span-3">
+          <div className="md:col-span-4">
             <h3 className="text-xs font-semibold tracking-[0.18em] uppercase text-white/50 mb-4">
-              Direct Channels
+              Direct Contact
             </h3>
             <ul className="space-y-3 text-sm">
               <li>
@@ -171,7 +118,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-[#EAEAEA]/90 hover:text-[#FF4D00] transition-colors"
                 >
-                  <span>WhatsApp Business (+254 795 895 846)</span>
+                  <span>WhatsApp (+254 795 895 846)</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </a>
               </li>
@@ -183,25 +130,55 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
                   {VOSCOMO_EMAIL}
                 </a>
               </li>
-              <li>
+              <li className="pt-1 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-white/55">
                 <a
-                  href="/contact"
+                  href="/motion"
                   onClick={(e) => {
                     e.preventDefault();
-                    navigate('/contact');
+                    navigate('/motion');
                   }}
-                  className="text-xs uppercase tracking-[0.16em] text-white/60 hover:text-white underline underline-offset-4"
+                  className="hover:text-white transition-colors"
                 >
-                  Open Full Contact Page
+                  Motion
+                </a>
+                <a
+                  href="/still"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/still');
+                  }}
+                  className="hover:text-white transition-colors"
+                >
+                  Still
+                </a>
+                <a
+                  href="/design"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/design');
+                  }}
+                  className="hover:text-white transition-colors"
+                >
+                  Design
+                </a>
+                <a
+                  href="/creative-direction"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/creative-direction');
+                  }}
+                  className="hover:text-white transition-colors"
+                >
+                  Direction
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-white/50">
-          <p>© {new Date().getFullYear()} VOSCOMO (V · VOSCOMO Zweb) — Official Website.</p>
-          <p>High-Tier Cinema · Video Editing · Elite Photography · Avant-Garde Digital Design</p>
+        <div className="pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-white/50">
+          <p>© {new Date().getFullYear()} VOSCOMO WEB. All rights reserved.</p>
+          <p>Videography · Photography · Digital Design · Creative Direction</p>
         </div>
       </div>
     </footer>

@@ -141,7 +141,7 @@ export const StillPage: React.FC = () => {
                 aria-label={`Open lightbox for ${plate.title}`}
               >
                 <div
-                  className={`overflow-hidden bg-black ${
+                  className={`overflow-hidden bg-[#141414] ${
                     plate.aspect === 'portrait' ? 'aspect-[3/4]' : 'aspect-[4/3]'
                   }`}
                 >

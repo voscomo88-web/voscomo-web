@@ -332,7 +332,7 @@ export const MotionPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleSelectFilm(film)}
-                  className="relative aspect-[16/10] overflow-hidden bg-black text-left cursor-pointer group"
+                  className="relative aspect-[16/10] overflow-hidden bg-[#141414] text-left cursor-pointer group"
                 >
                   {!film.imageUrl && film.videoUrl ? (
                     <video
