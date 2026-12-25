@@ -1915,7 +1915,6 @@ async function startServer() {
       "/universe",
       "/fashion",
       "/journal",
-      "/school-world",
       "/contact"
     ];
     const urls = routes.map(

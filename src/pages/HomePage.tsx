@@ -4,7 +4,6 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Download, Play, X } from 'lucide-r
 import { useVoscomoRouter } from '../context/RouterContext';
 import { useStudioData } from '../context/StudioDataContext';
 import { VOSCOMO_SERVICES } from '../data/services';
-import { SCHOOL_WORLD_PHOTOS } from '../data/schoolWorldData';
 import { VOSCOMO_ASSETS } from '../lib/media';
 import {
   EditorialImage,
@@ -67,8 +66,6 @@ export const HomePage: React.FC = () => {
     return liveUploads.length > 0 ? [...liveUploads, ...curatedHighlights] : curatedHighlights;
   })();
 
-  const schoolPreview = SCHOOL_WORLD_PHOTOS.slice(0, 4);
-
   const openWorkLightbox = (index: number) => {
     setLightbox({
       items: featuredWorks.map((work) => ({
@@ -84,24 +81,6 @@ export const HomePage: React.FC = () => {
         services: work.services,
         aspect: work.aspect,
         metaLabel: work.isConcept ? 'Concept Study' : 'Commissioned',
-      })),
-      index,
-    });
-  };
-
-  const openSchoolLightbox = (index: number) => {
-    setLightbox({
-      items: schoolPreview.map((photo) => ({
-        id: photo.id,
-        title: photo.title,
-        category: 'School World',
-        description: photo.caption,
-        directionNotes: `Full-resolution archive (${photo.resolutionLabel}) ready for direct download.`,
-        imageUrl: photo.imageUrl,
-        downloadUrl: photo.imageUrl,
-        downloadFilename: photo.downloadFilename,
-        aspect: 'portrait',
-        metaLabel: photo.resolutionLabel,
       })),
       index,
     });
@@ -158,7 +137,7 @@ export const HomePage: React.FC = () => {
               <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#0B0B0B]/65">
                 VOSCOMO Creative Studio · Digital Flagship
               </p>
-              <h1 className="voscomo-headline mt-4 font-display font-extrabold text-[clamp(1.9rem,6vw,4rem)] leading-[1.03] tracking-[-0.025em] text-[#0B0B0B]">
+              <h1 className="voscomo-headline mt-4 font-display font-extrabold text-[clamp(1.62rem,5.8vw,4rem)] leading-[1.03] tracking-[-0.025em] text-[#0B0B0B]">
                 WE CREATE WHAT THE EYE REMEMBERS.
               </h1>
               <p className="mt-6 text-base sm:text-lg text-[#0B0B0B]/75 max-w-xl leading-relaxed">
@@ -196,6 +175,7 @@ export const HomePage: React.FC = () => {
                 src={VOSCOMO_ASSETS.heroCinema}
                 alt="Luxury concrete cliffside residence cinema production at twilight"
                 title="VOSCOMO Motion Production Frame"
+                priority
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
@@ -282,21 +262,20 @@ export const HomePage: React.FC = () => {
                   aria-label={`Inspect ${work.title}`}
                   className="block w-full aspect-[16/10] overflow-hidden bg-[#141414] relative text-left cursor-pointer"
                 >
-                  {work.videoUrl ? (
-                    <video
-                      src={work.videoUrl}
-                      poster={work.imageUrl || undefined}
-                      controls
-                      playsInline
-                      preload="metadata"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <EditorialImage
-                      src={work.imageUrl}
-                      alt={work.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
+                  <EditorialImage
+                    src={work.imageUrl}
+                    alt={work.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  {work.videoUrl && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/45 transition-colors"
+                    >
+                      <span className="w-12 h-12 rounded-full bg-[#0B0B0B]/85 border border-white/75 flex items-center justify-center text-white group-hover:bg-[#FF4D00] group-hover:border-[#FF4D00] transition-colors">
+                        <Play className="w-5 h-5 fill-current ml-0.5" />
+                      </span>
+                    </span>
                   )}
                 </button>
                 <div className="p-6 flex-1 flex flex-col justify-between gap-4">
@@ -425,82 +404,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. SCHOOL WORLD PREVIEW & GALLERY */}
-      <section
-        id="school-world"
-        className="scroll-mt-16 bg-[#0B0B0B] text-white py-20 lg:py-24"
-        aria-labelledby="school-world-preview-heading"
-        data-testid="home-school-world-section"
-      >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 mb-10 border-b border-white/10">
-            <div>
-              <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
-                School World Archive
-              </p>
-              <h2
-                id="school-world-preview-heading"
-                className="voscomo-headline mt-3 font-display font-bold text-3xl sm:text-4xl tracking-tight"
-              >
-                School Moments, Ready to Download
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('/school-world')}
-              className="inline-flex items-center gap-2 px-5 py-3 min-h-[44px] border border-white/25 hover:border-[#FF4D00] hover:text-[#FF4D00] text-white text-xs font-semibold tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
-            >
-              <span>View Full School World</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-            {schoolPreview.map((photo, idx) => (
-              <article
-                key={photo.id}
-                data-testid="home-school-world-card"
-                className="border border-white/15 bg-[#121214] flex flex-col overflow-hidden group"
-              >
-                <button
-                  type="button"
-                  onClick={() => openSchoolLightbox(idx)}
-                  aria-label={`Preview ${photo.title}`}
-                  className="block w-full aspect-[3/4] overflow-hidden bg-[#141414] cursor-pointer"
-                >
-                  <EditorialImage
-                    src={photo.thumbnailUrl}
-                    alt={`${photo.title} — ${photo.caption}`}
-                    className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                </button>
-                <div className="p-4 flex-1 flex flex-col justify-between gap-4">
-                  <div>
-                    <p className="text-[11px] font-mono text-white/50 tabular-nums">
-                      {photo.resolutionLabel}
-                    </p>
-                    <h3 className="mt-1 font-display font-bold text-base text-white">
-                      {photo.title}
-                    </h3>
-                    <p className="mt-1 text-xs text-white/65 leading-relaxed">{photo.caption}</p>
-                  </div>
-                  <a
-                    href={photo.imageUrl}
-                    download={photo.downloadFilename}
-                    aria-label={`Download full-resolution ${photo.title}`}
-                    className="w-full min-h-[44px] px-4 py-2.5 bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold tracking-[0.14em] uppercase inline-flex items-center justify-center gap-2 transition-colors"
-                  >
-                    <Download className="w-4 h-4 shrink-0" />
-                    <span>Download</span>
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. ABOUT VOSCOMO */}
+      {/* 4. ABOUT VOSCOMO */}
       <section
         id="about"
         className="scroll-mt-16 bg-[#EAEAEA] text-[#0B0B0B] py-20 lg:py-24 border-b border-black/10"
@@ -517,9 +421,9 @@ export const HomePage: React.FC = () => {
                 Beyond capturing a frame. Visual storytelling with purpose, precision, and identity.
               </h2>
               <p className="mt-5 text-sm sm:text-base text-[#0B0B0B]/75 max-w-2xl leading-relaxed">
-                Every commission—whether a school event, portrait session, property film, or brand
-                identity—is shaped around calm composition, disciplined color, and clean delivery
-                made to last.
+                Every commission—whether a brand film, portrait session, architectural showcase, or
+                digital flagship—is shaped around calm composition, disciplined color, and clean
+                delivery made to last.
               </p>
             </div>
             <div className="lg:col-span-5 grid grid-cols-2 gap-4">
@@ -565,7 +469,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 6. CONTACT */}
+      {/* 5. CONTACT */}
       <section
         id="contact"
         className="scroll-mt-16 bg-[#0B0B0B] text-white py-20 lg:py-24"

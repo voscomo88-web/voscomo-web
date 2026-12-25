@@ -33,9 +33,6 @@ const FashionPage = lazy(() =>
 const JournalPage = lazy(() =>
   import('./pages/JournalPage').then((m) => ({ default: m.JournalPage })),
 );
-const SchoolWorldPage = lazy(() =>
-  import('./pages/SchoolWorldPage').then((m) => ({ default: m.SchoolWorldPage })),
-);
 const ContactPage = lazy(() =>
   import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
 );
@@ -117,8 +114,6 @@ const FlagshipShell: React.FC<FlagshipShellProps> = ({ showIntro, setShowIntro }
         return <FashionPage />;
       case '/journal':
         return <JournalPage />;
-      case '/school-world':
-        return <SchoolWorldPage />;
       case '/contact':
         return <ContactPage />;
       case '/admin':

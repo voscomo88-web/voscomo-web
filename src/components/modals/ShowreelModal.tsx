@@ -234,8 +234,8 @@ export const ShowreelModal: React.FC<ShowreelModalProps> = ({
 
                 <div className="mt-4 h-[3px] w-full bg-white/20 overflow-hidden">
                   <div
-                    className="h-full bg-[#FF4D00] transition-[width] duration-100 ease-linear"
-                    style={{ width: `${Math.min(100, progress)}%` }}
+                    className="h-full w-full bg-[#FF4D00] origin-left transition-transform duration-100 ease-linear"
+                    style={{ transform: `scaleX(${Math.min(1, progress / 100)})` }}
                   />
                 </div>
               </div>

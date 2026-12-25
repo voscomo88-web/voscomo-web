@@ -16,7 +16,6 @@ const PRIMARY_NAV_ITEMS: PrimaryNavItem[] = [
   { label: 'Home', href: '/', route: '/' },
   { label: 'Work', href: '/#work', sectionId: 'work' },
   { label: 'Services', href: '/#services', sectionId: 'services' },
-  { label: 'School World', href: '/school-world', route: '/school-world' },
   { label: 'About', href: '/#about', sectionId: 'about' },
   { label: 'Contact', href: '/#contact', sectionId: 'contact' },
 ];
@@ -77,7 +76,7 @@ export const Navbar: React.FC = () => {
           <VoscomoLogo variant="lockup" invert={isArchitecturalLight} />
         </a>
 
-        {/* Zone 2: Streamlined 6-Link Primary Navigation */}
+        {/* Zone 2: Streamlined 5-Link Primary Navigation */}
         <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-6 xl:gap-8">
           {PRIMARY_NAV_ITEMS.map((item) => {
             const active = isItemActive(item);
@@ -159,7 +158,7 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Responsive Mobile Navigation Drawer (Exact 6 Links) */}
+      {/* Responsive Mobile Navigation Drawer (Exact 5 Links) */}
       {mobileOpen && (
         <nav
           aria-label="Mobile Navigation"

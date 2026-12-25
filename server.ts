@@ -371,7 +371,6 @@ async function startServer(): Promise<void> {
       '/universe',
       '/fashion',
       '/journal',
-      '/school-world',
       '/contact',
     ];
     const urls = routes
