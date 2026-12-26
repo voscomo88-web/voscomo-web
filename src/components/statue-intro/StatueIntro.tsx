@@ -412,11 +412,6 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
   const handleFinish = useCallback(() => {
     // Keep the intro music running seamlessly into the main page for the full 30 seconds
     ensureStartedOnGesture();
-    try {
-      window.localStorage.setItem('voscomo_intro_seen', '1');
-    } catch {
-      // Ignore storage failures
-    }
     onComplete();
   }, [ensureStartedOnGesture, onComplete]);
 
@@ -432,6 +427,14 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
     setElapsed(0);
     replayMusic();
   }, [replayMusic]);
+
+  const handleEnterWithSound = useCallback(() => {
+    if (elapsedRef.current < 6) {
+      handleReplay();
+      return;
+    }
+    ensureStartedOnGesture();
+  }, [ensureStartedOnGesture, handleReplay]);
 
   // Auto-advance smoothly after intro finishes if visitor watches full sequence
   useEffect(() => {
@@ -743,6 +746,22 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
           style={{ opacity: 0 }}
         />
       </div>
+
+      {/* Discreet one-tap sound unlock trigger shown strictly when browser blocks autoplay */}
+      {needsGestureUnlock && !isPlaying && !isMuted && (
+        <div className="fixed inset-x-0 bottom-14 sm:bottom-16 z-30 flex justify-center px-5 pointer-events-none">
+          <button
+            type="button"
+            data-audio-toggle="true"
+            data-testid="enter-with-sound-button"
+            onClick={handleEnterWithSound}
+            className="group pointer-events-auto inline-flex items-center gap-2.5 px-5 py-2.5 min-h-[42px] bg-[#0B0B0B]/90 hover:bg-[#FF4D00] text-white border border-white/25 hover:border-[#FF4D00] text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Volume2 className="w-3.5 h-3.5 text-[#FF4D00] group-hover:text-white shrink-0 transition-colors" />
+            <span>Enter with Sound</span>
+          </button>
+        </div>
+      )}
 
       {/* Bottom timeline progress bar */}
       <div className="relative z-20 px-5 sm:px-10 pb-5 flex items-center justify-between gap-6 shrink-0">

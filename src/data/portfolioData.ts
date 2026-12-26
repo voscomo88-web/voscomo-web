@@ -31,6 +31,11 @@ export interface PortfolioProject {
     approach: string;
     result: string;
   };
+  additionalImages?: string[];
+  additionalVideos?: string[];
+  client?: string;
+  location?: string;
+  deliverables?: string[];
 }
 
 export const portfolioData: Record<DivisionKey, PortfolioProject[]> = {

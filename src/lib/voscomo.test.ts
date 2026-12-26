@@ -671,5 +671,90 @@ test('Project estimator calculates KES/USD ranges accurately and builds structur
   assert.ok(!prodCsp.includes('supabase'));
 });
 
+test('Work hub and dynamic Project Story routing helpers parse, validate, and compute transitions safely', async () => {
+  const {
+    getProjectStoryId,
+    getProjectStoryPath,
+    isProjectStoryRoute,
+    normalizeAppPath,
+    normalizeRoute,
+    resolveTransitionDirection,
+    VOSCOMO_ROUTES,
+  } = await import('./navigation');
 
+  assert.ok('/work' in VOSCOMO_ROUTES);
+  assert.equal(normalizeRoute('/work/'), '/work');
+  assert.equal(normalizeRoute('/work/mot-07'), '/work');
+  assert.equal(isProjectStoryRoute('/work/mot-07'), true);
+  assert.equal(isProjectStoryRoute('/work/fb-abc_123/'), true);
+  assert.equal(isProjectStoryRoute('/work'), false);
+  assert.equal(isProjectStoryRoute('/work/../admin'), false);
+  assert.equal(isProjectStoryRoute('/work/a/b'), false);
+  assert.equal(getProjectStoryId('/work/mot-07'), 'mot-07');
+  assert.equal(getProjectStoryId('/work/bad id!'), null);
+  assert.equal(getProjectStoryPath('mot-07'), '/work/mot-07');
+  assert.equal(getProjectStoryPath('../evil'), '/work');
+  assert.equal(normalizeAppPath('/work/mot-07/'), '/work/mot-07');
+  assert.equal(resolveTransitionDirection('/studio', '/work'), 'forward');
+  assert.equal(resolveTransitionDirection('/work', '/work/mot-07'), 'forward');
+  assert.equal(resolveTransitionDirection('/work/mot-07', '/work'), 'backward');
+});
 
+test('Project Story lookup finds curated and CMS-projected records and resolves related items cleanly', async () => {
+  const { portfolioData } = await import('../data/portfolioData');
+  const { mediaPostToPortfolioProject } = await import('./mediaPosts');
+  const { collectAllPrimaryWork, findProjectStoryById, getRelatedProjects } = await import(
+    './projectStories'
+  );
+
+  const curatedMatch = findProjectStoryById(portfolioData, 'mot-07');
+  assert.ok(curatedMatch);
+  assert.equal(curatedMatch?.division, 'videography');
+
+  const cmsProject = mediaPostToPortfolioProject({
+    id: 'cms123',
+    mediaType: 'image',
+    mediaUrl: 'https://example.com/studio-plate.jpg',
+    storagePath: 'gallery/u/plate.jpg',
+    caption: 'Editorial dusk lighting study for studio release.',
+    title: 'Dusk Plate Study',
+    division: 'photography',
+    category: 'Editorial',
+    authorUid: 'admin',
+    createdAtMs: 1700000000000,
+    published: true,
+  });
+
+  const merged = {
+    ...portfolioData,
+    photography: [cmsProject, ...portfolioData.photography],
+  };
+
+  assert.equal(findProjectStoryById(merged, 'fb-cms123')?.title, 'Dusk Plate Study');
+  assert.equal(findProjectStoryById(merged, 'missing-id'), null);
+
+  const related = getRelatedProjects(merged, curatedMatch!, 3);
+  assert.equal(related.length, 3);
+  assert.ok(related.every((r) => r.id !== curatedMatch!.id));
+
+  const primary = collectAllPrimaryWork(merged);
+  assert.equal(
+    primary.length,
+    merged.videography.filter((p) => p.published).length +
+      merged.photography.filter((p) => p.published).length +
+      merged.digitalDesign.filter((p) => p.published).length,
+  );
+});
+
+test('Fresh-entry intro never skips via localStorage, sessionStorage, or cookies', async () => {
+  const fs = await import('node:fs');
+  const appSource = fs.readFileSync('src/App.tsx', 'utf8');
+  const introSource = fs.readFileSync('src/components/statue-intro/StatueIntro.tsx', 'utf8');
+
+  assert.ok(!appSource.includes('voscomo_intro_seen'));
+  assert.ok(!appSource.includes('localStorage'));
+  assert.ok(!appSource.includes('sessionStorage'));
+  assert.ok(!introSource.includes('voscomo_intro_seen'));
+  assert.ok(!introSource.includes('localStorage'));
+  assert.ok(!introSource.includes('sessionStorage'));
+});

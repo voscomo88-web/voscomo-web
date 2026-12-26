@@ -14,8 +14,8 @@ interface PrimaryNavItem {
 
 const PRIMARY_NAV_ITEMS: PrimaryNavItem[] = [
   { label: 'Home', href: '/', route: '/' },
-  { label: 'Work', href: '/#work', sectionId: 'work' },
-  { label: 'Services', href: '/#services', sectionId: 'services' },
+  { label: 'Work', href: '/work', route: '/work' },
+  { label: 'Colour Science', href: '/#colour-science', sectionId: 'colour-science' },
   { label: 'About', href: '/#about', sectionId: 'about' },
   { label: 'Contact', href: '/#contact', sectionId: 'contact' },
 ];
@@ -28,6 +28,8 @@ export const Navbar: React.FC = () => {
 
   const isArchitecturalLight = VOSCOMO_ROUTES[route]?.divisionTheme === 'architectural';
   const isHomeRoute = route === '/' || route === '/studio';
+  const isWorkGroupRoute =
+    route === '/work' || route === '/motion' || route === '/still' || route === '/design';
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -50,6 +52,7 @@ export const Navbar: React.FC = () => {
   const isItemActive = (item: PrimaryNavItem): boolean => {
     if (item.sectionId) return false;
     if (item.route === '/') return isHomeRoute;
+    if (item.route === '/work') return isWorkGroupRoute;
     return route === item.route;
   };
 

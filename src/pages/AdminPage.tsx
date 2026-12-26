@@ -63,7 +63,7 @@ function formatAuthErrorMessage(err: unknown): string {
 }
 
 export const AdminPage: React.FC = () => {
-  const { navigate } = useVoscomoRouter();
+  const { navigate, navigateToProject } = useVoscomoRouter();
   const { mediaPosts, isFirebaseReady } = useStudioData();
 
   // Auth state
@@ -774,15 +774,25 @@ export const AdminPage: React.FC = () => {
                           </button>
                         </>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(post.id)}
-                          aria-label={`Delete post ${post.title || post.caption}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-white/20 hover:border-[#FF4D00] text-xs uppercase tracking-wider text-[#FF4D00] cursor-pointer transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Delete</span>
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => navigateToProject(`fb-${post.id}`)}
+                            aria-label={`View Project Story for ${post.title || post.caption}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 border border-white/20 hover:border-white text-xs uppercase tracking-wider text-white/85 hover:text-white cursor-pointer transition-colors whitespace-nowrap"
+                          >
+                            <span>View Story</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(post.id)}
+                            aria-label={`Delete post ${post.title || post.caption}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 border border-white/20 hover:border-[#FF4D00] text-xs uppercase tracking-wider text-[#FF4D00] cursor-pointer transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Delete</span>
+                          </button>
+                        </>
                       )}
                     </div>
                   </article>

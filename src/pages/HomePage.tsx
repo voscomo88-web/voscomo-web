@@ -1,9 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Download, Play, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
 import { useVoscomoRouter } from '../context/RouterContext';
 import { useStudioData } from '../context/StudioDataContext';
-import { VOSCOMO_SERVICES } from '../data/services';
 import { VOSCOMO_ASSETS } from '../lib/media';
 import {
   EditorialImage,
@@ -12,111 +10,35 @@ import {
 } from '../components/interactions/InteractivePrimitives';
 import { BeforeAfterSlider } from '../components/interactions/BeforeAfterSlider';
 import { ShowreelModal } from '../components/modals/ShowreelModal';
-import { StudioFaqAccordion, StudioWorkflowStrip } from '../components/trust/StudioWorkflowAndFaq';
+import { StudioWorkflowStrip } from '../components/trust/StudioWorkflowAndFaq';
 import { InquiryPanel } from '../components/contact/InquiryDrawer';
 import type { PortfolioProject } from '../data/portfolioData';
 import { mediaPostToPortfolioProject } from '../lib/mediaPosts';
-
-type HomePortfolioFilter = 'all' | 'videography' | 'photography' | 'digitalDesign';
-
-const HOME_PORTFOLIO_TABS: Array<{ id: HomePortfolioFilter; label: string }> = [
-  { id: 'all', label: 'All Work' },
-  { id: 'videography', label: 'Videography' },
-  { id: 'photography', label: 'Photography' },
-  { id: 'digitalDesign', label: 'Digital Design' },
-];
-
-interface LightboxState {
-  items: Array<{
-    id: string;
-    title: string;
-    category: string;
-    description: string;
-    directionNotes: string;
-    imageUrl: string;
-    downloadUrl: string;
-    downloadFilename: string;
-    videoUrl?: string;
-    services?: string[];
-    aspect?: 'landscape' | 'portrait' | 'square';
-    metaLabel?: string;
-  }>;
-  index: number;
-}
+import { WORK_DIVISION_META } from '../lib/projectStories';
 
 export const HomePage: React.FC = () => {
-  const { navigate, navigateToSection, openInquiryDrawer } = useVoscomoRouter();
+  const { navigate, navigateToWork, navigateToProject, openInquiryDrawer } = useVoscomoRouter();
   const { curatedProjects, mediaPosts } = useStudioData();
-  const [portfolioFilter, setPortfolioFilter] = useState<HomePortfolioFilter>('all');
   const [showreelOpen, setShowreelOpen] = useState(false);
-  const [lightbox, setLightbox] = useState<LightboxState | null>(null);
 
   const liveUploads = mediaPosts.map(mediaPostToPortfolioProject);
   const curatedHighlights: PortfolioProject[] = [
     curatedProjects.videography[0],
     curatedProjects.photography[0],
     curatedProjects.digitalDesign[0],
-    curatedProjects.creativeDirection[0],
+    curatedProjects.videography[1],
+    curatedProjects.photography[1],
+    curatedProjects.digitalDesign[1],
   ].filter((p): p is PortfolioProject => Boolean(p));
 
-  const featuredWorks: PortfolioProject[] = (() => {
-    if (portfolioFilter === 'videography') return curatedProjects.videography.slice(0, 4);
-    if (portfolioFilter === 'photography') return curatedProjects.photography.slice(0, 4);
-    if (portfolioFilter === 'digitalDesign') return curatedProjects.digitalDesign.slice(0, 4);
-    return liveUploads.length > 0 ? [...liveUploads, ...curatedHighlights] : curatedHighlights;
-  })();
-
-  const openWorkLightbox = (index: number) => {
-    setLightbox({
-      items: featuredWorks.map((work) => ({
-        id: work.id,
-        title: work.title,
-        category: work.category,
-        description: work.description,
-        directionNotes: work.directionNotes,
-        imageUrl: work.imageUrl,
-        downloadUrl: work.videoUrl || work.imageUrl,
-        downloadFilename: `${work.id}.jpg`,
-        videoUrl: work.videoUrl,
-        services: work.services,
-        aspect: work.aspect,
-        metaLabel: work.isConcept ? 'Concept Study' : 'Commissioned',
-      })),
-      index,
-    });
-  };
-
-  useEffect(() => {
-    if (!lightbox) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setLightbox(null);
-      } else if (e.key === 'ArrowRight') {
-        setLightbox((prev) =>
-          prev ? { ...prev, index: (prev.index + 1) % prev.items.length } : null,
-        );
-      } else if (e.key === 'ArrowLeft') {
-        setLightbox((prev) =>
-          prev
-            ? { ...prev, index: (prev.index - 1 + prev.items.length) % prev.items.length }
-            : null,
-        );
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [lightbox]);
-
-  const activeLightboxItem = lightbox ? lightbox.items[lightbox.index] : null;
+  const previewWorks: PortfolioProject[] =
+    liveUploads.length > 0
+      ? [...liveUploads.slice(0, 3), ...curatedHighlights].slice(0, 6)
+      : curatedHighlights;
 
   return (
     <div className="bg-[#EAEAEA] text-[#0B0B0B]">
-      {/* 1. MINIMAL BRAND HERO */}
+      {/* 1. CINEMATIC HERO */}
       <div className="w-full bg-[#0B0B0B]" data-testid="home-hero-banner">
         <img
           src="/images/hero-banner.png"
@@ -130,7 +52,10 @@ export const HomePage: React.FC = () => {
         />
       </div>
 
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-10 pb-16 lg:pt-12 lg:pb-20">
+      <section
+        id="hero"
+        className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-10 pb-16 lg:pt-12 lg:pb-20"
+      >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           <div className="lg:col-span-7 flex flex-col justify-between">
             <div>
@@ -141,15 +66,14 @@ export const HomePage: React.FC = () => {
                 WE CREATE WHAT THE EYE REMEMBERS.
               </h1>
               <p className="mt-6 text-base sm:text-lg text-[#0B0B0B]/75 max-w-xl leading-relaxed">
-                High-tier cinema, elite photography, avant-garde digital design, and creative
-                direction built with clarity and lasting visual identity.
+                High-Tier Cinema, Elite Photography, Avant-Garde Digital Design.
               </p>
             </div>
 
             <div className="mt-10 pt-7 border-t border-black/15 flex flex-wrap items-center gap-4">
               <MagneticButton
                 type="button"
-                onClick={() => navigateToSection('work')}
+                onClick={() => navigateToWork('all')}
                 className="inline-flex items-center gap-3 px-7 py-3.5 min-h-[46px] bg-[#0B0B0B] text-white hover:bg-[#FF4D00] text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Explore Our Work</span>
@@ -202,215 +126,13 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. SELECTED WORK */}
-      <section
-        id="work"
-        className="scroll-mt-16 bg-[#0B0B0B] text-white py-20 lg:py-24"
-        aria-labelledby="selected-work-heading"
-      >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8">
-            <div>
-              <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">Selected Work</p>
-              <h2
-                id="selected-work-heading"
-                className="voscomo-headline mt-3 font-display font-bold text-3xl sm:text-4xl tracking-tight"
-              >
-                Editorial Portfolio &amp; Concept Studies
-              </h2>
-            </div>
-
-            <div
-              className="flex flex-wrap gap-2"
-              role="tablist"
-              aria-label="Filter selected work"
-            >
-              {HOME_PORTFOLIO_TABS.map((tab) => {
-                const active = portfolioFilter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setPortfolioFilter(tab.id)}
-                    className={`px-4 py-2 min-h-[40px] text-xs font-medium tracking-[0.12em] uppercase border transition-colors cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'bg-[#FF4D00] border-[#FF4D00] text-white'
-                        : 'border-white/15 text-white/75 hover:border-white/40 hover:text-white'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div
-            className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8"
-            data-testid="public-gallery-feed"
-          >
-            {featuredWorks.map((work, idx) => (
-              <article
-                key={work.id}
-                className="border border-white/15 bg-[#121214] overflow-hidden flex flex-col group"
-              >
-                <button
-                  type="button"
-                  onClick={() => openWorkLightbox(idx)}
-                  aria-label={`Inspect ${work.title}`}
-                  className="block w-full aspect-[16/10] overflow-hidden bg-[#141414] relative text-left cursor-pointer"
-                >
-                  <EditorialImage
-                    src={work.imageUrl}
-                    alt={work.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                  {work.videoUrl && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/45 transition-colors"
-                    >
-                      <span className="w-12 h-12 rounded-full bg-[#0B0B0B]/85 border border-white/75 flex items-center justify-center text-white group-hover:bg-[#FF4D00] group-hover:border-[#FF4D00] transition-colors">
-                        <Play className="w-5 h-5 fill-current ml-0.5" />
-                      </span>
-                    </span>
-                  )}
-                </button>
-                <div className="p-6 flex-1 flex flex-col justify-between gap-4">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-white/60">
-                      <span>{work.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">{work.year}</span>
-                      {work.isConcept && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="text-[#FF4D00]">Concept Study</span>
-                        </>
-                      )}
-                    </div>
-                    <h3 className="mt-2 font-display font-bold text-xl">{work.title}</h3>
-                    <p className="mt-2 text-sm text-[#EAEAEA]/70 leading-relaxed">
-                      {work.description}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={() => openWorkLightbox(idx)}
-                      className="text-xs font-semibold tracking-[0.14em] uppercase text-[#FF4D00] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      View Fullscreen
-                    </button>
-                    <a
-                      href={work.videoUrl || work.imageUrl}
-                      download={`${work.id}.jpg`}
-                      aria-label={`Download ${work.title}`}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] border border-white/20 hover:border-white text-white text-xs font-medium tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
-                    >
-                      <Download className="w-3.5 h-3.5 shrink-0" />
-                      <span>Download</span>
-                    </a>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          {/* Interactive Before & After Color-Grading Proof */}
-          <div className="mt-20 pt-16 border-t border-white/10">
-            <BeforeAfterSlider theme="dark" />
-          </div>
-        </div>
-      </section>
-
-      {/* 3. SERVICES */}
-      <section
-        id="services"
-        className="scroll-mt-16 bg-[#F4F4F4] text-[#0B0B0B] py-20 lg:py-24 border-b border-black/10"
-        aria-labelledby="services-heading"
-      >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 mb-10 border-b border-black/15">
-            <div>
-              <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">Services</p>
-              <h2
-                id="services-heading"
-                className="voscomo-headline mt-3 font-display font-bold text-3xl sm:text-4xl tracking-tight"
-              >
-                Four Core Creative Disciplines
-              </h2>
-            </div>
-            <p className="text-sm text-[#0B0B0B]/70 max-w-md">
-              Focused production capabilities operating under one clear visual direction.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {VOSCOMO_SERVICES.map((service) => (
-              <article
-                key={service.id}
-                className="bg-white border border-black/10 overflow-hidden flex flex-col justify-between group"
-              >
-                <button
-                  type="button"
-                  onClick={() => navigate(service.route)}
-                  aria-label={`Open ${service.name}`}
-                  className="block w-full aspect-[16/9] overflow-hidden bg-[#141414] cursor-pointer"
-                >
-                  <EditorialImage
-                    src={service.imageUrl}
-                    alt={service.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                </button>
-                <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-5">
-                  <div>
-                    <p className="font-mono text-xs tracking-[0.16em] text-[#0B0B0B]/55 tabular-nums uppercase">
-                      {service.index} · {service.name}
-                    </p>
-                    <h3 className="mt-2 font-display font-bold text-2xl tracking-tight">
-                      {service.shortTitle}
-                    </h3>
-                    <p className="mt-2 text-sm text-[#0B0B0B]/75 leading-relaxed">
-                      {service.positioning}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-black/10 flex items-center justify-between gap-4">
-                    <button
-                      type="button"
-                      onClick={() => navigate(service.route)}
-                      className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#0B0B0B] hover:text-[#FF4D00] transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <span>View Division</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openInquiryDrawer(service.inquiryType, service.name)}
-                      className="px-4 py-2 min-h-[38px] bg-[#0B0B0B] hover:bg-[#FF4D00] text-white text-xs font-semibold tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      Inquire
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. ABOUT VOSCOMO */}
+      {/* 2. ABOUT VOSCOMO */}
       <section
         id="about"
-        className="scroll-mt-16 bg-[#EAEAEA] text-[#0B0B0B] py-20 lg:py-24 border-b border-black/10"
+        className="scroll-mt-16 bg-[#FFFFFF] text-[#0B0B0B] py-20 lg:py-24 border-y border-black/10"
         aria-labelledby="about-heading"
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-10 space-y-16">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7">
               <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">About VOSCOMO</p>
@@ -418,14 +140,28 @@ export const HomePage: React.FC = () => {
                 id="about-heading"
                 className="voscomo-headline mt-3 font-display font-bold text-3xl sm:text-4xl leading-[1.15] tracking-tight"
               >
-                Beyond capturing a frame. Visual storytelling with purpose, precision, and identity.
+                An independent visual studio shaping cinema, photography, and digital design with
+                clarity.
               </h2>
               <p className="mt-5 text-sm sm:text-base text-[#0B0B0B]/75 max-w-2xl leading-relaxed">
-                Every commission—whether a brand film, portrait session, architectural showcase, or
-                digital flagship—is shaped around calm composition, disciplined color, and clean
-                delivery made to last.
+                From commercial motion pieces and architectural stills to brand visuals and digital
+                flagships, VOSCOMO pairs disciplined composition with deliberate colour and calm,
+                modern presentation.
               </p>
+
+              <div className="mt-8 pt-6 border-t border-black/10 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                <span className="font-display font-bold text-base text-[#0B0B0B]">
+                  Ian Munene
+                </span>
+                <span aria-hidden="true" className="hidden sm:inline text-black/25">
+                  —
+                </span>
+                <span className="text-xs font-medium tracking-[0.16em] uppercase text-[#0B0B0B]/60">
+                  Founder &amp; Creative Director
+                </span>
+              </div>
             </div>
+
             <div className="lg:col-span-5 grid grid-cols-2 gap-4">
               <div className="aspect-[3/4] overflow-hidden bg-[#141414]">
                 <EditorialImage
@@ -443,63 +179,199 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div>
-            <p className="text-xs tracking-[0.22em] uppercase text-[#0B0B0B]/60 mb-5">
-              Production Process
+      {/* 3. VOSCOMO COLOUR SCIENCE */}
+      <section
+        id="colour-science"
+        className="scroll-mt-16 bg-[#0B0B0B] text-white py-20 lg:py-24"
+        aria-label="VOSCOMO Colour Science"
+      >
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
+          <BeforeAfterSlider theme="dark" />
+        </div>
+      </section>
+
+      {/* 4. CREATIVE PHILOSOPHY */}
+      <section
+        id="philosophy"
+        className="scroll-mt-16 bg-[#EAEAEA] text-[#0B0B0B] py-20 lg:py-24 border-b border-black/10"
+        aria-labelledby="philosophy-heading"
+      >
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-10 space-y-12">
+          <div className="max-w-4xl">
+            <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+              Creative Philosophy
             </p>
-            <StudioWorkflowStrip theme="light" />
+            <h2
+              id="philosophy-heading"
+              className="voscomo-headline mt-3 font-display font-bold text-3xl sm:text-5xl leading-[1.1] tracking-tight"
+            >
+              Beyond capturing a frame. Restraint, intention, and craft that holds up over time.
+            </h2>
+            <p className="mt-5 text-sm sm:text-base text-[#0B0B0B]/75 max-w-2xl leading-relaxed">
+              Every project moves through clear direction, disciplined production, and careful
+              finishing—stripping away visual noise so the story, subject, and brand stand out with
+              authority.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-4">
-            <div className="lg:col-span-4">
-              <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">FAQ</p>
-              <h3 className="mt-2 font-display font-bold text-2xl sm:text-3xl tracking-tight">
-                Booking Clarity
-              </h3>
-              <p className="mt-3 text-sm text-[#0B0B0B]/70 leading-relaxed">
-                Quick answers on turnaround times, deliverables, nationwide Kenya coverage, and
-                deposits.
+          <StudioWorkflowStrip theme="light" />
+        </div>
+      </section>
+
+      {/* 5. SELECTED WORK PREVIEW */}
+      <section
+        id="work"
+        className="scroll-mt-16 bg-[#0B0B0B] text-white py-20 lg:py-24"
+        aria-labelledby="selected-work-heading"
+      >
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+            <div>
+              <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+                Selected Work Preview
               </p>
+              <h2
+                id="selected-work-heading"
+                className="voscomo-headline mt-3 font-display font-bold text-3xl sm:text-4xl tracking-tight"
+              >
+                Motion, Photography &amp; Digital Design
+              </h2>
             </div>
-            <div className="lg:col-span-8">
-              <StudioFaqAccordion theme="light" />
-            </div>
+
+            <button
+              type="button"
+              onClick={() => navigateToWork('all')}
+              className="self-start sm:self-end inline-flex items-center gap-2.5 px-5 py-3 min-h-[44px] border border-white/25 hover:border-[#FF4D00] hover:bg-[#FF4D00] text-white text-xs font-semibold tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span>View All Work</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
+            data-testid="public-gallery-feed"
+          >
+            {previewWorks.map((work) => {
+              const divMeta = WORK_DIVISION_META[work.division];
+              const hasImage = Boolean(work.imageUrl);
+              const hasVideo = Boolean(work.videoUrl);
+
+              return (
+                <article
+                  key={work.id}
+                  className="border border-white/15 bg-[#121214] overflow-hidden flex flex-col group"
+                >
+                  <button
+                    type="button"
+                    onClick={() => navigateToProject(work.id)}
+                    aria-label={`Read project story: ${work.title}`}
+                    className="block w-full aspect-[16/10] overflow-hidden bg-[#141414] relative text-left cursor-pointer"
+                  >
+                    {hasImage ? (
+                      <EditorialImage
+                        src={work.imageUrl}
+                        alt={work.title}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                    ) : hasVideo ? (
+                      <video
+                        src={`${work.videoUrl}#t=0.3`}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : null}
+                    {hasVideo && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/45 transition-colors"
+                      >
+                        <span className="w-12 h-12 rounded-full bg-[#0B0B0B]/85 border border-white/75 flex items-center justify-center text-white group-hover:bg-[#FF4D00] group-hover:border-[#FF4D00] transition-colors">
+                          <Play className="w-5 h-5 fill-current ml-0.5" />
+                        </span>
+                      </span>
+                    )}
+                  </button>
+
+                  <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-white/55">
+                        <span className="text-[#FF4D00]">{divMeta.shortLabel}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{work.category}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">{work.year}</span>
+                      </div>
+                      <h3 className="mt-2.5 font-display font-bold text-lg text-white leading-snug">
+                        <button
+                          type="button"
+                          onClick={() => navigateToProject(work.id)}
+                          className="text-left hover:text-[#FF4D00] transition-colors cursor-pointer"
+                        >
+                          {work.title}
+                        </button>
+                      </h3>
+                      <p className="mt-2 text-sm text-[#EAEAEA]/70 leading-relaxed line-clamp-2">
+                        {work.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-4 border-t border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => navigateToProject(work.id)}
+                        className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#FF4D00] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <span>Read Project Story</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 5. CONTACT */}
+      {/* 6. PROJECT ENQUIRY & CONTACT */}
       <section
         id="contact"
-        className="scroll-mt-16 bg-[#0B0B0B] text-white py-20 lg:py-24"
+        className="scroll-mt-16 bg-[#EAEAEA] text-[#0B0B0B] py-20 lg:py-24"
         aria-labelledby="contact-heading"
       >
         <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-5">
-              <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">Contact</p>
+              <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+                Project Enquiry &amp; Contact
+              </p>
               <h2
                 id="contact-heading"
-                className="voscomo-headline mt-3 font-display font-extrabold text-3xl sm:text-5xl tracking-tight"
+                className="voscomo-headline mt-3 font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-[#0B0B0B]"
               >
                 LET&apos;S CREATE SOMETHING DISTINCTIVE.
               </h2>
-              <p className="mt-5 text-sm sm:text-base text-white/70 leading-relaxed max-w-md">
-                Send your project brief directly through the form, message us on WhatsApp, or email
+              <p className="mt-5 text-sm sm:text-base text-[#0B0B0B]/75 leading-relaxed max-w-md">
+                Share your project brief directly using the form, message us on WhatsApp, or email
                 the studio. We respond promptly with scope, timing, and next steps.
               </p>
               <button
                 type="button"
                 onClick={() => navigate('/contact')}
-                className="mt-7 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#FF4D00] hover:text-white transition-colors cursor-pointer"
+                className="mt-7 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#0B0B0B] hover:text-[#FF4D00] transition-colors cursor-pointer"
               >
                 <span>Open Full Contact Page</span>
                 <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="lg:col-span-7 border border-white/15 bg-[#111113] p-5 sm:p-8">
+            <div className="lg:col-span-7 bg-[#0B0B0B] text-white border border-black/15 p-5 sm:p-8">
               <InquiryPanel initialService="general" embedded />
             </div>
           </div>
@@ -510,119 +382,9 @@ export const HomePage: React.FC = () => {
       <ShowreelModal
         open={showreelOpen}
         onClose={() => setShowreelOpen(false)}
-        onExploreMotion={() => navigate('/motion')}
+        onExploreMotion={() => navigateToWork('videography')}
         onStartProject={() => openInquiryDrawer('videography')}
       />
-
-      {/* Fullscreen Dark Lightbox with Prev/Next, Keyboard & Always-Visible Download */}
-      {activeLightboxItem &&
-        lightbox &&
-        createPortal(
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={activeLightboxItem.title}
-            className="fixed inset-0 z-[90] bg-black/95 text-white flex flex-col justify-between p-4 sm:p-8"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setLightbox(null);
-            }}
-          >
-            <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/10">
-              <div className="text-xs tracking-[0.16em] uppercase text-white/75 tabular-nums truncate">
-                {String(lightbox.index + 1).padStart(2, '0')} /{' '}
-                {String(lightbox.items.length).padStart(2, '0')} · {activeLightboxItem.category}
-                {activeLightboxItem.metaLabel ? ` · ${activeLightboxItem.metaLabel}` : ''}
-              </div>
-              <button
-                type="button"
-                onClick={() => setLightbox(null)}
-                aria-label="Close lightbox"
-                className="w-11 h-11 shrink-0 border border-white/25 hover:border-[#FF4D00] flex items-center justify-center text-white cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="my-4 flex-1 min-h-0 flex items-center justify-center overflow-hidden bg-[#141414]/60">
-              {activeLightboxItem.videoUrl ? (
-                <video
-                  src={activeLightboxItem.videoUrl}
-                  poster={activeLightboxItem.imageUrl || undefined}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  className="max-h-full max-w-full object-contain"
-                />
-              ) : (
-                <img
-                  src={activeLightboxItem.imageUrl}
-                  alt={activeLightboxItem.title}
-                  referrerPolicy="no-referrer"
-                  loading="eager"
-                  decoding="async"
-                  className="max-h-full max-w-full object-contain"
-                />
-              )}
-            </div>
-
-            <div className="border-t border-white/15 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="min-w-0">
-                <h3 className="font-display font-bold text-lg sm:text-xl text-white">
-                  {activeLightboxItem.title}
-                </h3>
-                <p className="text-xs text-white/70 mt-1 line-clamp-2">
-                  {activeLightboxItem.description}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <a
-                  href={activeLightboxItem.downloadUrl}
-                  download={activeLightboxItem.downloadFilename}
-                  className="px-4 py-2.5 min-h-[44px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors"
-                >
-                  <Download className="w-4 h-4 shrink-0" />
-                  <span>Download</span>
-                </a>
-                {lightbox.items.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLightbox((prev) =>
-                          prev
-                            ? {
-                                ...prev,
-                                index: (prev.index - 1 + prev.items.length) % prev.items.length,
-                              }
-                            : null,
-                        )
-                      }
-                      aria-label="Previous item"
-                      className="px-4 py-2.5 min-h-[44px] border border-white/25 hover:border-white text-xs uppercase tracking-wider cursor-pointer inline-flex items-center gap-1.5"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                      <span>Prev</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLightbox((prev) =>
-                          prev ? { ...prev, index: (prev.index + 1) % prev.items.length } : null,
-                        )
-                      }
-                      aria-label="Next item"
-                      className="px-4 py-2.5 min-h-[44px] border border-white/25 hover:border-white text-xs uppercase tracking-wider cursor-pointer inline-flex items-center gap-1.5"
-                    >
-                      <span>Next</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
     </div>
   );
 };

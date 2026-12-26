@@ -12,6 +12,12 @@ import { HomePage } from './pages/HomePage';
 const StatueIntro = lazy(() =>
   import('./components/statue-intro/StatueIntro').then((m) => ({ default: m.StatueIntro })),
 );
+const WorkPage = lazy(() =>
+  import('./pages/WorkPage').then((m) => ({ default: m.WorkPage })),
+);
+const ProjectStoryPage = lazy(() =>
+  import('./pages/ProjectStoryPage').then((m) => ({ default: m.ProjectStoryPage })),
+);
 const MotionPage = lazy(() =>
   import('./pages/MotionPage').then((m) => ({ default: m.MotionPage })),
 );
@@ -70,15 +76,9 @@ function shouldSkipIntroOnLoad(): boolean {
   if (typeof window === 'undefined') return true;
   const params = new URLSearchParams(window.location.search);
   if (params.get('intro') === '1') return false;
-  if (params.get('autostart') === '1') return true;
-  // Direct deep links into division pages bypass the intro immediately
+  // Direct deep links into work, project story, division, or contact pages open immediately
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  if (path !== '/' && path !== '/studio') return true;
-  try {
-    return window.localStorage.getItem('voscomo_intro_seen') === '1';
-  } catch {
-    return false;
-  }
+  return path !== '/' && path !== '/studio';
 }
 
 interface FlagshipShellProps {
@@ -87,19 +87,24 @@ interface FlagshipShellProps {
 }
 
 const FlagshipShell: React.FC<FlagshipShellProps> = ({ showIntro, setShowIntro }) => {
-  const { route, direction, transitionKey } = useVoscomoRouter();
+  const { route, projectStoryId, direction, transitionKey } = useVoscomoRouter();
   const { replay: replayMusic } = useIntroAudio();
 
   useEffect(() => {
     document.body.dataset.voscomoState = showIntro ? 'intro' : 'studio';
-    document.body.dataset.voscomoRoute = route;
-  }, [showIntro, route]);
+    document.body.dataset.voscomoRoute = projectStoryId ? `/work/${projectStoryId}` : route;
+  }, [showIntro, route, projectStoryId]);
 
   const renderPage = () => {
+    if (projectStoryId) {
+      return <ProjectStoryPage projectId={projectStoryId} />;
+    }
     switch (route) {
       case '/':
       case '/studio':
         return <HomePage />;
+      case '/work':
+        return <WorkPage />;
       case '/motion':
         return <MotionPage />;
       case '/still':

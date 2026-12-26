@@ -364,6 +364,7 @@ async function startServer(): Promise<void> {
     const routes = [
       '/',
       '/studio',
+      '/work',
       '/motion',
       '/still',
       '/design',

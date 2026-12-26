@@ -44,26 +44,26 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
             <ul className="space-y-2.5 text-sm">
               <li>
                 <a
-                  href="/#work"
+                  href="/work"
                   onClick={(e) => {
                     e.preventDefault();
-                    navigateToSection('work');
+                    navigate('/work');
                   }}
                   className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
                 >
-                  Selected Work
+                  VOSCOMO Work
                 </a>
               </li>
               <li>
                 <a
-                  href="/#services"
+                  href="/#colour-science"
                   onClick={(e) => {
                     e.preventDefault();
-                    navigateToSection('services');
+                    navigateToSection('colour-science');
                   }}
                   className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
                 >
-                  Services
+                  Colour Science
                 </a>
               </li>
               <li>
@@ -166,7 +166,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
 
         <div className="pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-white/50">
           <p>© {new Date().getFullYear()} VOSCOMO WEB. All rights reserved.</p>
-          <p>Videography · Photography · Digital Design · Creative Direction</p>
+          <p>Ian Munene — Founder &amp; Creative Director</p>
         </div>
       </div>
     </footer>

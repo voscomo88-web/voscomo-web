@@ -1,6 +1,7 @@
 export type VoscomoRoute =
   | '/'
   | '/studio'
+  | '/work'
   | '/motion'
   | '/still'
   | '/design'
@@ -41,6 +42,16 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     robots: 'index, follow',
     depth: 0,
     divisionTheme: 'architectural',
+  },
+  '/work': {
+    path: '/work',
+    label: 'Work',
+    title: 'VOSCOMO Work — Motion, Photography & Digital Design',
+    description:
+      'Browse the unified VOSCOMO portfolio hub across VOSCOMO Motion, VOSCOMO Photography, and VOSCOMO Digital Design with full editorial project stories.',
+    robots: 'index, follow',
+    depth: 1,
+    divisionTheme: 'obsidian',
   },
   '/motion': {
     path: '/motion',
@@ -133,7 +144,35 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
   },
 };
 
+export const PROJECT_STORY_PREFIX = '/work/';
+const SAFE_PROJECT_ID_RE = /^[a-zA-Z0-9_-]{1,80}$/;
+
+export function getProjectStoryId(pathname: string): string | null {
+  const cleaned = pathname.trim().replace(/\/+$/, '');
+  if (!cleaned.startsWith(PROJECT_STORY_PREFIX)) return null;
+  const rawId = cleaned.slice(PROJECT_STORY_PREFIX.length);
+  if (!rawId || rawId.includes('/') || !SAFE_PROJECT_ID_RE.test(rawId)) return null;
+  return rawId;
+}
+
+export function isProjectStoryRoute(pathname: string): boolean {
+  return getProjectStoryId(pathname) !== null;
+}
+
+export function getProjectStoryPath(projectId: string): string {
+  const cleaned = projectId.trim();
+  if (!SAFE_PROJECT_ID_RE.test(cleaned)) return '/work';
+  return `${PROJECT_STORY_PREFIX}${cleaned}`;
+}
+
+export function normalizeAppPath(pathname: string): string {
+  const storyId = getProjectStoryId(pathname);
+  if (storyId) return `${PROJECT_STORY_PREFIX}${storyId}`;
+  return normalizeRoute(pathname);
+}
+
 export function normalizeRoute(pathname: string): VoscomoRoute {
+  if (isProjectStoryRoute(pathname)) return '/work';
   const cleaned = pathname.trim().replace(/\/+$/, '') || '/';
   if (cleaned in VOSCOMO_ROUTES) {
     return cleaned as VoscomoRoute;
@@ -145,19 +184,23 @@ export type TransitionDirection = 'forward' | 'backward' | 'none';
 
 /**
  * Resolves horizontal page transition direction:
- * - Moving into service/universe pages from studio/home slides forward (new page enters from right).
- * - Returning toward studio/home reverses the movement (new page enters from left).
+ * - Moving into service/universe/project story pages from studio/home slides forward.
+ * - Returning toward studio/home or /work reverses the movement.
  */
 export function resolveTransitionDirection(
   fromPath: string,
   toPath: string,
 ): TransitionDirection {
-  const from = normalizeRoute(fromPath);
-  const to = normalizeRoute(toPath);
-  if (from === to) return 'none';
+  const fromApp = normalizeAppPath(fromPath);
+  const toApp = normalizeAppPath(toPath);
+  if (fromApp === toApp) return 'none';
 
-  const fromDepth = VOSCOMO_ROUTES[from].depth;
-  const toDepth = VOSCOMO_ROUTES[to].depth;
+  const fromDepth = isProjectStoryRoute(fromApp)
+    ? VOSCOMO_ROUTES['/work'].depth + 1
+    : VOSCOMO_ROUTES[normalizeRoute(fromApp)].depth;
+  const toDepth = isProjectStoryRoute(toApp)
+    ? VOSCOMO_ROUTES['/work'].depth + 1
+    : VOSCOMO_ROUTES[normalizeRoute(toApp)].depth;
 
   if (fromDepth === toDepth) return 'forward';
   return toDepth > fromDepth ? 'forward' : 'backward';

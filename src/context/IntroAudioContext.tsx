@@ -138,10 +138,16 @@ export const IntroAudioProvider: React.FC<IntroAudioProviderProps> = ({
       isPlayingRef.current = false;
       setIsPlaying(false);
     };
+    const handleError = () => {
+      isPlayingRef.current = false;
+      setIsPlaying(false);
+      setNeedsGestureUnlock(false);
+    };
 
     audio.addEventListener('ended', handleEnded);
     audio.addEventListener('play', handlePlay);
     audio.addEventListener('pause', handlePause);
+    audio.addEventListener('error', handleError);
 
     const intervalId = window.setInterval(() => {
       if (!isActiveRef.current || isFinishedRef.current) return;
@@ -159,6 +165,7 @@ export const IntroAudioProvider: React.FC<IntroAudioProviderProps> = ({
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('play', handlePlay);
       audio.removeEventListener('pause', handlePause);
+      audio.removeEventListener('error', handleError);
     };
   }, [finishTrack, getOrCreateAudio]);
 

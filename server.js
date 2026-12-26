@@ -1908,6 +1908,7 @@ async function startServer() {
     const routes = [
       "/",
       "/studio",
+      "/work",
       "/motion",
       "/still",
       "/design",
