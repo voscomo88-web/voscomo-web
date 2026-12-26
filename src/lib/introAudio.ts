@@ -52,8 +52,9 @@ export function computeIntroMusicVolume(
 
   let gain = 1;
   if (currentTimeSec < INTRO_MUSIC_FADE_IN_SEC) {
-    const t = currentTimeSec / INTRO_MUSIC_FADE_IN_SEC;
-    gain = t * t * (3 - 2 * t);
+    const t = Math.max(0, Math.min(1, currentTimeSec / INTRO_MUSIC_FADE_IN_SEC));
+    // Fast perceptual ease-out so music hits immediately instead of lingering near silence
+    gain = 1 - Math.pow(1 - t, 4);
   } else if (currentTimeSec > durationSec - INTRO_MUSIC_FADE_OUT_SEC) {
     const remaining = durationSec - currentTimeSec;
     const t = Math.max(0, Math.min(1, remaining / INTRO_MUSIC_FADE_OUT_SEC));

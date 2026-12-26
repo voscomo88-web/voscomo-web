@@ -39,7 +39,7 @@ export const HomePage: React.FC = () => {
   return (
     <div className="bg-[#EAEAEA] text-[#0B0B0B]">
       {/* 1. CINEMATIC HERO */}
-      <div className="w-full bg-[#0B0B0B]" data-testid="home-hero-banner">
+      <div className="w-full bg-[#0B0B0B] overflow-hidden border-b border-black/15" data-testid="home-hero-banner">
         <img
           src="/images/hero-banner.png"
           alt="VOSCOMO Creative Studio — Videography, Photography and Digital Design banner"
@@ -48,29 +48,29 @@ export const HomePage: React.FC = () => {
           loading="eager"
           fetchPriority="high"
           decoding="async"
-          className="w-full h-auto block max-w-[1920px] mx-auto"
+          className="w-full h-auto md:h-[250px] lg:h-[270px] xl:h-[295px] 2xl:h-[380px] md:object-cover md:object-[center_36%] block max-w-[1920px] mx-auto"
         />
       </div>
 
       <section
         id="hero"
-        className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-10 pb-16 lg:pt-12 lg:pb-20"
+        className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-8 pb-14 lg:pt-8 lg:pb-16"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           <div className="lg:col-span-7 flex flex-col justify-between">
             <div>
               <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#0B0B0B]/65">
                 VOSCOMO Creative Studio · Digital Flagship
               </p>
-              <h1 className="voscomo-headline mt-4 font-display font-extrabold text-[clamp(1.62rem,5.8vw,4rem)] leading-[1.03] tracking-[-0.025em] text-[#0B0B0B]">
+              <h1 className="voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.62rem,5.2vw,3.65rem)] leading-[1.03] tracking-[-0.025em] text-[#0B0B0B]">
                 WE CREATE WHAT THE EYE REMEMBERS.
               </h1>
-              <p className="mt-6 text-base sm:text-lg text-[#0B0B0B]/75 max-w-xl leading-relaxed">
+              <p className="mt-4 text-base sm:text-lg text-[#0B0B0B]/75 max-w-xl leading-relaxed">
                 High-Tier Cinema, Elite Photography, Avant-Garde Digital Design.
               </p>
             </div>
 
-            <div className="mt-10 pt-7 border-t border-black/15 flex flex-wrap items-center gap-4">
+            <div className="mt-7 pt-6 border-t border-black/15 flex flex-wrap items-center gap-4">
               <MagneticButton
                 type="button"
                 onClick={() => navigateToWork('all')}
@@ -94,7 +94,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="lg:col-span-5">
-            <PerspectiveCard className="h-full min-h-[300px] lg:min-h-[420px] relative bg-[#141414] overflow-hidden group">
+            <PerspectiveCard className="h-full min-h-[280px] lg:min-h-[380px] relative bg-[#141414] overflow-hidden group">
               <EditorialImage
                 src={VOSCOMO_ASSETS.heroCinema}
                 alt="Luxury concrete cliffside residence cinema production at twilight"

@@ -758,3 +758,44 @@ test('Fresh-entry intro never skips via localStorage, sessionStorage, or cookies
   assert.ok(!introSource.includes('localStorage'));
   assert.ok(!introSource.includes('sessionStorage'));
 });
+
+test('Intro audio fade-in reaches strong presence quickly and StatueIntro cleans up tweens reliably', async () => {
+  const fs = await import('node:fs');
+  const { computeIntroMusicVolume, INTRO_MUSIC_TARGET_VOLUME } = await import('./introAudio');
+
+  // By 150ms the fast perceptual ease-out ramp should already exceed 50% of target volume
+  const earlyVol = computeIntroMusicVolume(0.15, false);
+  assert.ok(
+    earlyVol >= INTRO_MUSIC_TARGET_VOLUME * 0.5,
+    `Expected early intro volume (${earlyVol}) >= 50% of target (${INTRO_MUSIC_TARGET_VOLUME})`,
+  );
+
+  const introSource = fs.readFileSync('src/components/statue-intro/StatueIntro.tsx', 'utf8');
+  assert.ok(introSource.includes('killAllIntroTweens'));
+  assert.ok(introSource.includes("clearProps: 'clipPath'"));
+  assert.ok(introSource.includes('stalledMs > 280'));
+
+  const audioCtxSource = fs.readFileSync('src/context/IntroAudioContext.tsx', 'utf8');
+  assert.ok(audioCtxSource.includes('prewarmedAudio'));
+  assert.ok(audioCtxSource.includes("addEventListener('playing'"));
+  assert.ok(audioCtxSource.includes("addEventListener('timeupdate'"));
+});
+
+test('Page transition sweeps dynamically from corner with GPU-composited colorful wave lighting', async () => {
+  const fs = await import('node:fs');
+  const transitionSource = fs.readFileSync(
+    'src/components/transitions/VoscomoTransition.tsx',
+    'utf8',
+  );
+
+  assert.ok(transitionSource.includes('prefers-reduced-motion'));
+  assert.ok(transitionSource.includes('transformOrigin: origin'));
+  assert.ok(transitionSource.includes("isForward ? '100% 100%' : '0% 100%'"));
+  assert.ok(transitionSource.includes('cornerWaveRef'));
+  assert.ok(transitionSource.includes('primaryRibbonRef'));
+  assert.ok(transitionSource.includes('echoWaveRef'));
+  assert.ok(transitionSource.includes("clearProps: 'transform,opacity,transformOrigin,willChange'"));
+  assert.ok(transitionSource.includes('voscomo-wave-transition'));
+});
+
+

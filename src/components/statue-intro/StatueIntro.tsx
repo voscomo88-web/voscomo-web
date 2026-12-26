@@ -51,7 +51,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
   // Never trap the user on slow connections if texture decoding stalls
   useEffect(() => {
     if (webglUnsupported || reducedMotion || sceneReady) return;
-    const safetyTimer = window.setTimeout(() => setSceneReady(true), 4500);
+    const safetyTimer = window.setTimeout(() => setSceneReady(true), 2500);
     return () => window.clearTimeout(safetyTimer);
   }, [webglUnsupported, reducedMotion, sceneReady]);
 
@@ -94,7 +94,51 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
   const manifestoExitedRef = useRef(false);
   const finaleLogoAnimatedRef = useRef(false);
 
-  // Sync HUD timeline display at <= 10Hz (zero 60Hz React re-renders)
+  const logoTlRef = useRef<gsap.core.Timeline | null>(null);
+  const welcomeTlRef = useRef<gsap.core.Timeline | null>(null);
+  const manifestoTlRef = useRef<gsap.core.Timeline | null>(null);
+  const finaleTlRef = useRef<gsap.core.Timeline | null>(null);
+  const lastObservedElapsedRef = useRef(0);
+  const lastAdvanceAtRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
+
+  const killAllIntroTweens = useCallback(() => {
+    logoTlRef.current?.kill();
+    welcomeTlRef.current?.kill();
+    manifestoTlRef.current?.kill();
+    finaleTlRef.current?.kill();
+    logoTlRef.current = null;
+    welcomeTlRef.current = null;
+    manifestoTlRef.current = null;
+    finaleTlRef.current = null;
+
+    const nodes = [
+      aboutBlockRef.current,
+      logoSlotRef.current,
+      wordmarkRef.current,
+      dividerLineRef.current,
+      welcomeTitleRef.current,
+      welcomeSubRef.current,
+      aboutCopyRef.current,
+      disciplinesRef.current,
+      ctaRef.current,
+      manifestoBlockRef.current,
+      manifestoLogoRef.current,
+      manifestoRuleRef.current,
+      manifestoEyebrowRef.current,
+      manifestoSubRef.current,
+      finaleLogoWrapRef.current,
+      finaleLogoRef.current,
+      finaleLineRef.current,
+      ...manifestoLineRefs.current,
+    ].filter(Boolean);
+    if (nodes.length > 0) {
+      gsap.killTweensOf(nodes);
+    }
+  }, []);
+
+  useEffect(() => killAllIntroTweens, [killAllIntroTweens]);
+
+  // Sync HUD timeline display at <= 10Hz with wall-clock fallback so words never stall if WebGL stalls
   useEffect(() => {
     if (reducedMotion) {
       elapsedRef.current = 13.5;
@@ -102,15 +146,31 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
       return;
     }
 
+    lastObservedElapsedRef.current = elapsedRef.current;
+    lastAdvanceAtRef.current = performance.now();
+
     const timer = window.setInterval(() => {
-      if (webglUnsupported && !isPausedRef.current) {
-        elapsedRef.current = Math.min(INTRO_AUTO_END_SEC, elapsedRef.current + 0.12);
+      const now = performance.now();
+      const prevObserved = lastObservedElapsedRef.current;
+      const current = elapsedRef.current;
+
+      if (current > prevObserved + 0.005) {
+        lastObservedElapsedRef.current = current;
+        lastAdvanceAtRef.current = now;
+      } else if (!isPausedRef.current && (webglUnsupported || sceneReady)) {
+        const stalledMs = now - lastAdvanceAtRef.current;
+        if (webglUnsupported || stalledMs > 280) {
+          const dt = Math.min(0.2, Math.max(0.05, stalledMs / 1000));
+          elapsedRef.current = Math.min(INTRO_AUTO_END_SEC, elapsedRef.current + dt);
+          lastObservedElapsedRef.current = elapsedRef.current;
+          lastAdvanceAtRef.current = now;
+        }
       }
       setElapsed(elapsedRef.current);
-    }, 120);
+    }, 100);
 
     return () => window.clearInterval(timer);
-  }, [reducedMotion, webglUnsupported]);
+  }, [reducedMotion, webglUnsupported, sceneReady]);
 
 
 
@@ -125,13 +185,21 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
 
   // Dynamic GSAP Left-Side Identity Reveal: VOSCOMO emblem + oversized kinetic wordmark
   useEffect(() => {
+    const aboutBlock = aboutBlockRef.current;
     const el = logoSlotRef.current;
     const wordEl = wordmarkRef.current;
     const ruleEl = dividerLineRef.current;
     if (!el || !wordEl || !ruleEl) return;
 
+    logoTlRef.current?.kill();
+    gsap.killTweensOf([el, wordEl, ruleEl]);
+
     if (reducedMotion) {
-      gsap.set([el, wordEl], { opacity: 1, x: 0, skewX: 0, clipPath: 'inset(0 0% 0 0)' });
+      if (aboutBlock) {
+        gsap.killTweensOf(aboutBlock);
+        gsap.set(aboutBlock, { opacity: 1, y: 0, scale: 1 });
+      }
+      gsap.set([el, wordEl], { opacity: 1, x: 0, skewX: 0, clearProps: 'clipPath' });
       gsap.set(ruleEl, { opacity: 1, scaleX: 1 });
       logoAnimatedRef.current = true;
       return;
@@ -139,7 +207,12 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
 
     if (showSideLogo && !logoAnimatedRef.current) {
       logoAnimatedRef.current = true;
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+      if (aboutBlock && !showManifesto) {
+        gsap.killTweensOf(aboutBlock);
+        gsap.set(aboutBlock, { opacity: 1, y: 0, scale: 1 });
+      }
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out', overwrite: 'auto' } });
+      logoTlRef.current = tl;
       tl.fromTo(
         el,
         { opacity: 0, x: -34, scale: 0.94 },
@@ -148,7 +221,14 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
         .fromTo(
           wordEl,
           { opacity: 0, x: -46, skewX: -4, clipPath: 'inset(0 100% 0 0)' },
-          { opacity: 1, x: 0, skewX: 0, clipPath: 'inset(0 0% 0 0)', duration: 1.05 },
+          {
+            opacity: 1,
+            x: 0,
+            skewX: 0,
+            clipPath: 'inset(0 0% 0 0)',
+            duration: 1.05,
+            clearProps: 'clipPath',
+          },
           '-=0.72',
         )
         .fromTo(
@@ -157,13 +237,16 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
           { opacity: 1, scaleX: 1, duration: 0.8 },
           '-=0.58',
         );
+    } else if (showSideLogo && logoAnimatedRef.current) {
+      gsap.set([el, wordEl], { opacity: 1, x: 0, skewX: 0, clearProps: 'clipPath' });
+      gsap.set(ruleEl, { opacity: 1, scaleX: 1 });
     } else if (!showSideLogo) {
       logoAnimatedRef.current = false;
       gsap.set(el, { opacity: 0, x: -34, scale: 0.94 });
       gsap.set(wordEl, { opacity: 0, x: -46, skewX: -4, clipPath: 'inset(0 100% 0 0)' });
       gsap.set(ruleEl, { opacity: 0, scaleX: 0 });
     }
-  }, [showSideLogo, reducedMotion]);
+  }, [showSideLogo, showManifesto, reducedMotion]);
 
   // Dynamic GSAP About Reveal on Left: Welcome headline, discipline tagline & studio story
   useEffect(() => {
@@ -173,6 +256,9 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
     const discEl = disciplinesRef.current;
     if (!titleEl || !subEl || !aboutEl || !discEl) return;
 
+    welcomeTlRef.current?.kill();
+    gsap.killTweensOf([titleEl, subEl, aboutEl, discEl]);
+
     if (reducedMotion) {
       gsap.set([titleEl, subEl, aboutEl, discEl], { opacity: 1, x: 0, y: 0 });
       welcomeAnimatedRef.current = true;
@@ -181,7 +267,8 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
 
     if (showWelcomeCopy && !welcomeAnimatedRef.current) {
       welcomeAnimatedRef.current = true;
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out', overwrite: 'auto' } });
+      welcomeTlRef.current = tl;
       tl.fromTo(
         titleEl,
         { opacity: 0, x: -24, y: 26 },
@@ -205,6 +292,8 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
           { opacity: 1, y: 0, duration: 0.65 },
           '-=0.45',
         );
+    } else if (showWelcomeCopy && welcomeAnimatedRef.current) {
+      gsap.set([titleEl, subEl, aboutEl, discEl], { opacity: 1, x: 0, y: 0 });
     } else if (!showWelcomeCopy) {
       welcomeAnimatedRef.current = false;
       gsap.set([titleEl, subEl, aboutEl, discEl], { opacity: 0, y: 22 });
@@ -216,8 +305,10 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
     const ctaEl = ctaRef.current;
     if (!ctaEl) return;
 
+    gsap.killTweensOf(ctaEl);
+
     if (reducedMotion) {
-      gsap.set(ctaEl, { opacity: 1, y: 0 });
+      gsap.set(ctaEl, { opacity: 1, y: 0, x: 0 });
       ctaAnimatedRef.current = true;
       return;
     }
@@ -227,8 +318,10 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
       gsap.fromTo(
         ctaEl,
         { opacity: 0, x: -16, y: 16 },
-        { opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'power2.out' },
+        { opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'power2.out', overwrite: 'auto' },
       );
+    } else if (showEnterCta && ctaAnimatedRef.current) {
+      gsap.set(ctaEl, { opacity: 1, x: 0, y: 0 });
     } else if (!showEnterCta) {
       ctaAnimatedRef.current = false;
       gsap.set(ctaEl, { opacity: 0, y: 16 });
@@ -248,6 +341,8 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
     if (!aboutBlock || !manifestoBlock || !mLogo || !rule || !eyebrow || !sub) return;
 
     if (reducedMotion) {
+      manifestoTlRef.current?.kill();
+      gsap.killTweensOf([aboutBlock, manifestoBlock, mLogo, rule, eyebrow, sub, ...lines]);
       gsap.set(aboutBlock, { opacity: 1, y: 0, scale: 1 });
       gsap.set(manifestoBlock, { opacity: 0 });
       aboutRecededRef.current = false;
@@ -258,23 +353,31 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
 
     if (showManifesto && !aboutRecededRef.current) {
       aboutRecededRef.current = true;
+      gsap.killTweensOf(aboutBlock);
       gsap.to(aboutBlock, {
         opacity: 0,
         y: -26,
         scale: 0.97,
         duration: 0.65,
         ease: 'power2.inOut',
+        overwrite: 'auto',
       });
     } else if (!showManifesto && aboutRecededRef.current) {
       aboutRecededRef.current = false;
+      gsap.killTweensOf(aboutBlock);
+      gsap.set(aboutBlock, { opacity: 1, y: 0, scale: 1 });
+    } else if (!showManifesto) {
       gsap.set(aboutBlock, { opacity: 1, y: 0, scale: 1 });
     }
 
     if (showManifesto && !manifestoAnimatedRef.current) {
       manifestoAnimatedRef.current = true;
       manifestoExitedRef.current = false;
+      manifestoTlRef.current?.kill();
+      gsap.killTweensOf([manifestoBlock, mLogo, rule, eyebrow, sub, ...lines]);
       gsap.set(manifestoBlock, { opacity: 1, y: 0 });
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out', overwrite: 'auto' } });
+      manifestoTlRef.current = tl;
       tl.fromTo(
         mLogo,
         {
@@ -332,6 +435,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
           '-=0.52',
         );
     } else if (!showManifesto) {
+      manifestoTlRef.current?.kill();
       manifestoAnimatedRef.current = false;
       manifestoExitedRef.current = false;
       gsap.set(manifestoBlock, { opacity: 0, y: 0 });
@@ -348,6 +452,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
         y: -22,
         duration: 0.6,
         ease: 'power2.in',
+        overwrite: 'auto',
       });
     }
   }, [showManifesto, hideManifesto, reducedMotion]);
@@ -361,6 +466,8 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
     if (!wrap || !logo || !line) return;
 
     if (reducedMotion || !showFinaleLogo) {
+      finaleTlRef.current?.kill();
+      gsap.killTweensOf([wrap, logo, line]);
       finaleLogoAnimatedRef.current = false;
       gsap.set(wrap, { opacity: 0 });
       gsap.set(logo, { opacity: 0, scale: 0.84, x: -18, y: 16, rotateY: -16 });
@@ -370,8 +477,10 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
 
     if (!finaleLogoAnimatedRef.current) {
       finaleLogoAnimatedRef.current = true;
+      finaleTlRef.current?.kill();
       gsap.set(wrap, { opacity: 1 });
-      const tl = gsap.timeline();
+      const tl = gsap.timeline({ defaults: { overwrite: 'auto' } });
+      finaleTlRef.current = tl;
       tl.fromTo(
         logo,
         {
@@ -416,6 +525,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
   }, [ensureStartedOnGesture, onComplete]);
 
   const handleReplay = useCallback(() => {
+    killAllIntroTweens();
     logoAnimatedRef.current = false;
     welcomeAnimatedRef.current = false;
     ctaAnimatedRef.current = false;
@@ -424,12 +534,17 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
     manifestoExitedRef.current = false;
     finaleLogoAnimatedRef.current = false;
     elapsedRef.current = 0;
+    lastObservedElapsedRef.current = 0;
+    lastAdvanceAtRef.current = performance.now();
+    if (aboutBlockRef.current) {
+      gsap.set(aboutBlockRef.current, { opacity: 1, y: 0, scale: 1 });
+    }
     setElapsed(0);
     replayMusic();
-  }, [replayMusic]);
+  }, [killAllIntroTweens, replayMusic]);
 
   const handleEnterWithSound = useCallback(() => {
-    if (elapsedRef.current < 6) {
+    if (elapsedRef.current < 4) {
       handleReplay();
       return;
     }
@@ -749,7 +864,11 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
 
       {/* Discreet one-tap sound unlock trigger shown strictly when browser blocks autoplay */}
       {needsGestureUnlock && !isPlaying && !isMuted && (
-        <div className="fixed inset-x-0 bottom-14 sm:bottom-16 z-30 flex justify-center px-5 pointer-events-none">
+        <div
+          className={`fixed inset-x-0 z-30 flex justify-center px-5 pointer-events-none ${
+            showSideLogo ? 'top-16 md:top-auto md:bottom-16' : 'bottom-14 sm:bottom-16'
+          }`}
+        >
           <button
             type="button"
             data-audio-toggle="true"
