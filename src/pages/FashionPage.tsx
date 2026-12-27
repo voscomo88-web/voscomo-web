@@ -20,7 +20,7 @@ export const FashionPage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/universe')}
-          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-[#0B0B0B]/60 hover:text-[#FF4D00] transition-colors cursor-pointer mb-8"
+          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-[#0B0B0B]/60 hover:text-[var(--page-accent)] transition-colors cursor-pointer mb-8"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Universe</span>
@@ -29,7 +29,7 @@ export const FashionPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-between">
             <div>
-              <p className="text-xs font-semibold tracking-[0.22em] uppercase text-[#FF4D00]">
+              <p className="text-xs font-semibold tracking-[0.22em] uppercase text-[var(--page-accent)]">
                 VOSCOMO Fashion · An Upcoming Venture
               </p>
               <h1 className="voscomo-headline mt-4 font-display font-extrabold text-[clamp(1.7rem,6.6vw,3.75rem)] leading-[1.02] tracking-tight">
@@ -60,7 +60,7 @@ export const FashionPage: React.FC = () => {
                   onClick={() =>
                     openInquiryDrawer('creative-direction', 'VOSCOMO Fashion — Future Venture Inquiry')
                   }
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[44px] bg-[#0B0B0B] hover:bg-[#FF4D00] text-white text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2.5 px-6 py-3.5 min-h-[44px] bg-[#0B0B0B] hover:opacity-85 text-white text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
                 >
                   <span>Register Future Release Interest</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -86,7 +86,7 @@ export const FashionPage: React.FC = () => {
         <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-white/15">
             <div>
-              <p className="text-xs tracking-[0.2em] uppercase text-[#FF4D00]">
+              <p className="text-xs tracking-[0.2em] uppercase text-[var(--page-accent)]">
                 Collection Architecture
               </p>
               <h2 className="mt-2 font-display font-bold text-3xl">
@@ -108,12 +108,12 @@ export const FashionPage: React.FC = () => {
                   onClick={() => setSelectedCollectionIdx(idx)}
                   className={`p-7 border text-left transition-colors cursor-pointer flex flex-col justify-between ${
                     active
-                      ? 'border-[#FF4D00] bg-[#151518]'
+                      ? 'border-[var(--page-accent)] bg-[#151518]'
                       : 'border-white/15 bg-[#101012] hover:border-white/40'
                   }`}
                 >
                   <div>
-                    <p className="font-mono text-xs tracking-widest text-[#FF4D00]">
+                    <p className="font-mono text-xs tracking-widest text-[var(--page-accent)]">
                       {col.code}
                     </p>
                     <h3 className="mt-2 font-display font-bold text-xl">{col.title}</h3>

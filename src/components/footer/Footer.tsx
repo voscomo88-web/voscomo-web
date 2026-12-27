@@ -12,23 +12,23 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
   const { navigate } = useVoscomoRouter();
 
   return (
-    <footer className="bg-[#0B0B0B] text-white border-t border-white/10 pb-14 lg:pb-0">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/10">
+    <footer className="bg-[#0B0B0B] text-white border-t border-white/12 pb-14 lg:pb-0">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-16">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Brand Column */}
-          <div className="md:col-span-5 flex flex-col justify-between gap-6">
+          <div className="md:col-span-5 flex flex-col justify-between gap-7">
             <div>
               <VoscomoLogo variant="lockup" className="h-14" />
-              <p className="mt-4 text-sm text-[#EAEAEA]/70 max-w-sm leading-relaxed">
-                High-tier cinema, elite photography, avant-garde digital design, and creative
-                direction.
+              <p className="mt-5 text-sm sm:text-base text-white/70 max-w-sm leading-relaxed">
+                High-tier cinema, elite photography, and avant-garde digital design. We create what
+                the eye remembers.
               </p>
             </div>
             <div>
               <button
                 type="button"
                 onClick={onReplayIntro}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] text-xs tracking-[0.14em] uppercase border border-white/20 hover:border-[var(--page-accent)] hover:text-[var(--page-accent)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] text-[11px] tracking-[0.16em] uppercase border border-white/20 text-white/85 hover:border-white/60 hover:text-white transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Replay Intro</span>
@@ -36,67 +36,38 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
             </div>
           </div>
 
-          {/* Compact Navigation */}
+          {/* Navigation */}
           <div className="md:col-span-3">
-            <h3 className="text-xs font-semibold tracking-[0.18em] uppercase text-white/50 mb-4">
-              Explore
+            <h3 className="text-[11px] font-medium tracking-[0.2em] uppercase text-white/45 mb-5">
+              Navigation
             </h3>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <a
-                  href="/work"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/work');
-                  }}
-                  className="text-[#EAEAEA]/85 hover:text-[var(--page-accent)] transition-colors"
-                >
-                  VOSCOMO Work
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/colour-science"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/colour-science');
-                  }}
-                  className="text-[#EAEAEA]/85 hover:text-[var(--page-accent)] transition-colors"
-                >
-                  Colour Science
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/about"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/about');
-                  }}
-                  className="text-[#EAEAEA]/85 hover:text-[var(--page-accent)] transition-colors"
-                >
-                  About
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/contact"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/contact');
-                  }}
-                  className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
-                >
-                  Contact
-                </a>
-              </li>
+            <ul className="space-y-3 text-sm">
+              {[
+                { label: 'VOSCOMO Work', route: '/work' as const },
+                { label: 'Colour Science', route: '/colour-science' as const },
+                { label: 'About', route: '/about' as const },
+                { label: 'Contact', route: '/contact' as const },
+              ].map((item) => (
+                <li key={item.route}>
+                  <a
+                    href={item.route}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate(item.route);
+                    }}
+                    className="text-white/75 hover:text-[var(--page-accent)] transition-colors"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* Direct Channels */}
           <div className="md:col-span-4">
-            <h3 className="text-xs font-semibold tracking-[0.18em] uppercase text-white/50 mb-4">
-              Direct Contact
+            <h3 className="text-[11px] font-medium tracking-[0.2em] uppercase text-white/45 mb-5">
+              Contact &amp; Divisions
             </h3>
             <ul className="space-y-3 text-sm">
               <li>
@@ -104,7 +75,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
                   href={buildWhatsAppUrl('general')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[#EAEAEA]/90 hover:text-[#FF4D00] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-white/85 hover:text-[var(--page-accent)] transition-colors"
                 >
                   <span>WhatsApp (+254 795 895 846)</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -113,12 +84,12 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
               <li>
                 <a
                   href={`mailto:${VOSCOMO_EMAIL}`}
-                  className="text-[#EAEAEA]/90 hover:text-[#FF4D00] transition-colors"
+                  className="text-white/85 hover:text-[var(--page-accent)] transition-colors"
                 >
                   {VOSCOMO_EMAIL}
                 </a>
               </li>
-              <li className="pt-1 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-white/55">
+              <li className="pt-2 flex flex-wrap gap-x-5 gap-y-2 text-[11px] tracking-[0.14em] uppercase text-white/55">
                 <a
                   href="/motion"
                   onClick={(e) => {
@@ -164,9 +135,9 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
           </div>
         </div>
 
-        <div className="pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-white/50">
-          <p>© {new Date().getFullYear()} VOSCOMO WEB. All rights reserved.</p>
-          <p>Ian Munene — Founder &amp; Creative Director</p>
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-white/55">
+          <p className="tracking-[0.06em]">© {new Date().getFullYear()} VOSCOMO WEB. All rights reserved.</p>
+          <p className="text-white/70">Ian Munene — Founder &amp; Creative Director</p>
         </div>
       </div>
     </footer>

@@ -149,7 +149,7 @@ export const ShowreelModal: React.FC<ShowreelModalProps> = ({
         {/* Top Theater Bar */}
         <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 border-b border-white/10 shrink-0">
           <div className="min-w-0">
-            <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#FF4D00]">
+            <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-[var(--page-accent)]">
               VOSCOMO Motion · Theater Mode
             </p>
             <h3 className="font-display font-bold text-lg sm:text-xl mt-0.5 truncate">
@@ -160,7 +160,7 @@ export const ShowreelModal: React.FC<ShowreelModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close showreel modal"
-            className="w-11 h-11 shrink-0 border border-white/25 hover:border-[#FF4D00] flex items-center justify-center text-white transition-colors cursor-pointer"
+            className="w-11 h-11 shrink-0 border border-white/25 hover:border-[var(--page-accent)] flex items-center justify-center text-white transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -226,7 +226,7 @@ export const ShowreelModal: React.FC<ShowreelModalProps> = ({
 
               {/* Bottom Caption & Timeline Scrubber */}
               <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 pointer-events-none">
-                <p className="text-xs font-mono tracking-[0.18em] uppercase text-[#FF4D00] tabular-nums">
+                <p className="text-xs font-mono tracking-[0.18em] uppercase text-[var(--page-accent)] tabular-nums">
                   Chapter {chapter.index} / {String(SHOWREEL_CHAPTERS.length).padStart(2, '0')}
                 </p>
                 <p className="mt-1 text-sm sm:text-base text-white/90 max-w-2xl">
@@ -235,7 +235,7 @@ export const ShowreelModal: React.FC<ShowreelModalProps> = ({
 
                 <div className="mt-4 h-[3px] w-full bg-white/20 overflow-hidden">
                   <div
-                    className="h-full w-full bg-[#FF4D00] origin-left transition-transform duration-100 ease-linear"
+                    className="h-full w-full bg-white origin-left transition-transform duration-100 ease-linear"
                     style={{ transform: `scaleX(${Math.min(1, progress / 100)})` }}
                   />
                 </div>
@@ -261,13 +261,13 @@ export const ShowreelModal: React.FC<ShowreelModalProps> = ({
                     }}
                     className={`p-3 text-left border transition-colors cursor-pointer ${
                       active
-                        ? 'border-[#FF4D00] bg-[#161210]'
+                        ? 'border-[var(--page-accent)] bg-[#181615]'
                         : 'border-white/15 bg-[#121214] hover:border-white/40'
                     }`}
                   >
                     <span
                       className={`block font-mono text-[10px] tabular-nums ${
-                        active ? 'text-[#FF4D00]' : 'text-white/50'
+                        active ? 'text-[var(--page-accent)]' : 'text-white/50'
                       }`}
                     >
                       {item.index}
@@ -304,7 +304,7 @@ export const ShowreelModal: React.FC<ShowreelModalProps> = ({
                   onClose();
                   onStartProject();
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[42px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[42px] bg-white text-[#0B0B0B] hover:opacity-88 text-xs font-semibold tracking-[0.14em] uppercase transition-opacity cursor-pointer whitespace-nowrap"
               >
                 <span>Book a Shoot</span>
                 <ArrowRight className="w-3.5 h-3.5" />

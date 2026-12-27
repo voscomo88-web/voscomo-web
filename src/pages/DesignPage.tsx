@@ -63,7 +63,7 @@ export const DesignPage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/studio')}
-          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-[#0B0B0B]/60 hover:text-[#FF4D00] transition-colors cursor-pointer mb-6"
+          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-[#0B0B0B]/60 hover:text-[var(--page-accent)] transition-colors cursor-pointer mb-6"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Studio</span>
@@ -71,7 +71,7 @@ export const DesignPage: React.FC = () => {
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+            <p className="text-xs tracking-[0.22em] uppercase text-[var(--page-accent)]">
               03 · Division Showcase
             </p>
             <h1 className="voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.85rem,7.2vw,3.75rem)] tracking-tight">
@@ -239,7 +239,7 @@ export const DesignPage: React.FC = () => {
                     type="button"
                     onClick={() => setLightboxIdx(idx)}
                     aria-label={`Expand ${study.title}`}
-                    className="absolute top-3 right-3 px-2.5 py-1.5 bg-black/75 border border-white/15 hover:border-[#FF4D00] text-white/80 hover:text-white text-[10px] font-mono tracking-widest uppercase inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="absolute top-3 right-3 px-2.5 py-1.5 bg-black/75 border border-white/15 hover:border-[var(--page-accent)] text-white/80 hover:text-white text-[10px] font-mono tracking-widest uppercase inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Maximize2 className="w-3 h-3" />
                     <span>Expand</span>
@@ -263,7 +263,7 @@ export const DesignPage: React.FC = () => {
                   {study.caseStudy && (
                     <div className="mt-6 space-y-4 border-t border-black/15 pt-5 text-sm">
                       <div>
-                        <span className="text-xs font-semibold tracking-[0.16em] uppercase text-[#FF4D00]">
+                        <span className="text-xs font-semibold tracking-[0.16em] uppercase text-[var(--page-accent)]">
                           Problem
                         </span>
                         <p className="mt-1 text-[#0B0B0B]/80">{study.caseStudy.problem}</p>
@@ -287,7 +287,7 @@ export const DesignPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openInquiryDrawer('digital-design', study.title)}
-                      className="inline-flex items-center gap-2 px-5 py-3 min-h-[44px] bg-[#0B0B0B] hover:bg-[#FF4D00] text-white text-xs font-semibold tracking-[0.15em] uppercase transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-3 min-h-[44px] bg-[#0B0B0B] hover:opacity-85 text-white text-xs font-semibold tracking-[0.15em] uppercase transition-colors cursor-pointer"
                     >
                       <span>Discuss a Design System</span>
                       <ArrowUpRight className="w-4 h-4" />
@@ -320,7 +320,7 @@ export const DesignPage: React.FC = () => {
                 type="button"
                 onClick={() => setLightboxIdx(null)}
                 aria-label="Close design lightbox"
-                className="w-11 h-11 border border-white/25 hover:border-[#FF4D00] flex items-center justify-center text-white cursor-pointer"
+                className="w-11 h-11 border border-white/25 hover:border-[var(--page-accent)] flex items-center justify-center text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -357,7 +357,7 @@ export const DesignPage: React.FC = () => {
                 <a
                   href={activeStudy.videoUrl || activeStudy.imageUrl}
                   download={`${activeStudy.id}.png`}
-                  className="px-4 py-2.5 min-h-[42px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors"
+                  className="px-4 py-2.5 min-h-[42px] voscomo-btn-primary text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors"
                 >
                   <Download className="w-3.5 h-3.5 shrink-0" />
                   <span>Download</span>

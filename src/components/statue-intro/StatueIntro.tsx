@@ -37,6 +37,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
     needsGestureUnlock,
     toggleMute,
     ensureStartedOnGesture,
+    stop: stopMusic,
     replay: replayMusic,
   } = useIntroAudio();
   const [elapsed, setElapsed] = useState(0);
@@ -519,10 +520,10 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
   }, [showFinaleLogo, reducedMotion]);
 
   const handleFinish = useCallback(() => {
-    // Keep the intro music running seamlessly into the main page for the full 30 seconds
-    ensureStartedOnGesture();
+    // Stop intro music immediately when exiting the intro onto the main site
+    stopMusic();
     onComplete();
-  }, [ensureStartedOnGesture, onComplete]);
+  }, [stopMusic, onComplete]);
 
   const handleReplay = useCallback(() => {
     killAllIntroTweens();
@@ -619,7 +620,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
             VOSCOMO
           </span>
           <div className="mt-5 w-36 sm:w-44 h-[2px] bg-white/15 overflow-hidden">
-            <div className="voscomo-loader-bar h-full w-1/2 bg-[#FF4D00]" />
+            <div className="voscomo-loader-bar h-full w-1/2 bg-white/80" />
           </div>
           <span className="mt-3 text-[10px] tracking-[0.22em] uppercase text-white/50">
             Preparing 3D Gallery
@@ -659,7 +660,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
             aria-label={soundEnabled ? 'Mute intro music' : 'Play intro music'}
           >
             {soundEnabled ? (
-              <Volume2 className="w-3.5 h-3.5 text-[#FF4D00]" />
+              <Volume2 className="w-3.5 h-3.5 text-white" />
             ) : (
               <VolumeX className="w-3.5 h-3.5" />
             )}
@@ -680,7 +681,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
             type="button"
             onClick={handleFinish}
             data-testid="skip-intro-button"
-            className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 min-h-[40px] text-xs font-medium tracking-[0.14em] uppercase bg-white text-[#0B0B0B] hover:bg-[#FF4D00] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 min-h-[40px] text-xs font-medium tracking-[0.14em] uppercase bg-white text-[#0B0B0B] hover:bg-white/85 transition-colors cursor-pointer whitespace-nowrap"
           >
             <span>Skip Intro</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -712,7 +713,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
               <div
                 ref={dividerLineRef}
                 aria-hidden="true"
-                className="mt-4 mb-5 w-28 sm:w-36 h-[2px] bg-[#FF4D00] origin-left"
+                className="mt-4 mb-5 w-28 sm:w-36 h-[2px] bg-white/70 origin-left"
                 style={{ opacity: 0 }}
               />
 
@@ -772,7 +773,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
                 <button
                   type="button"
                   onClick={handleFinish}
-                  className="group inline-flex items-center gap-3 px-6 sm:px-7 py-3 min-h-[44px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs sm:text-sm font-semibold tracking-[0.18em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+                  className="group inline-flex items-center gap-3 px-6 sm:px-7 py-3 min-h-[44px] bg-white hover:bg-white/85 text-[#0B0B0B] text-xs sm:text-sm font-semibold tracking-[0.18em] uppercase transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span>Enter the VOSCOMO World</span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -800,7 +801,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
                 <div
                   ref={manifestoRuleRef}
                   aria-hidden="true"
-                  className="w-[2px] bg-[#FF4D00] origin-top shrink-0"
+                  className="w-[2px] bg-white/70 origin-top shrink-0"
                   style={{ opacity: 0 }}
                 />
                 <div className="flex flex-col items-start text-left">
@@ -853,7 +854,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
         </div>
         <div
           ref={finaleLineRef}
-          className="mt-4 w-32 sm:w-44 h-[2px] bg-[#FF4D00] origin-center"
+          className="mt-4 w-32 sm:w-44 h-[2px] bg-white/75 origin-center"
           style={{ opacity: 0 }}
         />
       </div>
@@ -870,9 +871,9 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
             data-audio-toggle="true"
             data-testid="enter-with-sound-button"
             onClick={handleEnterWithSound}
-            className="group pointer-events-auto inline-flex items-center gap-2.5 px-5 py-2.5 min-h-[42px] bg-[#0B0B0B]/90 hover:bg-[#FF4D00] text-white border border-white/25 hover:border-[#FF4D00] text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+            className="group pointer-events-auto inline-flex items-center gap-2.5 px-5 py-2.5 min-h-[42px] bg-[#0B0B0B]/90 hover:bg-white hover:text-[#0B0B0B] text-white border border-white/30 hover:border-white text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Volume2 className="w-3.5 h-3.5 text-[#FF4D00] group-hover:text-white shrink-0 transition-colors" />
+            <Volume2 className="w-3.5 h-3.5 shrink-0" />
             <span>Enter with Sound</span>
           </button>
         </div>
@@ -882,7 +883,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
       <div className="relative z-20 px-5 sm:px-10 pb-5 flex items-center justify-between gap-6 shrink-0">
         <div className="flex-1 h-[2px] bg-white/15 overflow-hidden">
           <div
-            className="h-full bg-[#FF4D00] transition-all duration-150"
+            className="h-full bg-white/80 transition-all duration-150"
             style={{ width: `${Math.min(100, (elapsed / INTRO_AUTO_END_SEC) * 100)}%` }}
           />
         </div>

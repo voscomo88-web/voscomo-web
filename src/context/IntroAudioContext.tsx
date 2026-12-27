@@ -28,6 +28,7 @@ interface IntroAudioContextValue {
   durationSec: number;
   toggleMute: () => void;
   ensureStartedOnGesture: () => void;
+  stop: () => void;
   replay: () => void;
 }
 
@@ -449,6 +450,7 @@ export const IntroAudioProvider: React.FC<IntroAudioProviderProps> = ({
       durationSec: INTRO_MUSIC_DURATION_SEC,
       toggleMute,
       ensureStartedOnGesture,
+      stop: finishTrack,
       replay,
     }),
     [
@@ -461,6 +463,7 @@ export const IntroAudioProvider: React.FC<IntroAudioProviderProps> = ({
       remainingSec,
       toggleMute,
       ensureStartedOnGesture,
+      finishTrack,
       replay,
     ],
   );

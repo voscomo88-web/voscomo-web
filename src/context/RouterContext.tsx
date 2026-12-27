@@ -20,6 +20,7 @@ import { resolvePageColorTheme, type PageColorTheme } from '../lib/pageThemes';
 import type { ServiceInquiryType } from '../lib/contact';
 
 export type WorkFilterKey = 'all' | 'videography' | 'photography' | 'digitalDesign';
+export type TransitionPhase = 'idle' | 'exit' | 'enter';
 
 interface RouterContextValue {
   route: VoscomoRoute;
@@ -29,6 +30,7 @@ interface RouterContextValue {
   workFilter: WorkFilterKey;
   setWorkFilter: (filter: WorkFilterKey) => void;
   direction: TransitionDirection;
+  transitionPhase: TransitionPhase;
   transitionKey: number;
   navigate: (to: VoscomoRoute) => void;
   navigateToWork: (filter?: WorkFilterKey) => void;
@@ -49,27 +51,35 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
   const [workFilter, setWorkFilter] = useState<WorkFilterKey>('all');
   const [direction, setDirection] = useState<TransitionDirection>('none');
+  const [transitionPhase, setTransitionPhase] = useState<TransitionPhase>('idle');
   const [transitionKey, setTransitionKey] = useState(0);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [inquiryService, setInquiryService] = useState<ServiceInquiryType>('general');
   const [inquiryContextNote, setInquiryContextNote] = useState('');
   const pathnameRef = useRef(pathname);
   pathnameRef.current = pathname;
+  const exitTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+      }
+    };
+  }, []);
 
   const route = normalizeRoute(pathname);
   const projectStoryId = getProjectStoryId(pathname);
   const pageTheme = resolvePageColorTheme(route, projectStoryId);
 
-  // Sync dynamic page color palette CSS custom properties globally on route change
+  // Sync dynamic page color CSS custom properties on route change
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty('--page-accent', pageTheme.accent);
-    root.style.setProperty('--page-accent-2', pageTheme.accent2);
-    root.style.setProperty('--page-accent-3', pageTheme.accent3);
-    root.style.setProperty('--page-glow-1', pageTheme.glow1);
-    root.style.setProperty('--page-glow-2', pageTheme.glow2);
-    root.style.setProperty('--page-glow-3', pageTheme.glow3);
+    root.style.setProperty('--page-secondary', pageTheme.secondary);
+    root.style.setProperty('--page-tertiary', pageTheme.tertiary);
     root.style.setProperty('--page-gradient', pageTheme.gradient);
+    root.style.setProperty('--page-glow', pageTheme.glow);
   }, [pageTheme]);
 
   useEffect(() => {
@@ -120,16 +130,49 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     canonical.setAttribute('href', canonicalUrl);
   }, [route, pathname, projectStoryId]);
 
+  const performPageSwap = useCallback(
+    (target: string, dir: TransitionDirection, shouldScrollTop: boolean) => {
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = null;
+      }
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      setDirection(dir);
+
+      if (prefersReduced || dir === 'none') {
+        setPathname(target);
+        setTransitionPhase('idle');
+        setTransitionKey((k) => k + 1);
+        if (shouldScrollTop) {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+        return;
+      }
+
+      setTransitionPhase('exit');
+      exitTimerRef.current = window.setTimeout(() => {
+        exitTimerRef.current = null;
+        pathnameRef.current = target;
+        setPathname(target);
+        if (shouldScrollTop) {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+        setTransitionKey((k) => k + 1);
+        setTransitionPhase('enter');
+      }, 190);
+    },
+    [],
+  );
+
   useEffect(() => {
     const handlePopState = () => {
       const next = normalizeAppPath(window.location.pathname);
       const dir = resolveTransitionDirection(pathnameRef.current, next);
-      setDirection(dir);
-      setTransitionKey((k) => k + 1);
-      setPathname(next);
-      if (!window.location.hash) {
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      }
+      performPageSwap(next, dir, !window.location.hash);
     };
     window.addEventListener('popstate', handlePopState);
     const initialRoute = normalizeRoute(pathnameRef.current);
@@ -140,23 +183,24 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }, 150);
     }
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [performPageSwap]);
 
-  const pushAppPath = useCallback((rawTarget: string) => {
-    const target = normalizeAppPath(rawTarget);
-    const current = pathnameRef.current;
-    if (target === current) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
+  const pushAppPath = useCallback(
+    (rawTarget: string) => {
+      const target = normalizeAppPath(rawTarget);
+      const current = pathnameRef.current;
+      if (target === current) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
 
-    const dir = resolveTransitionDirection(current, target);
-    window.history.pushState({ route: target }, '', target);
-    setDirection(dir);
-    setTransitionKey((k) => k + 1);
-    setPathname(target);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+      const dir = resolveTransitionDirection(current, target);
+      window.history.pushState({ route: target }, '', target);
+      pathnameRef.current = target;
+      performPageSwap(target, dir, true);
+    },
+    [performPageSwap],
+  );
 
   const navigate = useCallback(
     (to: VoscomoRoute) => {
@@ -263,6 +307,7 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         workFilter,
         setWorkFilter,
         direction,
+        transitionPhase,
         transitionKey,
         navigate,
         navigateToWork,

@@ -58,7 +58,7 @@ export const ProjectEstimator: React.FC<ProjectEstimatorProps> = ({
         className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-white/[0.03] transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <Calculator className="w-4 h-4 text-[#FF4D00] shrink-0" />
+          <Calculator className="w-4 h-4 text-[var(--page-accent)] shrink-0" />
           <div className="min-w-0">
             <span className="block text-xs font-semibold tracking-[0.16em] uppercase text-white">
               Estimate Your Project
@@ -95,7 +95,7 @@ export const ProjectEstimator: React.FC<ProjectEstimatorProps> = ({
                   onClick={() => setCurrency(code)}
                   className={`px-3.5 py-1.5 min-h-[36px] text-xs font-mono font-medium uppercase tracking-wider transition-colors cursor-pointer ${
                     currency === code
-                      ? 'bg-[#FF4D00] text-white'
+                      ? 'bg-white text-[#0B0B0B]'
                       : 'text-white/65 hover:text-white'
                   }`}
                 >
@@ -120,7 +120,7 @@ export const ProjectEstimator: React.FC<ProjectEstimatorProps> = ({
                     onClick={() => setDivision(item.id)}
                     className={`p-3.5 text-left border transition-colors cursor-pointer ${
                       active
-                        ? 'border-[#FF4D00] bg-[#1C1410] text-white'
+                        ? 'border-[var(--page-accent)] bg-[#1C1716] text-white'
                         : 'border-white/15 bg-[#0B0B0B] text-white/80 hover:border-white/35'
                     }`}
                   >
@@ -151,7 +151,7 @@ export const ProjectEstimator: React.FC<ProjectEstimatorProps> = ({
                     onClick={() => setScope(item.id)}
                     className={`p-3.5 text-left border transition-colors cursor-pointer ${
                       active
-                        ? 'border-[#FF4D00] bg-[#1C1410] text-white'
+                        ? 'border-[var(--page-accent)] bg-[#1C1716] text-white'
                         : 'border-white/15 bg-[#0B0B0B] text-white/80 hover:border-white/35'
                     }`}
                   >
@@ -168,9 +168,9 @@ export const ProjectEstimator: React.FC<ProjectEstimatorProps> = ({
           </div>
 
           {/* Estimate Summary Output */}
-          <div className="p-5 border border-[#FF4D00]/45 bg-[#0B0B0B] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-5 border border-[var(--page-accent)]/40 bg-[#0B0B0B] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#FF4D00]">
+              <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[var(--page-accent)]">
                 Indicative Estimate ({currency})
               </p>
               <p
@@ -194,7 +194,7 @@ export const ProjectEstimator: React.FC<ProjectEstimatorProps> = ({
                 >
                   {applied ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#FF4D00]" />
+                      <Check className="w-3.5 h-3.5 text-[var(--page-accent)]" />
                       <span>Applied</span>
                     </>
                   ) : (
@@ -206,7 +206,7 @@ export const ProjectEstimator: React.FC<ProjectEstimatorProps> = ({
                 href={whatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-3 min-h-[44px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold tracking-[0.14em] uppercase inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                className="px-4 py-3 min-h-[44px] bg-white text-[#0B0B0B] hover:opacity-88 text-xs font-semibold tracking-[0.14em] uppercase inline-flex items-center justify-center gap-2 transition-opacity whitespace-nowrap"
               >
                 <MessageSquare className="w-3.5 h-3.5 shrink-0" />
                 <span>Book via WhatsApp</span>

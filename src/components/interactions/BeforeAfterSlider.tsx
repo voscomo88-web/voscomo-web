@@ -119,7 +119,7 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
     >
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
         <div>
-          <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">{eyebrow}</p>
+          <p className="text-xs tracking-[0.22em] uppercase text-[var(--page-accent)]">{eyebrow}</p>
           <h2 className="voscomo-headline mt-2.5 font-display font-bold text-2xl sm:text-4xl tracking-tight">
             {heading}
           </h2>
@@ -153,7 +153,9 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
                 }}
                 className={`px-3.5 py-2 min-h-[40px] text-xs font-medium tracking-[0.1em] uppercase border transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#FF4D00] border-[#FF4D00] text-white'
+                    ? isDark
+                      ? 'bg-white border-white text-[#0B0B0B] font-semibold'
+                      : 'bg-[#0B0B0B] border-[#0B0B0B] text-white font-semibold'
                     : isDark
                       ? 'border-white/20 text-white/75 hover:border-white/50 hover:text-white'
                       : 'border-black/20 text-[#0B0B0B]/75 hover:border-[#0B0B0B] hover:text-[#0B0B0B]'
@@ -228,7 +230,7 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
           </span>
         </div>
         <div className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 pointer-events-none">
-          <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#FF4D00]">
+          <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[var(--page-accent)]">
             {preset.afterLabel}
           </span>
         </div>
@@ -241,10 +243,10 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
         >
           <div
             className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full border-2 border-white flex items-center justify-center transition-transform duration-150 ${
-              isDragging ? 'bg-[#FF4D00] scale-110' : 'bg-[#0B0B0B]/90'
+              isDragging ? 'bg-white text-[#0B0B0B] scale-110' : 'bg-[#0B0B0B]/90 text-white'
             }`}
           >
-            <MoveHorizontal className="w-4 h-4 text-white" />
+            <MoveHorizontal className="w-4 h-4" />
           </div>
         </div>
 

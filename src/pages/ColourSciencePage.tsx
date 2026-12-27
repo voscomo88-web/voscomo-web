@@ -9,50 +9,46 @@ const PIPELINE_STAGES = [
     index: '01',
     title: 'Neutral Log Normalize',
     detail:
-      'Every camera profile begins from a balanced, unclipped baseline preserving full shadow detail and highlight roll-off before creative decisions begin.',
-    swatch: '#00D4FF',
+      'Every camera profile begins from an unclipped, honest baseline preserving full shadow density and highlight roll-off.',
   },
   {
     index: '02',
     title: 'Contrast & Sculpted Light',
     detail:
-      'Filmic S-curves shape depth and obsidian density so architecture, portraits, and commercial products hold sculptural presence on any screen.',
-    swatch: '#7B2FFF',
+      'Restrained filmic curves shape atmosphere and spatial depth so architecture and portraits carry authority.',
   },
   {
     index: '03',
     title: 'Skin & Material Separation',
     detail:
-      'Selective hue and luminance keys keep human skin tones natural while enriching bronze, stone, twilight blue, and signature burnt-orange accents.',
-    swatch: '#FF2E7E',
+      'Precision tonal keys protect natural human skin while enriching stone, wood, fabric, and practical tungsten.',
   },
   {
     index: '04',
-    title: 'Cross-Device Print & Cinema Match',
+    title: 'Cross-Device Master Match',
     detail:
-      'Final deliverables are calibrated for OLED phones, broadcast displays, and editorial web presentation so the colour mood never drifts.',
-    swatch: '#FFB800',
+      'Every master is balanced across OLED displays, reference monitors, and print proofings so mood remains unbroken.',
   },
 ];
 
 const DIVISION_PALETTES = [
   {
-    title: 'Motion · Cinema Flame',
+    title: 'VOSCOMO Motion',
     route: '/motion' as const,
-    note: 'Rich obsidian shadows, warm tungsten practicals, controlled highlight glow.',
-    colors: ['#0B0B0B', '#FF4D00', '#E6004C', '#FF8C00'],
+    note: 'Cinema ember, deep obsidian shadows, and amber highlight bloom.',
+    colors: ['#0B0B0B', '#FF4D00', '#FF2E63', '#FFAA00'],
   },
   {
-    title: 'Still · Silver Cyan',
+    title: 'VOSCOMO Still',
     route: '/still' as const,
-    note: 'Clean architectural neutrals, glacial twilight blues, restrained gold highlights.',
-    colors: ['#101418', '#00D4FF', '#00C896', '#FFB800'],
+    note: 'Glacial cyan, slate blue, and architectural neutral highlights.',
+    colors: ['#0B0B0B', '#06B6D4', '#3B82F6', '#A5F3FC'],
   },
   {
-    title: 'Design · Ultraviolet Pulse',
+    title: 'VOSCOMO Design',
     route: '/design' as const,
-    note: 'High-contrast ink planes, electric violet energy, crisp typographic hierarchy.',
-    colors: ['#0B0B0B', '#2E6EFF', '#7B2FFF', '#FF2E7E'],
+    note: 'Electric indigo, spectral magenta, and crisp sky accents.',
+    colors: ['#0B0B0B', '#6366F1', '#D946EF', '#38BDF8'],
   },
 ];
 
@@ -60,55 +56,49 @@ export const ColourSciencePage: React.FC = () => {
   const { navigate, navigateToWork, openInquiryDrawer } = useVoscomoRouter();
 
   return (
-    <div className="relative z-10 bg-transparent text-white min-h-screen">
-      {/* Header Band */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-10 pb-12 sm:pt-14 sm:pb-16 border-b border-white/10">
+    <div className="bg-transparent text-white min-h-screen">
+      {/* Header Band — Prism Violet & Rose Theme */}
+      <section className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-10 pb-12 sm:pt-14 sm:pb-16 border-b border-white/12">
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-white/65 hover:text-[var(--page-accent)] transition-colors cursor-pointer mb-6"
+          className="inline-flex items-center gap-2 text-[11px] tracking-[0.18em] uppercase text-white/60 hover:text-[var(--page-accent)] transition-colors cursor-pointer mb-8"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Home</span>
         </button>
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-          <div className="max-w-4xl">
-            <p className="voscomo-hero-reveal inline-flex items-center gap-2 text-xs font-medium tracking-[0.22em] uppercase voscomo-accent-text">
+          <div className="max-w-3xl">
+            <p className="voscomo-hero-reveal inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.24em] uppercase text-[var(--page-accent)]">
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>VOSCOMO Colour Science</span>
             </p>
-            <h1 className="voscomo-hero-reveal-delay-1 voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] tracking-[-0.022em]">
-              Deliberate Colour. Calibrated Across Every Frame.
+            <h1 className="voscomo-hero-reveal-delay-1 voscomo-headline mt-3.5 font-display font-extrabold text-[clamp(1.9rem,3.8vw,3.1rem)] leading-[1.04] tracking-[-0.022em]">
+              Dynamic Colour, Calibrated with{' '}
+              <span className="voscomo-accent-gradient-text">Precision.</span>
             </h1>
-            <p className="voscomo-hero-reveal-delay-2 mt-4 text-sm sm:text-base text-[#EAEAEA]/78 max-w-2xl leading-relaxed">
-              Colour is not an afterthought filter—it is the emotional architecture of a film,
-              photograph, or campaign. Drag the interactive slider below to compare raw ungraded
-              captures with finished VOSCOMO colour calibration.
+            <p className="voscomo-hero-reveal-delay-2 mt-4 text-sm sm:text-lg text-white/72 max-w-2xl leading-relaxed">
+              Tone is the silent emotion beneath every frame. Compare raw captures with finished
+              VOSCOMO calibration below.
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => navigateToWork('photography')}
-            className="self-start lg:self-end inline-flex items-center gap-2.5 px-5 py-3 min-h-[44px] border border-white/25 hover:border-[var(--page-accent)] hover:text-[var(--page-accent)] text-xs font-semibold tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+            className="self-start lg:self-end inline-flex items-center gap-2.5 px-5 py-3 min-h-[44px] border border-white/25 hover:border-white/60 text-[11px] font-semibold tracking-[0.16em] uppercase text-white transition-colors cursor-pointer whitespace-nowrap"
           >
             <span>Explore Graded Archive</span>
             <ArrowUpRight className="w-4 h-4" />
           </button>
         </div>
-
-        {/* Live Chromatic Spectrum Strip */}
-        <div
-          aria-hidden="true"
-          className="mt-10 h-1.5 w-full voscomo-spectrum-bar rounded-full opacity-90"
-        />
       </section>
 
       {/* Interactive Grading Slider */}
       <section className="max-w-[1440px] mx-auto px-5 sm:px-10 py-14 sm:py-20">
         <DynamicReveal>
-          <div className="border border-white/15 bg-[#0B0B0B]/80 backdrop-blur-sm p-5 sm:p-10">
+          <div className="border border-white/15 bg-[#121216]/90 p-5 sm:p-10">
             <BeforeAfterSlider
               theme="dark"
               eyebrow="Interactive Lab · Drag or Tap to Compare"
@@ -119,45 +109,31 @@ export const ColourSciencePage: React.FC = () => {
       </section>
 
       {/* 4-Stage Pipeline */}
-      <section className="border-t border-white/10 bg-[#0B0B0B]/55">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-16 sm:py-20">
+      <section className="border-t border-white/12 bg-[#111114]/85">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-16 sm:py-24">
           <DynamicReveal>
-            <p className="text-xs tracking-[0.22em] uppercase voscomo-accent-text">
+            <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[var(--page-accent)]">
               Grading Pipeline
             </p>
-            <h2 className="voscomo-headline mt-2 font-display font-bold text-2xl sm:text-4xl tracking-tight">
-              Four Steps From Log Footage to Final Master
+            <h2 className="voscomo-headline mt-2.5 font-display font-bold text-2xl sm:text-4xl tracking-[-0.02em]">
+              Four steps from raw footage to final master
             </h2>
           </DynamicReveal>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {PIPELINE_STAGES.map((stage, idx) => (
               <DynamicReveal key={stage.index} delayMs={idx * 70}>
-                <article className="voscomo-dynamic-card h-full border border-white/15 bg-[#121216]/90 p-6 flex flex-col justify-between gap-6">
+                <article className="h-full border border-white/12 bg-[#15151A]/90 p-7 flex flex-col justify-between gap-6">
                   <div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs tracking-[0.18em] text-white/55">
-                        {stage.index}
-                      </span>
-                      <span
-                        className="w-6 h-1.5"
-                        style={{ backgroundColor: stage.swatch }}
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <h3 className="mt-5 font-display font-bold text-lg text-white">
+                    <span className="font-mono text-[11px] tracking-[0.2em] text-[var(--page-accent)]">
+                      {stage.index}
+                    </span>
+                    <h3 className="mt-5 font-display font-semibold text-lg text-white">
                       {stage.title}
                     </h3>
-                    <p className="mt-2.5 text-sm text-[#EAEAEA]/72 leading-relaxed">
-                      {stage.detail}
-                    </p>
+                    <p className="mt-3 text-sm text-white/68 leading-relaxed">{stage.detail}</p>
                   </div>
-                  <div
-                    className="h-[2px] w-full opacity-70"
-                    style={{
-                      background: `linear-gradient(90deg, ${stage.swatch}, transparent)`,
-                    }}
-                  />
+                  <div className="h-[1px] w-full bg-white/15" aria-hidden="true" />
                 </article>
               </DynamicReveal>
             ))}
@@ -165,40 +141,40 @@ export const ColourSciencePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Division Colour Signatures */}
-      <section className="border-t border-white/10">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-16 sm:py-20">
+      {/* Division Colour Swatches */}
+      <section className="border-t border-white/12">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-16 sm:py-24">
           <DynamicReveal>
-            <p className="text-xs tracking-[0.22em] uppercase voscomo-accent-text">
-              Living Palettes
+            <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[var(--page-accent)]">
+              Dynamic Palettes
             </p>
-            <h2 className="voscomo-headline mt-2 font-display font-bold text-2xl sm:text-4xl tracking-tight">
-              Each Division Carries Its Own Colour Atmosphere
+            <h2 className="voscomo-headline mt-2.5 font-display font-bold text-2xl sm:text-4xl tracking-[-0.02em]">
+              Each discipline inhabits its own colour spectrum
             </h2>
           </DynamicReveal>
 
-          <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6">
             {DIVISION_PALETTES.map((item, idx) => (
               <DynamicReveal key={item.route} delayMs={idx * 80}>
                 <button
                   type="button"
                   onClick={() => navigate(item.route)}
-                  className="voscomo-dynamic-card w-full h-full text-left border border-white/15 bg-[#111116]/90 p-6 flex flex-col justify-between gap-6 cursor-pointer group"
+                  className="voscomo-dynamic-card w-full h-full text-left border border-white/14 bg-[#141418]/90 p-6 sm:p-7 flex flex-col justify-between gap-7 cursor-pointer"
                 >
                   <div>
-                    <div className="grid grid-cols-4 h-12 w-full overflow-hidden border border-white/10">
+                    <div className="grid grid-cols-4 h-12 w-full overflow-hidden border border-white/15">
                       {item.colors.map((hex) => (
                         <div key={hex} style={{ backgroundColor: hex }} />
                       ))}
                     </div>
-                    <h3 className="mt-5 font-display font-bold text-xl text-white group-hover:text-[var(--page-accent)] transition-colors">
+                    <h3 className="mt-6 font-display font-semibold text-xl text-white">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-sm text-[#EAEAEA]/70 leading-relaxed">{item.note}</p>
+                    <p className="mt-2.5 text-sm text-white/68 leading-relaxed">{item.note}</p>
                   </div>
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase voscomo-accent-text">
-                    <span>Enter Division Page</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                  <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase text-[var(--page-accent)]">
+                    <span>Open Showcase</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </button>
               </DynamicReveal>
@@ -208,21 +184,20 @@ export const ColourSciencePage: React.FC = () => {
       </section>
 
       {/* Bottom CTA */}
-      <section className="border-t border-white/10 bg-[#0B0B0B]/70">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-14 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <section className="border-t border-white/12 bg-[#111114]/90">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-16 flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div>
-            <p className="text-xs tracking-[0.22em] uppercase voscomo-accent-text">
+            <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[var(--page-accent)]">
               Post-Production &amp; Grading
             </p>
-            <h2 className="mt-2 font-display font-bold text-2xl sm:text-3xl tracking-tight">
+            <h2 className="mt-2.5 font-display font-bold text-2xl sm:text-3xl tracking-tight">
               Need cohesive cinema colour grading or campaign retouching?
             </h2>
           </div>
           <button
             type="button"
             onClick={() => openInquiryDrawer('videography', 'Colour Grading & Post-Production')}
-            className="self-start md:self-center inline-flex items-center gap-2.5 px-7 py-3.5 min-h-[46px] text-white text-xs font-semibold tracking-[0.16em] uppercase transition-transform hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
-            style={{ background: 'var(--page-gradient)' }}
+            className="voscomo-btn-primary self-start md:self-center inline-flex items-center gap-2.5 px-7 py-3.5 min-h-[46px] text-[11px] font-semibold tracking-[0.18em] uppercase cursor-pointer whitespace-nowrap"
           >
             <span>Commission a Grade</span>
             <ArrowUpRight className="w-4 h-4" />

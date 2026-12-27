@@ -5,9 +5,8 @@ import { IntroAudioProvider, useIntroAudio } from './context/IntroAudioContext';
 import { Navbar } from './components/navigation/Navbar';
 import { MobileQuickBar } from './components/navigation/MobileQuickBar';
 import { Footer } from './components/footer/Footer';
-import { DynamicColorAtmosphere } from './components/branding/DynamicColorAtmosphere';
 import { VoscomoTransition } from './components/transitions/VoscomoTransition';
-import { VOSCOMO_ROUTES } from './lib/navigation';
+import { DynamicColorAtmosphere } from './components/branding/DynamicColorAtmosphere';
 import { HomePage } from './pages/HomePage';
 
 const StatueIntro = lazy(() =>
@@ -63,7 +62,7 @@ const IntroShellFallback: React.FC = () => (
       VOSCOMO
     </span>
     <div className="mt-5 w-36 sm:w-44 h-[2px] bg-white/15 overflow-hidden">
-      <div className="voscomo-loader-bar h-full w-1/2 bg-[#FF4D00]" />
+      <div className="voscomo-loader-bar h-full w-1/2 bg-white/80" />
     </div>
     <span className="mt-3 text-[10px] tracking-[0.22em] uppercase text-white/50">
       Loading 3D Experience
@@ -74,7 +73,7 @@ const IntroShellFallback: React.FC = () => (
 const RouteLoadingFallback: React.FC = () => (
   <div className="min-h-[60vh] bg-transparent flex flex-col items-center justify-center px-6">
     <div className="w-28 h-[2px] bg-white/15 overflow-hidden">
-      <div className="voscomo-loader-bar h-full w-1/2 voscomo-accent-bg" />
+      <div className="voscomo-loader-bar h-full w-1/2 bg-white/75" />
     </div>
   </div>
 );
@@ -94,16 +93,21 @@ interface FlagshipShellProps {
 }
 
 const FlagshipShell: React.FC<FlagshipShellProps> = ({ showIntro, setShowIntro }) => {
-  const { route, projectStoryId, pageTheme, direction, transitionKey } = useVoscomoRouter();
-  const { replay: replayMusic } = useIntroAudio();
-
-  const isLightSurface =
-    !projectStoryId && VOSCOMO_ROUTES[route]?.divisionTheme === 'architectural';
+  const { route, projectStoryId, pageTheme, direction, transitionPhase, transitionKey } =
+    useVoscomoRouter();
+  const { stop: stopMusic, replay: replayMusic } = useIntroAudio();
 
   useEffect(() => {
     document.body.dataset.voscomoState = showIntro ? 'intro' : 'studio';
     document.body.dataset.voscomoRoute = projectStoryId ? `/work/${projectStoryId}` : route;
   }, [showIntro, route, projectStoryId]);
+
+  // Ensure intro soundtrack only plays while the intro experience is active
+  useEffect(() => {
+    if (!showIntro) {
+      stopMusic();
+    }
+  }, [showIntro, route, projectStoryId, stopMusic]);
 
   const renderPage = () => {
     if (projectStoryId) {
@@ -146,22 +150,23 @@ const FlagshipShell: React.FC<FlagshipShellProps> = ({ showIntro, setShowIntro }
     <>
       {showIntro && (
         <Suspense fallback={<IntroShellFallback />}>
-          <StatueIntro onComplete={() => setShowIntro(false)} />
+          <StatueIntro
+            onComplete={() => {
+              stopMusic();
+              setShowIntro(false);
+            }}
+          />
         </Suspense>
       )}
 
-      <div
-        className={`relative min-h-screen flex flex-col transition-colors duration-500 ${
-          isLightSurface ? 'bg-[#EAEAEA] text-[#0B0B0B]' : 'bg-[#0B0B0B] text-white'
-        }`}
-      >
-        <DynamicColorAtmosphere theme={pageTheme} isLightSurface={isLightSurface} />
-
+      <div className="relative min-h-screen flex flex-col bg-[#0B0B0B] text-white">
+        <DynamicColorAtmosphere theme={pageTheme} />
         <Navbar />
         <main className="relative z-10 flex-1">
           <VoscomoTransition
             transitionKey={transitionKey}
             direction={direction}
+            transitionPhase={transitionPhase}
             theme={pageTheme}
           >
             <Suspense fallback={<RouteLoadingFallback />}>{renderPage()}</Suspense>

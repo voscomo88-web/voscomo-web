@@ -13,13 +13,13 @@ export const UniversePage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/studio')}
-          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-white/60 hover:text-[#FF4D00] transition-colors cursor-pointer mb-6"
+          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-white/60 hover:text-[var(--page-accent)] transition-colors cursor-pointer mb-6"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Studio</span>
         </button>
 
-        <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+        <p className="text-xs tracking-[0.22em] uppercase text-[var(--page-accent)]">
           Expandable Brand Ecosystem
         </p>
         <h1 className="voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.75rem,6.8vw,3.75rem)] tracking-tight max-w-4xl">
@@ -35,7 +35,7 @@ export const UniversePage: React.FC = () => {
       <section className="max-w-[1440px] mx-auto px-5 sm:px-10 py-14 border-b border-white/10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6">
-            <p className="text-xs font-mono tracking-[0.2em] uppercase text-[#FF4D00]">
+            <p className="text-xs font-mono tracking-[0.2em] uppercase text-[var(--page-accent)]">
               A · Active Primary Focus
             </p>
             <h2 className="mt-3 font-display font-bold text-3xl sm:text-4xl">
@@ -59,10 +59,10 @@ export const UniversePage: React.FC = () => {
                   key={div.route}
                   type="button"
                   onClick={() => navigate(div.route)}
-                  className="p-4 border border-white/15 hover:border-[#FF4D00] text-left text-xs font-semibold tracking-[0.14em] uppercase transition-colors cursor-pointer flex items-center justify-between"
+                  className="p-4 border border-white/15 hover:border-[var(--page-accent)] text-left text-xs font-semibold tracking-[0.14em] uppercase transition-colors cursor-pointer flex items-center justify-between"
                 >
                   <span>{div.label}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#FF4D00]" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[var(--page-accent)]" />
                 </button>
               ))}
             </div>
@@ -82,7 +82,7 @@ export const UniversePage: React.FC = () => {
       <section className="max-w-[1440px] mx-auto px-5 sm:px-10 py-14 border-b border-white/10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 lg:order-2">
-            <p className="text-xs font-mono tracking-[0.2em] uppercase text-[#FF4D00]">
+            <p className="text-xs font-mono tracking-[0.2em] uppercase text-[var(--page-accent)]">
               B · Upcoming Venture
             </p>
             <h2 className="mt-3 font-display font-bold text-3xl sm:text-4xl">
@@ -97,7 +97,7 @@ export const UniversePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/fashion')}
-                className="inline-flex items-center gap-3 px-6 py-3.5 min-h-[44px] bg-white text-[#0B0B0B] hover:bg-[#FF4D00] hover:text-white text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
+                className="inline-flex items-center gap-3 px-6 py-3.5 min-h-[44px] bg-white text-[#0B0B0B] hover:opacity-85 text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
               >
                 <span>Enter VOSCOMO Fashion</span>
                 <ArrowRight className="w-4 h-4" />
@@ -143,7 +143,7 @@ export const UniversePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openInquiryDrawer('general', 'VOSCOMO Universe Partnership')}
-                className="inline-flex items-center gap-2 px-5 py-3 min-h-[44px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold tracking-[0.15em] uppercase cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 min-h-[44px] voscomo-btn-primary text-xs font-semibold tracking-[0.15em] uppercase cursor-pointer"
               >
                 <span>Collaborate</span>
                 <ArrowUpRight className="w-4 h-4" />

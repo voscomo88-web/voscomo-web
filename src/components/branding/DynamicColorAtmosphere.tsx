@@ -4,42 +4,49 @@ import { detectHardwareMotionProfile } from '../../lib/motionProfile';
 
 interface DynamicColorAtmosphereProps {
   theme: PageColorTheme;
-  isLightSurface: boolean;
 }
 
 /**
- * Fixed, GPU-composited ambient color lighting that breathes softly behind every page,
- * automatically shifting palette to match the active route without hurting readability.
- * Adapts gracefully on constrained hardware and reduced-motion preferences.
+ * Ambient Dynamic Colour Atmosphere:
+ * Renders subtle, GPU-composited drifting aurora washes matched to each page's
+ * signature colour palette. Automatically disables animation on reduced-motion
+ * or constrained hardware profiles.
  */
-export const DynamicColorAtmosphere: React.FC<DynamicColorAtmosphereProps> = ({
-  theme,
-  isLightSurface,
-}) => {
-  const animateAurora = useMemo(() => detectHardwareMotionProfile().enableAmbientAurora, []);
-  const opacityClass = isLightSurface ? 'opacity-40' : 'opacity-65';
+export const DynamicColorAtmosphere: React.FC<DynamicColorAtmosphereProps> = ({ theme }) => {
+  const enableAurora = useMemo(() => detectHardwareMotionProfile().enableAmbientAurora, []);
 
   return (
     <div
       aria-hidden="true"
       data-testid="dynamic-color-atmosphere"
-      data-theme-id={theme.id}
-      className={`pointer-events-none fixed inset-0 z-0 overflow-hidden transition-opacity duration-700 ${opacityClass}`}
+      data-atmosphere-theme={theme.id}
+      className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
     >
+      {/* Top-right drifting primary colour wash */}
       <div
-        className={`absolute -top-[18vmax] -left-[12vmax] w-[54vmax] h-[54vmax] rounded-full transition-[background] duration-700 ${
-          animateAurora ? 'voscomo-aurora-a' : ''
+        className={`absolute -top-[18%] -right-[12%] w-[58vw] h-[58vw] max-w-[780px] max-h-[780px] rounded-full blur-[110px] transition-colors duration-700 ${
+          enableAurora ? 'voscomo-aurora-orb-a' : 'opacity-65'
         }`}
         style={{
-          background: `radial-gradient(circle at center, ${theme.glow1} 0%, ${theme.glow2} 38%, transparent 72%)`,
+          background: `radial-gradient(circle, ${theme.accent}36 0%, ${theme.secondary}1c 45%, transparent 72%)`,
         }}
       />
+
+      {/* Bottom-left drifting secondary colour wash */}
       <div
-        className={`absolute -bottom-[20vmax] -right-[12vmax] w-[58vmax] h-[58vmax] rounded-full transition-[background] duration-700 ${
-          animateAurora ? 'voscomo-aurora-b' : ''
+        className={`absolute -bottom-[22%] -left-[12%] w-[52vw] h-[52vw] max-w-[700px] max-h-[700px] rounded-full blur-[120px] transition-colors duration-700 ${
+          enableAurora ? 'voscomo-aurora-orb-b' : 'opacity-55'
         }`}
         style={{
-          background: `radial-gradient(circle at center, ${theme.glow3} 0%, ${theme.glow2} 42%, transparent 72%)`,
+          background: `radial-gradient(circle, ${theme.secondary}2e 0%, ${theme.tertiary}14 48%, transparent 74%)`,
+        }}
+      />
+
+      {/* Subtle corner horizon tint */}
+      <div
+        className="absolute inset-0 opacity-50 transition-opacity duration-700"
+        style={{
+          background: `radial-gradient(circle at 82% 10%, ${theme.glow} 0%, transparent 42%)`,
         }}
       />
     </div>

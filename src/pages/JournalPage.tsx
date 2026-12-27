@@ -46,7 +46,7 @@ export const JournalPage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/studio')}
-          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-[#0B0B0B]/60 hover:text-[#FF4D00] transition-colors cursor-pointer mb-6"
+          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-[#0B0B0B]/60 hover:text-[var(--page-accent)] transition-colors cursor-pointer mb-6"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Studio</span>
@@ -54,7 +54,7 @@ export const JournalPage: React.FC = () => {
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+            <p className="text-xs tracking-[0.22em] uppercase text-[var(--page-accent)]">
               Editorial Publishing System
             </p>
             <h1 className="voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.85rem,7.2vw,3.75rem)] tracking-tight">
@@ -115,7 +115,7 @@ export const JournalPage: React.FC = () => {
                     {entry.isSample && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="text-[#FF4D00]">Sample Editorial Entry</span>
+                        <span className="text-[var(--page-accent)]">Sample Editorial Entry</span>
                       </>
                     )}
                   </div>
@@ -132,7 +132,7 @@ export const JournalPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveEntry(entry)}
-                  className="text-xs font-semibold tracking-[0.16em] uppercase text-[#0B0B0B] hover:text-[#FF4D00] underline underline-offset-4 cursor-pointer"
+                  className="text-xs font-semibold tracking-[0.16em] uppercase text-[#0B0B0B] hover:text-[var(--page-accent)] underline underline-offset-4 cursor-pointer"
                 >
                   Read Monograph
                 </button>
@@ -157,7 +157,7 @@ export const JournalPage: React.FC = () => {
             <article className="w-full max-w-2xl bg-[#F4F4F4] text-[#0B0B0B] p-6 sm:p-10 max-h-[90vh] overflow-y-auto border border-black/15">
               <div className="flex items-start justify-between gap-4 pb-5 border-b border-black/15">
                 <div>
-                  <p className="text-xs tracking-[0.16em] uppercase text-[#FF4D00]">
+                  <p className="text-xs tracking-[0.16em] uppercase text-[var(--page-accent)]">
                     {activeEntry.category} · {activeEntry.date}
                   </p>
                   <h2 className="mt-2 font-display font-bold text-2xl sm:text-3xl leading-tight">
@@ -168,7 +168,7 @@ export const JournalPage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveEntry(null)}
                   aria-label="Close journal entry"
-                  className="w-10 h-10 border border-black/20 flex items-center justify-center hover:border-[#FF4D00] cursor-pointer shrink-0"
+                  className="w-10 h-10 border border-black/20 flex items-center justify-center hover:border-[var(--page-accent)] cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>

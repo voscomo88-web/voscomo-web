@@ -59,7 +59,7 @@ export const StillPage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/studio')}
-          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-white/60 hover:text-[#FF4D00] transition-colors cursor-pointer mb-6"
+          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-white/60 hover:text-[var(--page-accent)] transition-colors cursor-pointer mb-6"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Studio</span>
@@ -67,7 +67,7 @@ export const StillPage: React.FC = () => {
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+            <p className="text-xs tracking-[0.22em] uppercase text-[var(--page-accent)]">
               02 · Division Showcase
             </p>
             <h1 className="voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.85rem,7.2vw,3.75rem)] tracking-tight">
@@ -97,12 +97,12 @@ export const StillPage: React.FC = () => {
                   }}
                   className={`px-4 py-2 min-h-[40px] text-xs font-medium tracking-[0.12em] uppercase border transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-2 ${
                     active
-                      ? 'bg-[#FF4D00] border-[#FF4D00] text-white'
+                      ? 'bg-white border-white text-[#0B0B0B] font-semibold'
                       : 'border-white/15 text-white/75 hover:border-white/40 hover:text-white'
                   }`}
                 >
                   <span>{cat}</span>
-                  <span className={`font-mono text-[10px] tabular-nums ${active ? 'text-white/90' : 'text-white/45'}`}>
+                  <span className={`font-mono text-[10px] tabular-nums ${active ? 'text-[#0B0B0B]/70' : 'text-white/45'}`}>
                     {count}
                   </span>
                 </button>
@@ -113,7 +113,7 @@ export const StillPage: React.FC = () => {
           <button
             type="button"
             onClick={() => openInquiryDrawer('photography')}
-            className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.15em] uppercase text-[#FF4D00] hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.15em] uppercase text-[var(--page-accent)] hover:text-white transition-colors cursor-pointer"
           >
             <span>Book Photography</span>
             <ArrowUpRight className="w-4 h-4" />
@@ -169,7 +169,7 @@ export const StillPage: React.FC = () => {
                     </span>
                     <span className="font-mono tabular-nums">{plate.year}</span>
                   </div>
-                  <h2 className="mt-2 font-display font-bold text-lg text-white group-hover:text-[#FF4D00] transition-colors">
+                  <h2 className="mt-2 font-display font-bold text-lg text-white group-hover:text-[var(--page-accent)] transition-colors">
                     {plate.title}
                   </h2>
                   <p className="mt-2 text-xs text-white/70 leading-relaxed">
@@ -177,7 +177,7 @@ export const StillPage: React.FC = () => {
                   </p>
                   {plate.cameraMeta && (
                     <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-2 text-[11px] font-mono text-white/50 tabular-nums">
-                      <Camera className="w-3.5 h-3.5 text-[#FF4D00] shrink-0" />
+                      <Camera className="w-3.5 h-3.5 text-[var(--page-accent)] shrink-0" />
                       <span className="truncate">
                         {plate.cameraMeta.lens} · {plate.cameraMeta.settings}
                       </span>
@@ -210,7 +210,7 @@ export const StillPage: React.FC = () => {
                 type="button"
                 onClick={() => setLightboxIdx(null)}
                 aria-label="Close lightbox"
-                className="w-11 h-11 border border-white/25 hover:border-[#FF4D00] flex items-center justify-center text-white cursor-pointer"
+                className="w-11 h-11 border border-white/25 hover:border-[var(--page-accent)] flex items-center justify-center text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -250,7 +250,7 @@ export const StillPage: React.FC = () => {
                 <a
                   href={activePlate.videoUrl || activePlate.imageUrl}
                   download={`${activePlate.id}.jpg`}
-                  className="px-4 py-2.5 min-h-[42px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors"
+                  className="px-4 py-2.5 min-h-[42px] voscomo-btn-primary text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors"
                 >
                   <Download className="w-3.5 h-3.5 shrink-0" />
                   <span>Download</span>

@@ -22,7 +22,7 @@ export const StudioWorkflowStrip: React.FC<StudioWorkflowStripProps> = ({ theme 
         {THREE_STEP_WORKFLOW.map((item) => (
           <div key={item.step} className="p-6 sm:p-8 flex flex-col justify-between gap-5">
             <div>
-              <span className="font-mono text-xs tracking-[0.2em] text-[#FF4D00] tabular-nums">
+              <span className="font-mono text-xs tracking-[0.2em] text-[var(--page-accent)] tabular-nums">
                 {item.step}.
               </span>
               <h3
@@ -82,8 +82,8 @@ export const StudioFaqAccordion: React.FC<StudioFaqAccordionProps> = ({ theme = 
               aria-controls={`faq-panel-${faq.id}`}
               className={`w-full py-5 sm:py-6 flex items-center justify-between gap-4 text-left cursor-pointer transition-colors ${
                 isDark
-                  ? 'text-white hover:text-[#FF4D00]'
-                  : 'text-[#0B0B0B] hover:text-[#FF4D00]'
+                  ? 'text-white hover:text-[var(--page-accent)]'
+                  : 'text-[#0B0B0B] hover:text-[var(--page-accent)]'
               }`}
             >
               <span className="font-display font-semibold text-base sm:text-lg leading-snug">
@@ -91,7 +91,7 @@ export const StudioFaqAccordion: React.FC<StudioFaqAccordionProps> = ({ theme = 
               </span>
               <ChevronDown
                 className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
-                  isOpen ? 'rotate-180 text-[#FF4D00]' : ''
+                  isOpen ? 'rotate-180 text-[var(--page-accent)]' : ''
                 }`}
               />
             </button>

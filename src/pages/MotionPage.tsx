@@ -114,7 +114,7 @@ export const MotionPage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/studio')}
-          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-white/60 hover:text-[#FF4D00] transition-colors cursor-pointer mb-6"
+          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-white/60 hover:text-[var(--page-accent)] transition-colors cursor-pointer mb-6"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Studio</span>
@@ -122,7 +122,7 @@ export const MotionPage: React.FC = () => {
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+            <p className="text-xs tracking-[0.22em] uppercase text-[var(--page-accent)]">
               01 · Division Showcase
             </p>
             <h1 className="voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.85rem,7.2vw,3.75rem)] tracking-tight">
@@ -156,12 +156,12 @@ export const MotionPage: React.FC = () => {
                 }}
                 className={`px-4 py-2 min-h-[40px] text-xs font-medium tracking-[0.12em] uppercase border transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-2 ${
                   active
-                    ? 'bg-[#FF4D00] border-[#FF4D00] text-white'
+                    ? 'bg-white border-white text-[#0B0B0B] font-semibold'
                     : 'bg-transparent border-white/15 text-white/75 hover:border-white/40 hover:text-white'
                 }`}
               >
                 <span>{cat}</span>
-                <span className={`font-mono text-[10px] tabular-nums ${active ? 'text-white/90' : 'text-white/45'}`}>
+                <span className={`font-mono text-[10px] tabular-nums ${active ? 'text-[#0B0B0B]/70' : 'text-white/45'}`}>
                   {count}
                 </span>
               </button>
@@ -234,7 +234,7 @@ export const MotionPage: React.FC = () => {
             <div className="absolute inset-x-0 bottom-0 z-20 p-4 sm:p-8 bg-gradient-to-t from-black via-black/85 to-transparent">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 mb-3 sm:mb-4">
                 <div>
-                  <p className="text-xs tracking-[0.18em] uppercase text-[#FF4D00]">
+                  <p className="text-xs tracking-[0.18em] uppercase text-[var(--page-accent)]">
                     {currentFilm.category} · {currentFilm.isConcept ? 'Concept Film Study' : 'Master Reel'}
                   </p>
                   <h2 className="mt-1 font-display font-bold text-lg sm:text-3xl leading-tight">
@@ -255,7 +255,7 @@ export const MotionPage: React.FC = () => {
                   type="button"
                   onClick={handleTogglePlay}
                   aria-label={isPlaying ? 'Pause reel' : 'Play reel'}
-                  className="w-10 h-10 bg-white text-[#0B0B0B] hover:bg-[#FF4D00] hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  className="w-10 h-10 bg-white text-[#0B0B0B] hover:opacity-85 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
                 </button>
@@ -273,7 +273,7 @@ export const MotionPage: React.FC = () => {
                       videoRef.current.currentTime = (next / 100) * videoRef.current.duration;
                     }
                   }}
-                  className="flex-1 accent-[#FF4D00] cursor-pointer"
+                  className="flex-1 accent-[var(--page-accent)] cursor-pointer"
                 />
 
                 <button
@@ -282,7 +282,7 @@ export const MotionPage: React.FC = () => {
                   aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
                   className="w-10 h-10 border border-white/20 hover:border-white flex items-center justify-center cursor-pointer shrink-0"
                 >
-                  {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#FF4D00]" />}
+                  {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[var(--page-accent)]" />}
                 </button>
 
                 <button
@@ -308,7 +308,7 @@ export const MotionPage: React.FC = () => {
           <button
             type="button"
             onClick={() => openInquiryDrawer('videography', currentFilm?.title)}
-            className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.15em] uppercase text-[#FF4D00] hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.15em] uppercase text-[var(--page-accent)] hover:text-white transition-colors cursor-pointer"
           >
             <span>Commission a Film</span>
             <ArrowUpRight className="w-4 h-4" />
@@ -326,7 +326,7 @@ export const MotionPage: React.FC = () => {
                 onMouseEnter={() => setHoveredId(film.id)}
                 onMouseLeave={() => setHoveredId(null)}
                 className={`border transition-colors flex flex-col ${
-                  isActive ? 'border-[#FF4D00] bg-[#141416]' : 'border-white/15 bg-[#101012]'
+                  isActive ? 'border-[var(--page-accent)] bg-[#141416]' : 'border-white/15 bg-[#101012]'
                 }`}
               >
                 <button
@@ -371,7 +371,7 @@ export const MotionPage: React.FC = () => {
                   <span className="absolute bottom-3 left-4 z-20 text-xs font-mono tracking-wider text-white/80 tabular-nums">
                     {film.duration || '01:30'}
                   </span>
-                  <span className="absolute bottom-3 right-4 z-20 w-9 h-9 bg-white/90 text-[#0B0B0B] group-hover:bg-[#FF4D00] group-hover:text-white flex items-center justify-center transition-colors">
+                  <span className="absolute bottom-3 right-4 z-20 w-9 h-9 bg-white/90 text-[#0B0B0B] group-hover:opacity-90 flex items-center justify-center transition-colors">
                     <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                   </span>
                 </button>

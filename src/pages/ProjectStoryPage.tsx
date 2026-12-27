@@ -61,7 +61,7 @@ const StoryVideoBlock: React.FC<{ url: string; poster?: string; title: string }>
             </div>
           )}
           <span className="absolute inset-0 flex items-center justify-center bg-black/35 group-hover:bg-black/50 transition-colors">
-            <span className="w-16 h-16 rounded-full bg-[#FF4D00] text-white flex items-center justify-center">
+            <span className="w-16 h-16 rounded-full bg-white text-[#0B0B0B] flex items-center justify-center">
               <Play className="w-6 h-6 fill-current ml-0.5" />
             </span>
           </span>
@@ -189,7 +189,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
     return (
       <div className="bg-[#0B0B0B] text-white min-h-[70vh] flex items-center justify-center px-5 py-24">
         <div className="max-w-lg text-center">
-          <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+          <p className="text-xs tracking-[0.22em] uppercase text-[var(--page-accent)]">
             {isLoading ? 'Loading Story' : 'Project Not Found'}
           </p>
           <h1 className="mt-4 font-display font-bold text-3xl sm:text-4xl">
@@ -201,7 +201,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
           <button
             type="button"
             onClick={() => navigateToWork('all')}
-            className="mt-8 inline-flex items-center gap-2.5 px-6 py-3 min-h-[44px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
+            className="mt-8 inline-flex items-center gap-2.5 px-6 py-3 min-h-[44px] voscomo-btn-primary text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to VOSCOMO Work</span>
@@ -229,7 +229,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
               project.division === 'creativeDirection' ? 'all' : project.division,
             )
           }
-          className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.16em] uppercase text-white/65 hover:text-[#FF4D00] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.16em] uppercase text-white/65 hover:text-[var(--page-accent)] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to {divisionMeta.title}</span>
@@ -238,7 +238,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-9">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono uppercase tracking-[0.16em] text-white/60">
-              <span className="text-[#FF4D00]">
+              <span className="text-[var(--page-accent)]">
                 {divisionMeta.index} · {divisionMeta.title}
               </span>
               <span aria-hidden="true">/</span>
@@ -263,7 +263,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
               onClick={() =>
                 openInquiryDrawer(divisionMeta.inquiryService, `Inquiry about: ${project.title}`)
               }
-              className="inline-flex items-center gap-2.5 px-6 py-3 min-h-[44px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2.5 px-6 py-3 min-h-[44px] voscomo-btn-primary text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>Enquire About This</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -295,7 +295,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
               <a
                 href={project.imageUrl}
                 download={`${project.id}-cover.jpg`}
-                className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] bg-[#0B0B0B]/90 hover:bg-[#FF4D00] border border-white/25 text-white text-xs font-medium uppercase tracking-[0.14em] transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] bg-[#0B0B0B]/90 hover:opacity-85 border border-white/25 text-white text-xs font-medium uppercase tracking-[0.14em] transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download</span>
@@ -312,7 +312,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-7 space-y-10">
             <div>
-              <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+              <p className="text-xs tracking-[0.22em] uppercase text-[var(--page-accent)]">
                 Project Overview
               </p>
               <p className="mt-4 text-base sm:text-lg text-[#EAEAEA]/90 leading-relaxed">
@@ -334,7 +334,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
             {project.caseStudy && (
               <div className="pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-6">
                 <div>
-                  <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#FF4D00]">
+                  <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[var(--page-accent)]">
                     Brief
                   </p>
                   <p className="mt-2 text-sm text-[#EAEAEA]/80 leading-relaxed">
@@ -342,7 +342,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#FF4D00]">
+                  <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[var(--page-accent)]">
                     Approach
                   </p>
                   <p className="mt-2 text-sm text-[#EAEAEA]/80 leading-relaxed">
@@ -350,7 +350,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#FF4D00]">
+                  <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[var(--page-accent)]">
                     Outcome
                   </p>
                   <p className="mt-2 text-sm text-[#EAEAEA]/80 leading-relaxed">
@@ -433,7 +433,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
                     `Commission inquiry referencing: ${project.title}`,
                   )
                 }
-                className="w-full py-3.5 min-h-[46px] bg-white text-[#0B0B0B] hover:bg-[#FF4D00] hover:text-white text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
+                className="w-full py-3.5 min-h-[46px] bg-white text-[#0B0B0B] hover:opacity-85 text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
               >
                 Start a Similar Project
               </button>
@@ -445,7 +445,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
       {/* Embedded Videos (when cover is an image and videos exist, or multiple videos) */}
       {videos.length > 0 && (project.imageUrl || videos.length > 1) && (
         <section className="max-w-[1440px] mx-auto px-5 sm:px-10 py-14 sm:py-16 border-b border-white/10">
-          <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00] mb-6">
+          <p className="text-xs tracking-[0.22em] uppercase text-[var(--page-accent)] mb-6">
             Featured Motion
           </p>
           <div className="space-y-8">
@@ -464,7 +464,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
       {/* Additional Photographs Grid */}
       {extraImages.length > 0 && (
         <section className="max-w-[1440px] mx-auto px-5 sm:px-10 py-14 sm:py-16 border-b border-white/10">
-          <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00] mb-6">
+          <p className="text-xs tracking-[0.22em] uppercase text-[var(--page-accent)] mb-6">
             Additional Plates
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -505,7 +505,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
                   project.division === 'creativeDirection' ? 'all' : project.division,
                 )
               }
-              className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] uppercase text-[#FF4D00] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] uppercase text-[var(--page-accent)] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>All Work</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -537,7 +537,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
                   <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-white/55">
                     {item.category} · {item.year}
                   </p>
-                  <h3 className="mt-2 font-display font-bold text-base text-white group-hover:text-[#FF4D00] transition-colors">
+                  <h3 className="mt-2 font-display font-bold text-base text-white group-hover:text-[var(--page-accent)] transition-colors">
                     {item.title}
                   </h3>
                 </div>
@@ -569,7 +569,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
                 type="button"
                 onClick={() => setLightboxIndex(null)}
                 aria-label="Close lightbox"
-                className="w-11 h-11 shrink-0 border border-white/25 hover:border-[#FF4D00] flex items-center justify-center text-white cursor-pointer"
+                className="w-11 h-11 shrink-0 border border-white/25 hover:border-[var(--page-accent)] flex items-center justify-center text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -590,7 +590,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
               <a
                 href={activeLightbox.url}
                 download={activeLightbox.filename}
-                className="px-4 py-2.5 min-h-[44px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors"
+                className="px-4 py-2.5 min-h-[44px] voscomo-btn-primary text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-2 transition-colors"
               >
                 <Download className="w-4 h-4 shrink-0" />
                 <span>Download</span>

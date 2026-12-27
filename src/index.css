@@ -7,7 +7,7 @@
 
   --color-obsidian: #0b0b0b;
   --color-arch-grey: #eaeaea;
-  --color-soft-grey: #f4f4f4;
+  --color-soft-grey: #f5f5f3;
   --color-burnt-orange: #ff4d00;
   --color-deep-amber: #d94e1f;
 }
@@ -24,6 +24,8 @@
   body {
     -webkit-overflow-scrolling: touch;
     overflow-x: clip;
+    background-color: #0b0b0b;
+    color: #ffffff;
   }
 
   h1,
@@ -38,8 +40,8 @@
   }
 
   :focus-visible {
-    outline: 2px solid #ff4d00;
-    outline-offset: 3px;
+    outline: 2px solid var(--page-accent, #ff4d00);
+    outline-offset: 2px;
   }
 
   @media (max-width: 767px) {
@@ -53,12 +55,10 @@
 
 :root {
   --page-accent: #ff4d00;
-  --page-accent-2: #ff9e00;
-  --page-accent-3: #ff2e7e;
-  --page-glow-1: rgba(255, 77, 0, 0.28);
-  --page-glow-2: rgba(255, 158, 0, 0.22);
-  --page-glow-3: rgba(255, 46, 126, 0.2);
-  --page-gradient: linear-gradient(90deg, #ff4d00 0%, #ff9e00 45%, #ff2e7e 78%, #7b2fff 100%);
+  --page-secondary: #ff8c00;
+  --page-tertiary: #ffd000;
+  --page-gradient: linear-gradient(110deg, #ff4d00 0%, #ff7a00 55%, #d94e1f 100%);
+  --page-glow: rgba(255, 77, 0, 0.24);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -78,11 +78,6 @@
   text-wrap: balance;
 }
 
-.voscomo-grain {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
-  background-size: 24px 24px;
-}
-
 @keyframes voscomo-loader-glide {
   0% {
     transform: translateX(-100%);
@@ -96,131 +91,99 @@
   animation: voscomo-loader-glide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+/* Dynamic Page-Scoped Color Utilities */
+.voscomo-accent-text {
+  color: var(--page-accent);
+}
+
+.voscomo-accent-bg {
+  background-color: var(--page-accent);
+}
+
+.voscomo-accent-border {
+  border-color: var(--page-accent);
+}
+
+.voscomo-accent-gradient-text {
+  background-image: var(--page-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.voscomo-accent-gradient-bg {
+  background-image: var(--page-gradient);
+}
+
+.voscomo-btn-primary {
+  background-color: #ffffff;
+  color: #0b0b0b;
+  transition: opacity 220ms ease;
+}
+
+.voscomo-btn-primary:hover {
+  opacity: 0.88;
+}
+
+.voscomo-rule {
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Clean monochrome hairline bar (no colours or motion on bars) */
+.voscomo-spectrum-bar {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Ambient Drifting Aurora Orbs for Dynamic Page Atmosphere */
 @keyframes voscomo-aurora-drift-a {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(-4%, -3%, 0) scale(1);
+    opacity: 0.8;
   }
   50% {
-    transform: translate3d(5vw, -3vh, 0) scale(1.12);
+    transform: translate3d(6%, 5%, 0) scale(1.12);
+    opacity: 1;
   }
 }
 
 @keyframes voscomo-aurora-drift-b {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) scale(1.06);
-  }
-  50% {
-    transform: translate3d(-6vw, 4vh, 0) scale(0.96);
-  }
-}
-
-@keyframes voscomo-spectrum-flow {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-@keyframes voscomo-edge-sweep {
-  0% {
-    transform: scaleX(0);
-    opacity: 1;
-  }
-  55% {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scaleX(1);
+    transform: translate3d(5%, 4%, 0) scale(1.06);
     opacity: 0.72;
   }
+  50% {
+    transform: translate3d(-5%, -4%, 0) scale(0.95);
+    opacity: 0.96;
+  }
 }
 
-.voscomo-aurora-a {
+.voscomo-aurora-orb-a {
   animation: voscomo-aurora-drift-a 16s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
-.voscomo-aurora-b {
+.voscomo-aurora-orb-b {
   animation: voscomo-aurora-drift-b 20s ease-in-out infinite;
-}
-
-.voscomo-spectrum-bar {
-  background-image: var(--page-gradient);
-  background-size: 200% 100%;
-  animation: voscomo-spectrum-flow 8s ease-in-out infinite;
-}
-
-.voscomo-spectrum-bar-enter {
-  transform-origin: left center;
-  animation:
-    voscomo-edge-sweep 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards,
-    voscomo-spectrum-flow 8s ease-in-out infinite;
-}
-
-.voscomo-accent-text {
-  color: var(--page-accent);
-  transition: color 500ms ease;
-}
-
-.voscomo-accent-bg {
-  background-color: var(--page-accent);
-  transition: background-color 500ms ease;
-}
-
-.voscomo-accent-border {
-  border-color: var(--page-accent);
-  transition: border-color 500ms ease;
+  will-change: transform, opacity;
 }
 
 .voscomo-dynamic-card {
   position: relative;
   overflow: hidden;
-  transition:
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.voscomo-dynamic-card::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background-image: var(--page-gradient);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-  z-index: 2;
+  transition: border-color 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .voscomo-dynamic-card:hover {
   border-color: var(--page-accent);
-  transform: translate3d(0, -4px, 0);
-  box-shadow: 0 22px 48px -24px var(--page-glow-1);
 }
 
-.voscomo-dynamic-card:hover::after {
-  transform: scaleX(1);
-}
-
-.voscomo-dynamic-card:active {
-  transform: translate3d(0, -1px, 0) scale(0.99);
-}
-
-/* Luxury Scroll-Triggered Motion Variants */
+/* Quiet Editorial Scroll-Triggered Motion Variants */
 .voscomo-reveal {
   opacity: 0;
-  transform: translate3d(0, 26px, 0) scale(0.985);
+  transform: translate3d(0, 22px, 0);
   transition:
     opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -228,7 +191,7 @@
 
 .voscomo-reveal.is-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 .voscomo-reveal-fade {
@@ -242,7 +205,7 @@
 
 .voscomo-reveal-scale {
   opacity: 0;
-  transform: translate3d(0, 14px, 0) scale(0.955);
+  transform: translate3d(0, 12px, 0) scale(0.97);
   transition:
     opacity 740ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 740ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -257,7 +220,7 @@
   0% {
     opacity: 0.08;
     clip-path: inset(0 0 100% 0);
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 16px, 0);
   }
   100% {
     opacity: 1;
@@ -283,11 +246,11 @@
   animation-delay: inherit;
 }
 
-/* Instant Hero Typography Arrival Choreography */
+/* Crisp Editorial Typography Arrival */
 @keyframes voscomo-hero-rise {
   0% {
     opacity: 0;
-    transform: translate3d(0, 28px, 0);
+    transform: translate3d(0, 22px, 0);
     clip-path: inset(0 0 100% 0);
   }
   100% {
@@ -298,62 +261,26 @@
 }
 
 .voscomo-hero-reveal {
-  animation: voscomo-hero-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: voscomo-hero-rise 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .voscomo-hero-reveal-delay-1 {
-  animation: voscomo-hero-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) 75ms both;
+  animation: voscomo-hero-rise 640ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
 }
 
 .voscomo-hero-reveal-delay-2 {
-  animation: voscomo-hero-rise 580ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
-}
-
-/* Subtle Optical Sheen Sweep for Official VOSCOMO Logo */
-@keyframes voscomo-logo-sheen {
-  0% {
-    transform: translate3d(-130%, 0, 0) skewX(-22deg);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.55;
-  }
-  100% {
-    transform: translate3d(230%, 0, 0) skewX(-22deg);
-    opacity: 0;
-  }
+  animation: voscomo-hero-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
 }
 
 .voscomo-logo-wrap {
   position: relative;
-  overflow: hidden;
 }
 
-.voscomo-logo-wrap::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.55) 50%,
-    transparent 100%
-  );
-  transform: translate3d(-130%, 0, 0) skewX(-22deg);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.voscomo-logo-wrap:hover::after {
-  animation: voscomo-logo-sheen 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-/* Smooth Cinema Chapter Crossfade & Modal Backdrop Arrival */
+/* Smooth Cinema Chapter Crossfade & Modal Arrival */
 @keyframes voscomo-cinema-fade-in {
   0% {
     opacity: 0;
-    transform: scale(1.035);
+    transform: scale(1.025);
   }
   100% {
     opacity: 1;
@@ -368,7 +295,7 @@
 @keyframes voscomo-modal-enter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.975);
+    transform: translate3d(0, 14px, 0) scale(0.985);
   }
   100% {
     opacity: 1;
@@ -379,5 +306,3 @@
 .voscomo-modal-enter {
   animation: voscomo-modal-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-
-

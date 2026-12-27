@@ -161,7 +161,7 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
       {!embedded && (
         <div className="flex items-start justify-between gap-4 pb-6 border-b border-white/15">
           <div>
-            <p className="text-xs tracking-[0.2em] uppercase text-[#FF4D00]">
+            <p className="text-xs tracking-[0.2em] uppercase text-[var(--page-accent)]">
               Client Acquisition · Direct Studio Desk
             </p>
             <h2 className="mt-1 font-display font-bold text-2xl text-white">
@@ -173,7 +173,7 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close inquiry drawer"
-              className="w-10 h-10 border border-white/20 hover:border-[#FF4D00] flex items-center justify-center text-white cursor-pointer"
+              className="w-10 h-10 border border-white/20 hover:border-[var(--page-accent)] flex items-center justify-center text-white cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -188,19 +188,19 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           data-testid="whatsapp-direct-link"
-          className="flex items-center justify-between gap-3 p-4 border border-white/20 hover:border-[#FF4D00] bg-[#141416] text-white transition-colors"
+          className="flex items-center justify-between gap-3 p-4 border border-white/20 hover:border-[var(--page-accent)] bg-[#141416] text-white transition-colors"
         >
           <div>
-            <span className="block text-[11px] uppercase tracking-[0.16em] text-[#FF4D00]">
+            <span className="block text-[11px] uppercase tracking-[0.16em] text-[var(--page-accent)]">
               WhatsApp Business
             </span>
             <span className="block mt-1 text-sm font-medium">+254 795 895 846</span>
           </div>
-          <MessageSquare className="w-4 h-4 text-[#FF4D00] shrink-0" />
+          <MessageSquare className="w-4 h-4 text-[var(--page-accent)] shrink-0" />
         </a>
 
         <div className="flex items-center justify-between gap-2 p-4 border border-white/20 bg-[#141416] text-white">
-          <a href={mailtoHref} className="min-w-0 flex-1 hover:text-[#FF4D00] transition-colors">
+          <a href={mailtoHref} className="min-w-0 flex-1 hover:text-[var(--page-accent)] transition-colors">
             <span className="block text-[11px] uppercase tracking-[0.16em] text-white/55">
               Official Email
             </span>
@@ -210,11 +210,11 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
             type="button"
             onClick={handleCopyEmail}
             aria-label="Copy official VOSCOMO email address"
-            className="px-3 py-2 border border-white/20 hover:border-[#FF4D00] text-xs uppercase tracking-wider cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+            className="px-3 py-2 border border-white/20 hover:border-[var(--page-accent)] text-xs uppercase tracking-wider cursor-pointer inline-flex items-center gap-1.5 shrink-0"
           >
             {copiedEmail ? (
               <>
-                <Check className="w-3.5 h-3.5 text-[#FF4D00]" />
+                <Check className="w-3.5 h-3.5 text-[var(--page-accent)]" />
                 <span>Copied</span>
               </>
             ) : (
@@ -234,10 +234,10 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
 
       {submittedId ? (
         <div
-          className="mt-8 p-6 border border-[#FF4D00] bg-[#141416] text-white"
+          className="mt-8 p-6 border border-[var(--page-accent)] bg-[#141416] text-white"
           data-testid="inquiry-confirmation"
         >
-          <p className="text-xs tracking-[0.2em] uppercase text-[#FF4D00]">
+          <p className="text-xs tracking-[0.2em] uppercase text-[var(--page-accent)]">
             Inquiry Logged · Reference {submittedId}
           </p>
           <h3 className="mt-2 font-display font-bold text-xl">
@@ -252,7 +252,7 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FF4D00] text-white text-xs font-semibold tracking-wider uppercase"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#0B0B0B] text-xs font-semibold tracking-wider uppercase hover:opacity-88 transition-opacity"
             >
               <MessageSquare className="w-3.5 h-3.5" />
               <span>Continue on WhatsApp</span>
@@ -309,10 +309,10 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Full name or studio"
-                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-base sm:text-sm text-white outline-none"
+                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[var(--page-accent)] text-base sm:text-sm text-white outline-none"
               />
               {errors.name && (
-                <p className="mt-1.5 text-xs text-[#FF4D00]" role="alert">
+                <p className="mt-1.5 text-xs text-[var(--page-accent)]" role="alert">
                   {errors.name}
                 </p>
               )}
@@ -332,10 +332,10 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.com"
-                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-base sm:text-sm text-white outline-none"
+                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[var(--page-accent)] text-base sm:text-sm text-white outline-none"
               />
               {errors.email && (
-                <p className="mt-1.5 text-xs text-[#FF4D00]" role="alert">
+                <p className="mt-1.5 text-xs text-[var(--page-accent)]" role="alert">
                   {errors.email}
                 </p>
               )}
@@ -354,7 +354,7 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
                 id="inq-service"
                 value={preferredService}
                 onChange={(e) => setPreferredService(e.target.value as ServiceInquiryType)}
-                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-base sm:text-sm text-white outline-none"
+                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[var(--page-accent)] text-base sm:text-sm text-white outline-none"
               >
                 <option value="videography">VOSCOMO Motion (Videography)</option>
                 <option value="photography">VOSCOMO Still (Photography)</option>
@@ -377,7 +377,7 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
                 placeholder="e.g. Flexible / Discussing Scope"
-                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-base sm:text-sm text-white outline-none"
+                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[var(--page-accent)] text-base sm:text-sm text-white outline-none"
               />
             </div>
           </div>
@@ -403,8 +403,8 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
                   onClick={() => setPreferredMethod(m.id)}
                   className={`py-2.5 text-xs uppercase tracking-wider border cursor-pointer transition-colors ${
                     preferredMethod === m.id
-                      ? 'bg-[#FF4D00] border-[#FF4D00] text-white font-semibold'
-                      : 'border-white/20 text-white/75 hover:border-white/40'
+                      ? 'bg-white border-white text-[#0B0B0B] font-semibold'
+                      : 'border-white/20 text-white/75 hover:border-white/50'
                   }`}
                 >
                   {m.label}
@@ -427,17 +427,17 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Share location, timeline, visual goals, and deliverables..."
-              className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[#FF4D00] text-base sm:text-sm text-white outline-none resize-y"
+              className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[var(--page-accent)] text-base sm:text-sm text-white outline-none resize-y"
             />
             {errors.description && (
-              <p className="mt-1.5 text-xs text-[#FF4D00]" role="alert">
+              <p className="mt-1.5 text-xs text-[var(--page-accent)]" role="alert">
                 {errors.description}
               </p>
             )}
           </div>
 
           {serverError && (
-            <p className="text-xs text-[#FF4D00]" role="alert">
+            <p className="text-xs text-[var(--page-accent)]" role="alert">
               {serverError}
             </p>
           )}
@@ -446,7 +446,7 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-[44px] bg-[#FF4D00] hover:bg-[#D94E1F] disabled:opacity-60 text-white text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-[44px] bg-white text-[#0B0B0B] hover:opacity-88 disabled:opacity-60 text-xs font-semibold tracking-[0.16em] uppercase transition-opacity cursor-pointer"
             >
               <Send className="w-3.5 h-3.5 shrink-0" />
               <span>{submitting ? 'Submitting Brief...' : 'Submit Project Inquiry'}</span>
@@ -457,7 +457,7 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               data-testid="send-brief-whatsapp"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3.5 min-h-[44px] border border-white/25 hover:border-[#FF4D00] hover:text-[#FF4D00] text-white text-xs font-semibold tracking-[0.14em] uppercase transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3.5 min-h-[44px] border border-white/25 hover:border-white text-white text-xs font-semibold tracking-[0.14em] uppercase transition-colors whitespace-nowrap"
             >
               <MessageSquare className="w-3.5 h-3.5 shrink-0" />
               <span>Send Brief via WhatsApp</span>

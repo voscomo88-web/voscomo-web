@@ -2,177 +2,150 @@ import type { VoscomoRoute } from './navigation';
 
 export interface PageColorTheme {
   id: string;
-  accent: string;
-  accent2: string;
-  accent3: string;
-  /** Subtle RGBA glows used for ambient drifting atmosphere and corner-wave lighting */
-  glow1: string;
-  glow2: string;
-  glow3: string;
-  /** High-energy linear gradient used for the hairline edge bar and dynamic wave crests */
-  gradient: string;
   label: string;
+  /** Primary accent hex for labels, icons, borders, and highlights */
+  accent: string;
+  /** Secondary harmonious accent hex for corner colour waves and ribbons */
+  secondary: string;
+  /** Tertiary spectral highlight hex */
+  tertiary: string;
+  /** Dynamic CSS linear-gradient used on primary page accents & buttons */
+  gradient: string;
+  /** Subtle radial ambient glow tint on the page surface */
+  glow: string;
 }
 
-const DEFAULT_THEME: PageColorTheme = {
+const FLAGSHIP_THEME: PageColorTheme = {
   id: 'flagship',
+  label: 'Ember & Solar Gold',
   accent: '#FF4D00',
-  accent2: '#FF9E00',
-  accent3: '#FF2E7E',
-  glow1: 'rgba(255, 77, 0, 0.28)',
-  glow2: 'rgba(255, 158, 0, 0.22)',
-  glow3: 'rgba(255, 46, 126, 0.2)',
-  gradient: 'linear-gradient(90deg, #FF4D00 0%, #FF9E00 45%, #FF2E7E 78%, #7B2FFF 100%)',
-  label: 'Flagship Spectrum',
+  secondary: '#FF8C00',
+  tertiary: '#FFD000',
+  gradient: 'linear-gradient(110deg, #FF4D00 0%, #FF7A00 55%, #D94E1F 100%)',
+  glow: 'rgba(255, 77, 0, 0.24)',
 };
 
 export const PAGE_COLOR_THEMES: Record<VoscomoRoute, PageColorTheme> = {
-  '/': DEFAULT_THEME,
-  '/studio': DEFAULT_THEME,
+  '/': FLAGSHIP_THEME,
+  '/studio': FLAGSHIP_THEME,
   '/work': {
     id: 'work',
-    accent: '#FF4D00',
-    accent2: '#FF2E7E',
-    accent3: '#7B2FFF',
-    glow1: 'rgba(255, 77, 0, 0.3)',
-    glow2: 'rgba(255, 46, 126, 0.26)',
-    glow3: 'rgba(123, 47, 255, 0.24)',
-    gradient: 'linear-gradient(90deg, #FF4D00 0%, #FF2E7E 48%, #7B2FFF 100%)',
-    label: 'Cinema Prism',
+    label: 'Cobalt & Cyan',
+    accent: '#2B7FFF',
+    secondary: '#00D4FF',
+    tertiary: '#7C4DFF',
+    gradient: 'linear-gradient(110deg, #2B7FFF 0%, #00B8FF 55%, #6A4BFF 100%)',
+    glow: 'rgba(43, 127, 255, 0.24)',
   },
   '/colour-science': {
     id: 'colour-science',
-    accent: '#00D4FF',
-    accent2: '#FF2E7E',
-    accent3: '#FFB800',
-    glow1: 'rgba(0, 212, 255, 0.32)',
-    glow2: 'rgba(255, 46, 126, 0.26)',
-    glow3: 'rgba(255, 184, 0, 0.24)',
-    gradient: 'linear-gradient(90deg, #00D4FF 0%, #7B2FFF 32%, #FF2E7E 64%, #FFB800 100%)',
-    label: 'Prismatic Lab',
+    label: 'Prism Violet & Rose',
+    accent: '#A855F7',
+    secondary: '#EC4899',
+    tertiary: '#38BDF8',
+    gradient: 'linear-gradient(110deg, #A855F7 0%, #EC4899 55%, #38BDF8 100%)',
+    glow: 'rgba(168, 85, 247, 0.24)',
   },
   '/about': {
     id: 'about',
-    accent: '#FF6B2B',
-    accent2: '#F5A623',
-    accent3: '#E11D74',
-    glow1: 'rgba(255, 107, 43, 0.26)',
-    glow2: 'rgba(245, 166, 35, 0.22)',
-    glow3: 'rgba(225, 29, 116, 0.18)',
-    gradient: 'linear-gradient(90deg, #FF6B2B 0%, #F5A623 52%, #E11D74 100%)',
-    label: 'Sculptural Amber',
+    label: 'Emerald & Warm Gold',
+    accent: '#10B981',
+    secondary: '#F59E0B',
+    tertiary: '#34D399',
+    gradient: 'linear-gradient(110deg, #10B981 0%, #14B8A6 55%, #F59E0B 100%)',
+    glow: 'rgba(16, 185, 129, 0.22)',
   },
   '/contact': {
     id: 'contact',
+    label: 'Burnt Amber & Crimson',
     accent: '#FF4D00',
-    accent2: '#FF3366',
-    accent3: '#FFAA00',
-    glow1: 'rgba(255, 77, 0, 0.3)',
-    glow2: 'rgba(255, 51, 102, 0.24)',
-    glow3: 'rgba(255, 170, 0, 0.22)',
-    gradient: 'linear-gradient(90deg, #FF4D00 0%, #FF3366 50%, #FFAA00 100%)',
-    label: 'Studio Pulse',
+    secondary: '#F43F5E',
+    tertiary: '#FB923C',
+    gradient: 'linear-gradient(110deg, #FF4D00 0%, #F43F5E 60%, #FB923C 100%)',
+    glow: 'rgba(255, 77, 0, 0.25)',
   },
   '/motion': {
     id: 'motion',
+    label: 'Cinema Ember & Amber',
     accent: '#FF4D00',
-    accent2: '#E6004C',
-    accent3: '#FF8C00',
-    glow1: 'rgba(255, 77, 0, 0.34)',
-    glow2: 'rgba(230, 0, 76, 0.26)',
-    glow3: 'rgba(255, 140, 0, 0.22)',
-    gradient: 'linear-gradient(90deg, #FF8C00 0%, #FF4D00 45%, #E6004C 100%)',
-    label: 'Cinema Flame',
+    secondary: '#FF2E63',
+    tertiary: '#FFAA00',
+    gradient: 'linear-gradient(110deg, #FF4D00 0%, #FF2E63 55%, #FFAA00 100%)',
+    glow: 'rgba(255, 77, 0, 0.26)',
   },
   '/still': {
     id: 'still',
-    accent: '#00D4FF',
-    accent2: '#00C896',
-    accent3: '#FFB800',
-    glow1: 'rgba(0, 212, 255, 0.28)',
-    glow2: 'rgba(0, 200, 150, 0.22)',
-    glow3: 'rgba(255, 184, 0, 0.18)',
-    gradient: 'linear-gradient(90deg, #00C896 0%, #00D4FF 52%, #FFB800 100%)',
-    label: 'Silver Cyan',
+    label: 'Cyan & Glacial Silver',
+    accent: '#06B6D4',
+    secondary: '#3B82F6',
+    tertiary: '#A5F3FC',
+    gradient: 'linear-gradient(110deg, #06B6D4 0%, #3B82F6 60%, #67E8F9 100%)',
+    glow: 'rgba(6, 182, 212, 0.22)',
   },
   '/design': {
     id: 'design',
-    accent: '#7B2FFF',
-    accent2: '#2E6EFF',
-    accent3: '#FF2E7E',
-    glow1: 'rgba(123, 47, 255, 0.3)',
-    glow2: 'rgba(46, 110, 255, 0.24)',
-    glow3: 'rgba(255, 46, 126, 0.22)',
-    gradient: 'linear-gradient(90deg, #2E6EFF 0%, #7B2FFF 50%, #FF2E7E 100%)',
-    label: 'Digital Ultraviolet',
+    label: 'Electric Indigo & Magenta',
+    accent: '#6366F1',
+    secondary: '#D946EF',
+    tertiary: '#38BDF8',
+    gradient: 'linear-gradient(110deg, #6366F1 0%, #D946EF 55%, #38BDF8 100%)',
+    glow: 'rgba(99, 102, 241, 0.25)',
   },
   '/creative-direction': {
     id: 'creative-direction',
-    accent: '#FF9E00',
-    accent2: '#8B5CF6',
-    accent3: '#FF3B5C',
-    glow1: 'rgba(255, 158, 0, 0.28)',
-    glow2: 'rgba(139, 92, 246, 0.24)',
-    glow3: 'rgba(255, 59, 92, 0.22)',
-    gradient: 'linear-gradient(90deg, #FF9E00 0%, #FF3B5C 50%, #8B5CF6 100%)',
-    label: 'Director Amber',
+    label: 'Imperial Gold & Emerald',
+    accent: '#EAB308',
+    secondary: '#10B981',
+    tertiary: '#F97316',
+    gradient: 'linear-gradient(110deg, #EAB308 0%, #F97316 55%, #10B981 100%)',
+    glow: 'rgba(234, 179, 8, 0.22)',
   },
   '/universe': {
     id: 'universe',
-    accent: '#00D4FF',
-    accent2: '#7B2FFF',
-    accent3: '#FF4D00',
-    glow1: 'rgba(0, 212, 255, 0.3)',
-    glow2: 'rgba(123, 47, 255, 0.26)',
-    glow3: 'rgba(255, 77, 0, 0.22)',
-    gradient: 'linear-gradient(90deg, #00D4FF 0%, #7B2FFF 38%, #FF2E7E 70%, #FF4D00 100%)',
-    label: 'Full Aurora',
+    label: 'Spectrum Archive',
+    accent: '#3B82F6',
+    secondary: '#FF4D00',
+    tertiary: '#A855F7',
+    gradient: 'linear-gradient(110deg, #3B82F6 0%, #A855F7 50%, #FF4D00 100%)',
+    glow: 'rgba(59, 130, 246, 0.24)',
   },
   '/fashion': {
     id: 'fashion',
-    accent: '#FF3D7F',
-    accent2: '#F59E0B',
-    accent3: '#9333EA',
-    glow1: 'rgba(255, 61, 127, 0.28)',
-    glow2: 'rgba(245, 158, 11, 0.2)',
-    glow3: 'rgba(147, 51, 234, 0.22)',
-    gradient: 'linear-gradient(90deg, #FF3D7F 0%, #F59E0B 50%, #9333EA 100%)',
-    label: 'Editorial Rose',
+    label: 'Crimson Rose & Gold',
+    accent: '#F43F5E',
+    secondary: '#FB7185',
+    tertiary: '#F59E0B',
+    gradient: 'linear-gradient(110deg, #F43F5E 0%, #E11D48 55%, #F59E0B 100%)',
+    glow: 'rgba(244, 63, 94, 0.24)',
   },
   '/journal': {
     id: 'journal',
-    accent: '#FF5A1F',
-    accent2: '#0EA5E9',
-    accent3: '#F59E0B',
-    glow1: 'rgba(255, 90, 31, 0.22)',
-    glow2: 'rgba(14, 165, 233, 0.18)',
-    glow3: 'rgba(245, 158, 11, 0.18)',
-    gradient: 'linear-gradient(90deg, #FF5A1F 0%, #F59E0B 50%, #0EA5E9 100%)',
-    label: 'Ink & Copper',
+    label: 'Warm Amber & Teal',
+    accent: '#F59E0B',
+    secondary: '#14B8A6',
+    tertiary: '#FF4D00',
+    gradient: 'linear-gradient(110deg, #F59E0B 0%, #FF4D00 55%, #14B8A6 100%)',
+    glow: 'rgba(245, 158, 11, 0.22)',
   },
   '/admin': {
     id: 'admin',
-    accent: '#FF4D00',
-    accent2: '#00D4FF',
-    accent3: '#64748B',
-    glow1: 'rgba(255, 77, 0, 0.2)',
-    glow2: 'rgba(0, 212, 255, 0.16)',
-    glow3: 'rgba(100, 116, 139, 0.18)',
-    gradient: 'linear-gradient(90deg, #FF4D00 0%, #00D4FF 100%)',
     label: 'Studio Control',
+    accent: '#FF4D00',
+    secondary: '#D94E1F',
+    tertiary: '#EAEAEA',
+    gradient: 'linear-gradient(110deg, #FF4D00 0%, #D94E1F 100%)',
+    glow: 'rgba(255, 77, 0, 0.2)',
   },
 };
 
 export const PROJECT_STORY_THEME: PageColorTheme = {
   id: 'project-story',
-  accent: '#7B2FFF',
-  accent2: '#00D4FF',
-  accent3: '#FF4D00',
-  glow1: 'rgba(123, 47, 255, 0.3)',
-  glow2: 'rgba(0, 212, 255, 0.24)',
-  glow3: 'rgba(255, 77, 0, 0.24)',
-  gradient: 'linear-gradient(90deg, #7B2FFF 0%, #00D4FF 48%, #FF4D00 100%)',
-  label: 'Story Spotlight',
+  label: 'Story Prism',
+  accent: '#FF4D00',
+  secondary: '#A855F7',
+  tertiary: '#00D4FF',
+  gradient: 'linear-gradient(110deg, #FF4D00 0%, #EC4899 55%, #00D4FF 100%)',
+  glow: 'rgba(255, 77, 0, 0.22)',
 };
 
 export function resolvePageColorTheme(
@@ -180,5 +153,5 @@ export function resolvePageColorTheme(
   projectStoryId?: string | null,
 ): PageColorTheme {
   if (projectStoryId) return PROJECT_STORY_THEME;
-  return PAGE_COLOR_THEMES[route] ?? DEFAULT_THEME;
+  return PAGE_COLOR_THEMES[route] ?? FLAGSHIP_THEME;
 }

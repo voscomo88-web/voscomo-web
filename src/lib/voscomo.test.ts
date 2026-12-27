@@ -805,10 +805,16 @@ test('Intro audio fade-in reaches strong presence quickly, stays continuous on m
   assert.ok(audioCtxSource.includes('resolveContinuousPlaybackTime'));
   assert.ok(audioCtxSource.includes("addEventListener('playing'"));
   assert.ok(audioCtxSource.includes("addEventListener('timeupdate'"));
+  assert.ok(audioCtxSource.includes('stop: finishTrack'));
   assert.ok(!audioCtxSource.includes("audioRef.current.src = ''"));
+  assert.ok(introSource.includes('stopMusic()'));
+
+  const appSource = fs.readFileSync('src/App.tsx', 'utf8');
+  assert.ok(appSource.includes('if (!showIntro)'));
+  assert.ok(appSource.includes('stopMusic()'));
 });
 
-test('Page transition sweeps dynamically from corner with GPU-composited colorful wave lighting', async () => {
+test('Corner colour wave page transition preserves directional glide and layered lighting overlays', async () => {
   const fs = await import('node:fs');
   const transitionSource = fs.readFileSync(
     'src/components/transitions/VoscomoTransition.tsx',
@@ -818,14 +824,18 @@ test('Page transition sweeps dynamically from corner with GPU-composited colorfu
   assert.ok(transitionSource.includes('prefers-reduced-motion'));
   assert.ok(transitionSource.includes('transformOrigin: origin'));
   assert.ok(transitionSource.includes("isForward ? '100% 100%' : '0% 100%'"));
+  assert.ok(transitionSource.includes("transitionPhase !== 'exit'"));
+  assert.ok(transitionSource.includes('clipPath: startClip'));
+  assert.ok(
+    transitionSource.includes("clearProps: 'transform,opacity,clipPath,transformOrigin,willChange'"),
+  );
+  assert.ok(transitionSource.includes('voscomo-wave-transition'));
+  assert.ok(transitionSource.includes("mixBlendMode: 'screen'"));
   assert.ok(transitionSource.includes('cornerWaveRef'));
   assert.ok(transitionSource.includes('primaryRibbonRef'));
-  assert.ok(transitionSource.includes('echoWaveRef'));
-  assert.ok(transitionSource.includes("clearProps: 'transform,opacity,transformOrigin,willChange'"));
-  assert.ok(transitionSource.includes('voscomo-wave-transition'));
 });
 
-test('Each primary destination has its own dedicated page route, zero side drawer overlay, and dynamic color theme', async () => {
+test('Each primary destination has its own dedicated page route, zero side drawer overlay, and distinct dynamic colour theme', async () => {
   const fs = await import('node:fs');
   const { resolvePageColorTheme } = await import('./pageThemes');
 
@@ -836,7 +846,7 @@ test('Each primary destination has its own dedicated page route, zero side drawe
   assert.equal(resolveTransitionDirection('/', '/colour-science'), 'forward');
   assert.equal(resolveTransitionDirection('/contact', '/about'), 'backward');
 
-  // Dynamic color palettes stay distinct per primary page
+  // Distinct dynamic colour themes per primary page
   const workTheme = resolvePageColorTheme('/work');
   const colourTheme = resolvePageColorTheme('/colour-science');
   const aboutTheme = resolvePageColorTheme('/about');
@@ -847,21 +857,23 @@ test('Each primary destination has its own dedicated page route, zero side drawe
   assert.notEqual(aboutTheme.accent, contactTheme.accent);
   assert.equal(storyTheme.id, 'project-story');
 
-  // Verify global side InquiryDrawer is removed and Navbar links straight to dedicated pages
+  // Verify global side InquiryDrawer is removed and DynamicColorAtmosphere is restored
   const appSource = fs.readFileSync('src/App.tsx', 'utf8');
   assert.ok(!appSource.includes('<InquiryDrawer'));
-  assert.ok(appSource.includes('DynamicColorAtmosphere'));
+  assert.ok(appSource.includes('<DynamicColorAtmosphere'));
 
   const navSource = fs.readFileSync('src/components/navigation/Navbar.tsx', 'utf8');
   assert.ok(navSource.includes("href: '/colour-science'"));
   assert.ok(navSource.includes("href: '/about'"));
   assert.ok(navSource.includes("href: '/contact'"));
+  assert.ok(!navSource.includes('var(--page-gradient)'));
+  assert.ok(!navSource.includes('voscomo-spectrum-bar'));
   assert.ok(!navSource.includes('/#colour-science'));
   assert.ok(!navSource.includes('/#about'));
   assert.ok(!navSource.includes('/#contact'));
 });
 
-test('Adaptive hardware motion profile, scroll rail math, magnetic bounds, and zero-rerender primitives work cleanly', async () => {
+test('Adaptive hardware motion profile, stationary buttons/bars, and restored dynamic atmosphere CSS hold cleanly', async () => {
   const fs = await import('node:fs');
   const {
     computeHeroParallaxY,
@@ -909,13 +921,24 @@ test('Adaptive hardware motion profile, scroll rail math, magnetic bounds, and z
   assert.equal(computeHeroParallaxY(100, 26), 12);
   assert.equal(computeHeroParallaxY(999, 26), 26);
 
-  // Verify InteractivePrimitives uses rAF direct mutation instead of setState on mousemove
+  // Buttons and bars remain stationary (motion lives on page transitions & ambient atmosphere)
   const primSource = fs.readFileSync(
     'src/components/interactions/InteractivePrimitives.tsx',
     'utf8',
   );
-  assert.ok(primSource.includes('requestAnimationFrame'));
-  assert.ok(!primSource.includes('setOffset'));
-  assert.ok(!primSource.includes('setTilt'));
+  assert.ok(!primSource.includes('computeMagneticOffset'));
+  assert.ok(!primSource.includes('active:scale-'));
+  assert.ok(!primSource.includes('onMouseMove'));
+
+  const navSource = fs.readFileSync('src/components/navigation/Navbar.tsx', 'utf8');
+  assert.ok(!navSource.includes('scroll-progress-rail'));
+  assert.ok(!navSource.includes('voscomo-spectrum-bar'));
+  assert.ok(!navSource.includes('hover:-translate-y-0.5'));
+
+  const cssSource = fs.readFileSync('src/index.css', 'utf8');
+  assert.ok(cssSource.includes('voscomo-aurora-drift-a'));
+  assert.ok(!cssSource.includes('Cormorant Garamond'));
+  assert.ok(cssSource.includes('background-color: #ffffff;'));
 });
+
 

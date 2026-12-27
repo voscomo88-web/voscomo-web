@@ -49,7 +49,7 @@ export const CreativeDirectionPage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/studio')}
-          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-white/60 hover:text-[#FF4D00] transition-colors cursor-pointer mb-6"
+          className="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-white/60 hover:text-[var(--page-accent)] transition-colors cursor-pointer mb-6"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Studio</span>
@@ -57,7 +57,7 @@ export const CreativeDirectionPage: React.FC = () => {
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+            <p className="text-xs tracking-[0.22em] uppercase text-[var(--page-accent)]">
               04 · Division Showcase
             </p>
             <h1 className="voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.7rem,6.5vw,3.75rem)] tracking-tight">
@@ -84,12 +84,12 @@ export const CreativeDirectionPage: React.FC = () => {
                   onClick={() => setSelectedPhase(idx)}
                   className={`w-full text-left p-5 border transition-colors cursor-pointer ${
                     isSelected
-                      ? 'border-[#FF4D00] bg-[#161618]'
+                      ? 'border-[var(--page-accent)] bg-[#161618]'
                       : 'border-white/15 bg-transparent hover:border-white/35'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs text-[#FF4D00] tabular-nums">
+                    <span className="font-mono text-xs text-[var(--page-accent)] tabular-nums">
                       {phase.code}
                     </span>
                     <h2 className="font-display font-bold text-lg">{phase.title}</h2>
@@ -117,7 +117,7 @@ export const CreativeDirectionPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openInquiryDrawer('creative-direction', active.title)}
-                className="inline-flex items-center gap-2 text-[#FF4D00] hover:text-white font-semibold uppercase tracking-wider cursor-pointer"
+                className="inline-flex items-center gap-2 text-[var(--page-accent)] hover:text-white font-semibold uppercase tracking-wider cursor-pointer"
               >
                 <span>Commission Creative Direction</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -141,7 +141,7 @@ export const CreativeDirectionPage: React.FC = () => {
                 />
               </div>
               <div className="p-6">
-                <p className="text-xs text-[#FF4D00]">
+                <p className="text-xs text-[var(--page-accent)]">
                   {item.category} · {item.isConcept ? 'Concept Blueprint' : 'Executed'}
                 </p>
                 <h3 className="mt-2 font-display font-bold text-xl">{item.title}</h3>
@@ -156,7 +156,7 @@ export const CreativeDirectionPage: React.FC = () => {
       {/* Technical & 3D Asset Transparency Note */}
       <section className="max-w-[1440px] mx-auto px-5 sm:px-10 py-14">
         <div className="border border-white/15 bg-[#121214] p-6 sm:p-8">
-          <p className="text-xs tracking-[0.18em] uppercase text-[#FF4D00]">
+          <p className="text-xs tracking-[0.18em] uppercase text-[var(--page-accent)]">
             Technical &amp; 3D Asset Pipeline
           </p>
           <h2 className="mt-2 font-display font-bold text-xl">
