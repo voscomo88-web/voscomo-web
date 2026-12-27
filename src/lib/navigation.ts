@@ -2,6 +2,8 @@ export type VoscomoRoute =
   | '/'
   | '/studio'
   | '/work'
+  | '/colour-science'
+  | '/about'
   | '/motion'
   | '/still'
   | '/design'
@@ -53,6 +55,26 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     depth: 1,
     divisionTheme: 'obsidian',
   },
+  '/colour-science': {
+    path: '/colour-science',
+    label: 'Colour Science',
+    title: 'VOSCOMO Colour Science — Grading & Tone Calibration',
+    description:
+      'Compare raw log frames against calibrated VOSCOMO colour grades with interactive before-and-after inspection across cinema, editorial, and portrait plates.',
+    robots: 'index, follow',
+    depth: 2,
+    divisionTheme: 'obsidian',
+  },
+  '/about': {
+    path: '/about',
+    label: 'About',
+    title: 'About VOSCOMO — Studio Philosophy & Creative Direction',
+    description:
+      'Learn about VOSCOMO, an independent visual studio led by Founder & Creative Director Ian Munene across cinema, photography, and digital design.',
+    robots: 'index, follow',
+    depth: 3,
+    divisionTheme: 'architectural',
+  },
   '/motion': {
     path: '/motion',
     label: 'Videography',
@@ -60,7 +82,7 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     description:
       'Watch VOSCOMO Motion cinema reels, DaVinci Resolve video editing timelines, commercial films, and architectural property films.',
     robots: 'index, follow',
-    depth: 1,
+    depth: 4,
     divisionTheme: 'obsidian',
   },
   '/still': {
@@ -70,7 +92,7 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     description:
       'Explore VOSCOMO Still gallery plates featuring luxury property photography, fashion editorials, hospitality estates, and studio commercial imagery.',
     robots: 'index, follow',
-    depth: 2,
+    depth: 5,
     divisionTheme: 'obsidian',
   },
   '/design': {
@@ -80,7 +102,7 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     description:
       'Discover VOSCOMO Design systems, visual identity posters, digital advertising key visuals, and avant-garde UI/UX experiences.',
     robots: 'index, follow',
-    depth: 3,
+    depth: 6,
     divisionTheme: 'architectural',
   },
   '/creative-direction': {
@@ -90,7 +112,7 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     description:
       'Commission VOSCOMO Creative Direction for brand world building, moodboards, lighting bibles, and cohesive cross-division visual production.',
     robots: 'index, follow',
-    depth: 4,
+    depth: 7,
     divisionTheme: 'obsidian',
   },
   '/universe': {
@@ -100,7 +122,7 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     description:
       'Navigate the interconnected VOSCOMO Universe uniting cinema, photography, digital design, fashion, and studio publishing.',
     robots: 'index, follow',
-    depth: 5,
+    depth: 8,
     divisionTheme: 'obsidian',
   },
   '/fashion': {
@@ -110,7 +132,7 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     description:
       'Preview VOSCOMO Fashion apparel direction, tailored campaign portraiture, and sculptural lookbook production.',
     robots: 'index, follow',
-    depth: 6,
+    depth: 9,
     divisionTheme: 'editorial',
   },
   '/journal': {
@@ -120,7 +142,7 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     description:
       'Read VOSCOMO Journal dispatches covering cinematography, architectural lighting, photography stories, and design principles.',
     robots: 'index, follow',
-    depth: 7,
+    depth: 10,
     divisionTheme: 'architectural',
   },
   '/contact': {
@@ -130,8 +152,8 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     description:
       'Start a project with VOSCOMO Studio via WhatsApp Business or direct project brief for videography, video editing, photography, or design.',
     robots: 'index, follow',
-    depth: 8,
-    divisionTheme: 'architectural',
+    depth: 11,
+    divisionTheme: 'obsidian',
   },
   '/admin': {
     path: '/admin',
@@ -139,7 +161,7 @@ export const VOSCOMO_ROUTES: Record<VoscomoRoute, RouteMeta> = {
     title: 'VOSCOMO Studio CMS',
     description: 'Internal VOSCOMO content management workspace.',
     robots: 'noindex, nofollow',
-    depth: 9,
+    depth: 12,
     divisionTheme: 'obsidian',
   },
 };
@@ -174,6 +196,7 @@ export function normalizeAppPath(pathname: string): string {
 export function normalizeRoute(pathname: string): VoscomoRoute {
   if (isProjectStoryRoute(pathname)) return '/work';
   const cleaned = pathname.trim().replace(/\/+$/, '') || '/';
+  if (cleaned === '/color-science') return '/colour-science';
   if (cleaned in VOSCOMO_ROUTES) {
     return cleaned as VoscomoRoute;
   }

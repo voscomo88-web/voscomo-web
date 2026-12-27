@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
 import { useStudioData } from '../context/StudioDataContext';
 import { useVoscomoRouter, type WorkFilterKey } from '../context/RouterContext';
 import { EditorialImage } from '../components/interactions/InteractivePrimitives';
+import { DynamicReveal } from '../components/interactions/DynamicReveal';
 import { collectAllPrimaryWork, WORK_DIVISION_META } from '../lib/projectStories';
 import type { PortfolioProject } from '../data/portfolioData';
 
@@ -83,10 +84,10 @@ export const WorkPage: React.FC = () => {
   );
 
   return (
-    <div className="bg-[#0B0B0B] text-white min-h-screen">
+    <div className="relative z-10 bg-transparent text-white min-h-screen">
       {/* Header Band */}
       <section className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-14 pb-10 sm:pt-20 sm:pb-12 border-b border-white/10">
-        <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#FF4D00]">
+        <p className="text-xs font-medium tracking-[0.22em] uppercase voscomo-accent-text">
           VOSCOMO Work
         </p>
         <div className="mt-4 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
@@ -103,7 +104,7 @@ export const WorkPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate(activeMeta.divisionRoute!)}
-              className="self-start lg:self-end inline-flex items-center gap-2 px-5 py-3 min-h-[44px] border border-white/20 hover:border-[#FF4D00] hover:text-[#FF4D00] text-xs font-semibold tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+              className="self-start lg:self-end inline-flex items-center gap-2 px-5 py-3 min-h-[44px] border border-white/20 hover:border-[var(--page-accent)] hover:text-[var(--page-accent)] text-xs font-semibold tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>{activeMeta.divisionLabel}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -111,9 +112,11 @@ export const WorkPage: React.FC = () => {
           )}
         </div>
 
+        <div aria-hidden="true" className="mt-8 h-1 w-full voscomo-spectrum-bar rounded-full" />
+
         {/* Clean Three-Division Filter Bar (Zero-Pill Discipline) */}
         <div
-          className="mt-10 pt-6 border-t border-white/10 flex flex-wrap gap-2.5"
+          className="mt-6 pt-4 flex flex-wrap gap-2.5"
           role="tablist"
           aria-label="Filter VOSCOMO Work by division"
         >
@@ -126,11 +129,12 @@ export const WorkPage: React.FC = () => {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setWorkFilter(filter.id)}
-                className={`inline-flex items-center gap-2.5 px-4 py-2.5 min-h-[42px] text-xs font-medium tracking-[0.13em] uppercase border transition-colors cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center gap-2.5 px-4 py-2.5 min-h-[42px] text-xs font-medium tracking-[0.13em] uppercase border transition-all cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#FF4D00] border-[#FF4D00] text-white'
-                    : 'border-white/15 text-white/75 hover:border-white/40 hover:text-white'
+                    ? 'border-transparent text-white'
+                    : 'border-white/15 text-white/75 hover:border-[var(--page-accent)] hover:text-white'
                 }`}
+                style={active ? { background: 'var(--page-gradient)' } : undefined}
               >
                 {filter.id !== 'all' && (
                   <span className="font-mono text-[10px] opacity-75">{filter.index}</span>
@@ -151,15 +155,15 @@ export const WorkPage: React.FC = () => {
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
           data-testid="work-gallery-grid"
         >
-          {visibleProjects.map((project) => {
+          {visibleProjects.map((project, idx) => {
             const divisionMeta = WORK_DIVISION_META[project.division];
             const hasImage = Boolean(project.imageUrl);
             const hasVideo = Boolean(project.videoUrl);
 
             return (
+              <DynamicReveal key={project.id} delayMs={Math.min(idx % 3, 2) * 65}>
               <article
-                key={project.id}
-                className="border border-white/15 bg-[#121214] overflow-hidden flex flex-col group"
+                className="voscomo-dynamic-card h-full border border-white/15 bg-[#121216]/92 overflow-hidden flex flex-col group"
               >
                 <button
                   type="button"
@@ -228,7 +232,7 @@ export const WorkPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigateToProject(project.id)}
-                      className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#FF4D00] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase voscomo-accent-text hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>View Project Story</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -242,16 +246,17 @@ export const WorkPage: React.FC = () => {
                   </div>
                 </div>
               </article>
+              </DynamicReveal>
             );
           })}
         </div>
       </section>
 
       {/* Quiet Bottom Commission CTA */}
-      <section className="border-t border-white/10 bg-[#111113]">
+      <section className="border-t border-white/10 bg-[#111115]/85 backdrop-blur-sm">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-14 sm:py-16 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+            <p className="text-xs tracking-[0.22em] uppercase voscomo-accent-text">
               Commission VOSCOMO
             </p>
             <h2 className="mt-2 font-display font-bold text-2xl sm:text-3xl tracking-tight">
@@ -265,7 +270,8 @@ export const WorkPage: React.FC = () => {
                 workFilter === 'all' ? 'general' : WORK_DIVISION_META[workFilter].inquiryService,
               )
             }
-            className="self-start md:self-center inline-flex items-center gap-2.5 px-7 py-3.5 min-h-[46px] bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+            className="self-start md:self-center inline-flex items-center gap-2.5 px-7 py-3.5 min-h-[46px] text-white text-xs font-semibold tracking-[0.16em] uppercase transition-transform hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
+            style={{ background: 'var(--page-gradient)' }}
           >
             <span>Start a Project</span>
             <ArrowUpRight className="w-4 h-4" />

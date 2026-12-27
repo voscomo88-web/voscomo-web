@@ -9,7 +9,7 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
-  const { navigate, navigateToSection } = useVoscomoRouter();
+  const { navigate } = useVoscomoRouter();
 
   return (
     <footer className="bg-[#0B0B0B] text-white border-t border-white/10 pb-14 lg:pb-0">
@@ -28,7 +28,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
               <button
                 type="button"
                 onClick={onReplayIntro}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] text-xs tracking-[0.14em] uppercase border border-white/20 hover:border-[#FF4D00] hover:text-[#FF4D00] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] text-xs tracking-[0.14em] uppercase border border-white/20 hover:border-[var(--page-accent)] hover:text-[var(--page-accent)] transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Replay Intro</span>
@@ -49,31 +49,31 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
                     e.preventDefault();
                     navigate('/work');
                   }}
-                  className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
+                  className="text-[#EAEAEA]/85 hover:text-[var(--page-accent)] transition-colors"
                 >
                   VOSCOMO Work
                 </a>
               </li>
               <li>
                 <a
-                  href="/#colour-science"
+                  href="/colour-science"
                   onClick={(e) => {
                     e.preventDefault();
-                    navigateToSection('colour-science');
+                    navigate('/colour-science');
                   }}
-                  className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
+                  className="text-[#EAEAEA]/85 hover:text-[var(--page-accent)] transition-colors"
                 >
                   Colour Science
                 </a>
               </li>
               <li>
                 <a
-                  href="/#about"
+                  href="/about"
                   onClick={(e) => {
                     e.preventDefault();
-                    navigateToSection('about');
+                    navigate('/about');
                   }}
-                  className="text-[#EAEAEA]/85 hover:text-[#FF4D00] transition-colors"
+                  className="text-[#EAEAEA]/85 hover:text-[var(--page-accent)] transition-colors"
                 >
                   About
                 </a>

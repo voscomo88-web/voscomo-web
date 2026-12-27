@@ -759,9 +759,13 @@ test('Fresh-entry intro never skips via localStorage, sessionStorage, or cookies
   assert.ok(!introSource.includes('sessionStorage'));
 });
 
-test('Intro audio fade-in reaches strong presence quickly and StatueIntro cleans up tweens reliably', async () => {
+test('Intro audio fade-in reaches strong presence quickly, stays continuous on mute/unmute, and StatueIntro cleans up tweens reliably', async () => {
   const fs = await import('node:fs');
-  const { computeIntroMusicVolume, INTRO_MUSIC_TARGET_VOLUME } = await import('./introAudio');
+  const {
+    computeIntroMusicVolume,
+    INTRO_MUSIC_TARGET_VOLUME,
+    resolveContinuousPlaybackTime,
+  } = await import('./introAudio');
 
   // By 150ms the fast perceptual ease-out ramp should already exceed 50% of target volume
   const earlyVol = computeIntroMusicVolume(0.15, false);
@@ -770,15 +774,38 @@ test('Intro audio fade-in reaches strong presence quickly and StatueIntro cleans
     `Expected early intro volume (${earlyVol}) >= 50% of target (${INTRO_MUSIC_TARGET_VOLUME})`,
   );
 
+  // Continuous playback timeline: never seek when actively playing
+  assert.equal(resolveContinuousPlaybackTime(12.4, 12.6, false), null);
+  assert.equal(resolveContinuousPlaybackTime(8.0, 10.5, false), null);
+
+  // Delayed gesture unlock / blocked autoplay: join at continuous position instead of 0:00
+  assert.equal(resolveContinuousPlaybackTime(0, 11.2, true), 11.2);
+  assert.equal(resolveContinuousPlaybackTime(0.02, 14.5, false), 14.5);
+
+  // Externally paused and drifted behind timeline: fast-forward to match intro
+  assert.equal(resolveContinuousPlaybackTime(5.0, 12.0, true), 12.0);
+  // Clamped safely inside track duration
+  assert.equal(resolveContinuousPlaybackTime(0, 42.0, true, 30), 29.9);
+  // Very early start (< 0.25s): no unnecessary seek
+  assert.equal(resolveContinuousPlaybackTime(0, 0.1, true), null);
+
   const introSource = fs.readFileSync('src/components/statue-intro/StatueIntro.tsx', 'utf8');
   assert.ok(introSource.includes('killAllIntroTweens'));
   assert.ok(introSource.includes("clearProps: 'clipPath'"));
   assert.ok(introSource.includes('stalledMs > 280'));
+  // Ensure clicking "Enter with Sound" never calls handleReplay()
+  const enterHandlerSlice = introSource.slice(
+    introSource.indexOf('const handleEnterWithSound'),
+    introSource.indexOf('const handleEnterWithSound') + 180,
+  );
+  assert.ok(!enterHandlerSlice.includes('handleReplay'));
 
   const audioCtxSource = fs.readFileSync('src/context/IntroAudioContext.tsx', 'utf8');
-  assert.ok(audioCtxSource.includes('prewarmedAudio'));
+  assert.ok(audioCtxSource.includes('persistentIntroAudio'));
+  assert.ok(audioCtxSource.includes('resolveContinuousPlaybackTime'));
   assert.ok(audioCtxSource.includes("addEventListener('playing'"));
   assert.ok(audioCtxSource.includes("addEventListener('timeupdate'"));
+  assert.ok(!audioCtxSource.includes("audioRef.current.src = ''"));
 });
 
 test('Page transition sweeps dynamically from corner with GPU-composited colorful wave lighting', async () => {
@@ -798,4 +825,38 @@ test('Page transition sweeps dynamically from corner with GPU-composited colorfu
   assert.ok(transitionSource.includes('voscomo-wave-transition'));
 });
 
+test('Each primary destination has its own dedicated page route, zero side drawer overlay, and dynamic color theme', async () => {
+  const fs = await import('node:fs');
+  const { resolvePageColorTheme } = await import('./pageThemes');
 
+  // Dedicated route normalization including spelling alias
+  assert.equal(normalizeRoute('/colour-science'), '/colour-science');
+  assert.equal(normalizeRoute('/color-science'), '/colour-science');
+  assert.equal(normalizeRoute('/about'), '/about');
+  assert.equal(resolveTransitionDirection('/', '/colour-science'), 'forward');
+  assert.equal(resolveTransitionDirection('/contact', '/about'), 'backward');
+
+  // Dynamic color palettes stay distinct per primary page
+  const workTheme = resolvePageColorTheme('/work');
+  const colourTheme = resolvePageColorTheme('/colour-science');
+  const aboutTheme = resolvePageColorTheme('/about');
+  const contactTheme = resolvePageColorTheme('/contact');
+  const storyTheme = resolvePageColorTheme('/work', 'mot-01');
+  assert.notEqual(workTheme.accent, colourTheme.accent);
+  assert.notEqual(colourTheme.accent, aboutTheme.accent);
+  assert.notEqual(aboutTheme.accent, contactTheme.accent);
+  assert.equal(storyTheme.id, 'project-story');
+
+  // Verify global side InquiryDrawer is removed and Navbar links straight to dedicated pages
+  const appSource = fs.readFileSync('src/App.tsx', 'utf8');
+  assert.ok(!appSource.includes('<InquiryDrawer'));
+  assert.ok(appSource.includes('DynamicColorAtmosphere'));
+
+  const navSource = fs.readFileSync('src/components/navigation/Navbar.tsx', 'utf8');
+  assert.ok(navSource.includes("href: '/colour-science'"));
+  assert.ok(navSource.includes("href: '/about'"));
+  assert.ok(navSource.includes("href: '/contact'"));
+  assert.ok(!navSource.includes('/#colour-science'));
+  assert.ok(!navSource.includes('/#about'));
+  assert.ok(!navSource.includes('/#contact'));
+});

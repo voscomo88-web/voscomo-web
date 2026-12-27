@@ -8,13 +8,50 @@ import {
   MagneticButton,
   PerspectiveCard,
 } from '../components/interactions/InteractivePrimitives';
-import { BeforeAfterSlider } from '../components/interactions/BeforeAfterSlider';
+import { DynamicReveal } from '../components/interactions/DynamicReveal';
 import { ShowreelModal } from '../components/modals/ShowreelModal';
-import { StudioWorkflowStrip } from '../components/trust/StudioWorkflowAndFaq';
-import { InquiryPanel } from '../components/contact/InquiryDrawer';
 import type { PortfolioProject } from '../data/portfolioData';
 import { mediaPostToPortfolioProject } from '../lib/mediaPosts';
 import { WORK_DIVISION_META } from '../lib/projectStories';
+
+const DEDICATED_PAGES = [
+  {
+    index: '01',
+    title: 'Portfolio Work',
+    route: '/work' as const,
+    accent: '#FF4D00',
+    glow: 'linear-gradient(90deg, #FF4D00, #FF2E7E, #7B2FFF)',
+    summary: 'Motion, Photography & Digital Design archive with full project stories.',
+    cta: 'Open Work Page',
+  },
+  {
+    index: '02',
+    title: 'Colour Science',
+    route: '/colour-science' as const,
+    accent: '#00D4FF',
+    glow: 'linear-gradient(90deg, #00D4FF, #7B2FFF, #FFB800)',
+    summary: 'Interactive before-and-after grading lab and tone calibration pipeline.',
+    cta: 'Open Colour Lab',
+  },
+  {
+    index: '03',
+    title: 'About Studio',
+    route: '/about' as const,
+    accent: '#F5A623',
+    glow: 'linear-gradient(90deg, #FF6B2B, #F5A623, #E11D74)',
+    summary: 'Studio philosophy, creative workflow, and Ian Munene founder credit.',
+    cta: 'Open About Page',
+  },
+  {
+    index: '04',
+    title: 'Contact & Brief',
+    route: '/contact' as const,
+    accent: '#FF3366',
+    glow: 'linear-gradient(90deg, #FF4D00, #FF3366, #FFAA00)',
+    summary: 'Project estimator, direct WhatsApp shortcuts, and studio inquiry form.',
+    cta: 'Open Contact Page',
+  },
+];
 
 export const HomePage: React.FC = () => {
   const { navigate, navigateToWork, navigateToProject, openInquiryDrawer } = useVoscomoRouter();
@@ -37,9 +74,12 @@ export const HomePage: React.FC = () => {
       : curatedHighlights;
 
   return (
-    <div className="bg-[#EAEAEA] text-[#0B0B0B]">
-      {/* 1. CINEMATIC HERO */}
-      <div className="w-full bg-[#0B0B0B] overflow-hidden border-b border-black/15" data-testid="home-hero-banner">
+    <div className="bg-transparent text-[#0B0B0B]">
+      {/* 1. THIN WIDESCREEN CINEMATIC HERO BANNER */}
+      <div
+        className="w-full bg-[#0B0B0B] overflow-hidden border-b border-black/15"
+        data-testid="home-hero-banner"
+      >
         <img
           src="/images/hero-banner.png"
           alt="VOSCOMO Creative Studio — Videography, Photography and Digital Design banner"
@@ -52,6 +92,7 @@ export const HomePage: React.FC = () => {
         />
       </div>
 
+      {/* 2. HERO CONTENT */}
       <section
         id="hero"
         className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-8 pb-14 lg:pt-8 lg:pb-16"
@@ -74,7 +115,7 @@ export const HomePage: React.FC = () => {
               <MagneticButton
                 type="button"
                 onClick={() => navigateToWork('all')}
-                className="inline-flex items-center gap-3 px-7 py-3.5 min-h-[46px] bg-[#0B0B0B] text-white hover:bg-[#FF4D00] text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-3 px-7 py-3.5 min-h-[46px] bg-[#0B0B0B] text-white hover:bg-[var(--page-accent)] text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Explore Our Work</span>
                 <ArrowRight className="w-4 h-4" />
@@ -83,7 +124,7 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowreelOpen(true)}
-                className="inline-flex items-center gap-2.5 px-3 py-3 min-h-[46px] text-xs font-semibold tracking-[0.16em] uppercase text-[#0B0B0B]/80 hover:text-[#FF4D00] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2.5 px-3 py-3 min-h-[46px] text-xs font-semibold tracking-[0.16em] uppercase text-[#0B0B0B]/80 hover:text-[var(--page-accent)] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span className="w-9 h-9 rounded-full border border-current flex items-center justify-center">
                   <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
@@ -94,7 +135,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="lg:col-span-5">
-            <PerspectiveCard className="h-full min-h-[280px] lg:min-h-[380px] relative bg-[#141414] overflow-hidden group">
+            <PerspectiveCard className="h-full min-h-[280px] lg:min-h-[380px] relative bg-[#141414] overflow-hidden group border border-black/10">
               <EditorialImage
                 src={VOSCOMO_ASSETS.heroCinema}
                 alt="Luxury concrete cliffside residence cinema production at twilight"
@@ -126,111 +167,78 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. ABOUT VOSCOMO */}
+      {/* 3. DEDICATED FULL-PAGE PORTALS (Each Destination Opens Its Own Page) */}
       <section
-        id="about"
-        className="scroll-mt-16 bg-[#FFFFFF] text-[#0B0B0B] py-20 lg:py-24 border-y border-black/10"
-        aria-labelledby="about-heading"
+        className="bg-white/80 backdrop-blur-sm border-y border-black/10 py-16 sm:py-20"
+        aria-labelledby="pages-heading"
       >
         <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-7">
-              <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">About VOSCOMO</p>
-              <h2
-                id="about-heading"
-                className="voscomo-headline mt-3 font-display font-bold text-3xl sm:text-4xl leading-[1.15] tracking-tight"
-              >
-                An independent visual studio shaping cinema, photography, and digital design with
-                clarity.
-              </h2>
-              <p className="mt-5 text-sm sm:text-base text-[#0B0B0B]/75 max-w-2xl leading-relaxed">
-                From commercial motion pieces and architectural stills to brand visuals and digital
-                flagships, VOSCOMO pairs disciplined composition with deliberate colour and calm,
-                modern presentation.
-              </p>
-
-              <div className="mt-8 pt-6 border-t border-black/10 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-                <span className="font-display font-bold text-base text-[#0B0B0B]">
-                  Ian Munene
-                </span>
-                <span aria-hidden="true" className="hidden sm:inline text-black/25">
-                  —
-                </span>
-                <span className="text-xs font-medium tracking-[0.16em] uppercase text-[#0B0B0B]/60">
-                  Founder &amp; Creative Director
-                </span>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-              <div className="aspect-[3/4] overflow-hidden bg-[#141414]">
-                <EditorialImage
-                  src={VOSCOMO_ASSETS.statueReference}
-                  alt="Classical marble study illuminating sculptural proportion"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="aspect-[3/4] overflow-hidden bg-[#141414]">
-                <EditorialImage
-                  src={VOSCOMO_ASSETS.stillArchitecture}
-                  alt="Travertine architectural light geometry"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. VOSCOMO COLOUR SCIENCE */}
-      <section
-        id="colour-science"
-        className="scroll-mt-16 bg-[#0B0B0B] text-white py-20 lg:py-24"
-        aria-label="VOSCOMO Colour Science"
-      >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
-          <BeforeAfterSlider theme="dark" />
-        </div>
-      </section>
-
-      {/* 4. CREATIVE PHILOSOPHY */}
-      <section
-        id="philosophy"
-        className="scroll-mt-16 bg-[#EAEAEA] text-[#0B0B0B] py-20 lg:py-24 border-b border-black/10"
-        aria-labelledby="philosophy-heading"
-      >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-10 space-y-12">
-          <div className="max-w-4xl">
-            <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
-              Creative Philosophy
+          <DynamicReveal>
+            <p className="text-xs tracking-[0.22em] uppercase voscomo-accent-text">
+              Explore VOSCOMO
             </p>
             <h2
-              id="philosophy-heading"
-              className="voscomo-headline mt-3 font-display font-bold text-3xl sm:text-5xl leading-[1.1] tracking-tight"
+              id="pages-heading"
+              className="voscomo-headline mt-2 font-display font-bold text-2xl sm:text-4xl tracking-tight text-[#0B0B0B]"
             >
-              Beyond capturing a frame. Restraint, intention, and craft that holds up over time.
+              Every Experience on Its Own Dedicated Page
             </h2>
-            <p className="mt-5 text-sm sm:text-base text-[#0B0B0B]/75 max-w-2xl leading-relaxed">
-              Every project moves through clear direction, disciplined production, and careful
-              finishing—stripping away visual noise so the story, subject, and brand stand out with
-              authority.
-            </p>
-          </div>
+          </DynamicReveal>
 
-          <StudioWorkflowStrip theme="light" />
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {DEDICATED_PAGES.map((item, idx) => (
+              <DynamicReveal key={item.route} delayMs={idx * 70}>
+                <button
+                  type="button"
+                  onClick={() => navigate(item.route)}
+                  className="voscomo-dynamic-card w-full h-full text-left bg-[#FAFAFA] border border-black/12 p-6 flex flex-col justify-between gap-6 cursor-pointer group overflow-hidden"
+                >
+                  <div>
+                    <div
+                      aria-hidden="true"
+                      className="h-1.5 w-full mb-5"
+                      style={{ background: item.glow }}
+                    />
+                    <span className="font-mono text-xs text-[#0B0B0B]/50">{item.index}</span>
+                    <h3 className="mt-2 font-display font-bold text-xl text-[#0B0B0B] group-hover:text-[var(--page-accent)] transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-[#0B0B0B]/70 leading-relaxed">
+                      {item.summary}
+                    </p>
+                  </div>
+                  <span
+                    className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase transition-colors"
+                    style={{ color: item.accent }}
+                  >
+                    <span>{item.cta}</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </button>
+              </DynamicReveal>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 5. SELECTED WORK PREVIEW */}
+      {/* 4. SELECTED WORK PREVIEW */}
       <section
         id="work"
-        className="scroll-mt-16 bg-[#0B0B0B] text-white py-20 lg:py-24"
+        className="bg-[#0B0B0B] text-white py-20 lg:py-24 relative overflow-hidden"
         aria-labelledby="selected-work-heading"
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-0 w-[44vmax] h-[44vmax] rounded-full opacity-35"
+          style={{
+            background:
+              'radial-gradient(circle at center, rgba(255,77,0,0.32), rgba(255,46,126,0.18) 45%, transparent 72%)',
+          }}
+        />
+        <div className="relative max-w-[1440px] mx-auto px-5 sm:px-10">
+          <DynamicReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
             <div>
-              <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
+              <p className="text-xs tracking-[0.22em] uppercase voscomo-accent-text">
                 Selected Work Preview
               </p>
               <h2
@@ -244,137 +252,126 @@ export const HomePage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigateToWork('all')}
-              className="self-start sm:self-end inline-flex items-center gap-2.5 px-5 py-3 min-h-[44px] border border-white/25 hover:border-[#FF4D00] hover:bg-[#FF4D00] text-white text-xs font-semibold tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+              className="self-start sm:self-end inline-flex items-center gap-2.5 px-5 py-3 min-h-[44px] border border-white/25 hover:border-[var(--page-accent)] hover:bg-[var(--page-accent)] text-white text-xs font-semibold tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>View All Work</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-          </div>
+          </DynamicReveal>
 
           <div
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
             data-testid="public-gallery-feed"
           >
-            {previewWorks.map((work) => {
+            {previewWorks.map((work, idx) => {
               const divMeta = WORK_DIVISION_META[work.division];
               const hasImage = Boolean(work.imageUrl);
               const hasVideo = Boolean(work.videoUrl);
 
               return (
-                <article
-                  key={work.id}
-                  className="border border-white/15 bg-[#121214] overflow-hidden flex flex-col group"
-                >
-                  <button
-                    type="button"
-                    onClick={() => navigateToProject(work.id)}
-                    aria-label={`Read project story: ${work.title}`}
-                    className="block w-full aspect-[16/10] overflow-hidden bg-[#141414] relative text-left cursor-pointer"
-                  >
-                    {hasImage ? (
-                      <EditorialImage
-                        src={work.imageUrl}
-                        alt={work.title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
-                    ) : hasVideo ? (
-                      <video
-                        src={`${work.videoUrl}#t=0.3`}
-                        muted
-                        playsInline
-                        preload="metadata"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : null}
-                    {hasVideo && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/45 transition-colors"
-                      >
-                        <span className="w-12 h-12 rounded-full bg-[#0B0B0B]/85 border border-white/75 flex items-center justify-center text-white group-hover:bg-[#FF4D00] group-hover:border-[#FF4D00] transition-colors">
-                          <Play className="w-5 h-5 fill-current ml-0.5" />
+                <DynamicReveal key={work.id} delayMs={idx * 55}>
+                  <article className="voscomo-dynamic-card h-full border border-white/15 bg-[#121216] overflow-hidden flex flex-col group">
+                    <button
+                      type="button"
+                      onClick={() => navigateToProject(work.id)}
+                      aria-label={`Read project story: ${work.title}`}
+                      className="block w-full aspect-[16/10] overflow-hidden bg-[#141414] relative text-left cursor-pointer"
+                    >
+                      {hasImage ? (
+                        <EditorialImage
+                          src={work.imageUrl}
+                          alt={work.title}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                        />
+                      ) : hasVideo ? (
+                        <video
+                          src={`${work.videoUrl}#t=0.3`}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : null}
+                      {hasVideo && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/45 transition-colors"
+                        >
+                          <span className="w-12 h-12 rounded-full bg-[#0B0B0B]/85 border border-white/75 flex items-center justify-center text-white group-hover:bg-[#FF4D00] group-hover:border-[#FF4D00] transition-colors">
+                            <Play className="w-5 h-5 fill-current ml-0.5" />
+                          </span>
                         </span>
-                      </span>
-                    )}
-                  </button>
+                      )}
+                    </button>
 
-                  <div className="p-6 flex-1 flex flex-col justify-between gap-4">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-white/55">
-                        <span className="text-[#FF4D00]">{divMeta.shortLabel}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{work.category}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="tabular-nums">{work.year}</span>
+                    <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-white/55">
+                          <span className="voscomo-accent-text">{divMeta.shortLabel}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{work.category}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="tabular-nums">{work.year}</span>
+                        </div>
+                        <h3 className="mt-2.5 font-display font-bold text-lg text-white leading-snug">
+                          <button
+                            type="button"
+                            onClick={() => navigateToProject(work.id)}
+                            className="text-left hover:text-[var(--page-accent)] transition-colors cursor-pointer"
+                          >
+                            {work.title}
+                          </button>
+                        </h3>
+                        <p className="mt-2 text-sm text-[#EAEAEA]/70 leading-relaxed line-clamp-2">
+                          {work.description}
+                        </p>
                       </div>
-                      <h3 className="mt-2.5 font-display font-bold text-lg text-white leading-snug">
+
+                      <div className="pt-4 border-t border-white/10">
                         <button
                           type="button"
                           onClick={() => navigateToProject(work.id)}
-                          className="text-left hover:text-[#FF4D00] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase voscomo-accent-text hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                         >
-                          {work.title}
+                          <span>Read Project Story</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
                         </button>
-                      </h3>
-                      <p className="mt-2 text-sm text-[#EAEAEA]/70 leading-relaxed line-clamp-2">
-                        {work.description}
-                      </p>
+                      </div>
                     </div>
-
-                    <div className="pt-4 border-t border-white/10">
-                      <button
-                        type="button"
-                        onClick={() => navigateToProject(work.id)}
-                        className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#FF4D00] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <span>Read Project Story</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </article>
+                  </article>
+                </DynamicReveal>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* 6. PROJECT ENQUIRY & CONTACT */}
-      <section
-        id="contact"
-        className="scroll-mt-16 bg-[#EAEAEA] text-[#0B0B0B] py-20 lg:py-24"
-        aria-labelledby="contact-heading"
-      >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="lg:col-span-5">
-              <p className="text-xs tracking-[0.22em] uppercase text-[#FF4D00]">
-                Project Enquiry &amp; Contact
-              </p>
-              <h2
-                id="contact-heading"
-                className="voscomo-headline mt-3 font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-[#0B0B0B]"
-              >
-                LET&apos;S CREATE SOMETHING DISTINCTIVE.
-              </h2>
-              <p className="mt-5 text-sm sm:text-base text-[#0B0B0B]/75 leading-relaxed max-w-md">
-                Share your project brief directly using the form, message us on WhatsApp, or email
-                the studio. We respond promptly with scope, timing, and next steps.
-              </p>
-              <button
-                type="button"
-                onClick={() => navigate('/contact')}
-                className="mt-7 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#0B0B0B] hover:text-[#FF4D00] transition-colors cursor-pointer"
-              >
-                <span>Open Full Contact Page</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="lg:col-span-7 bg-[#0B0B0B] text-white border border-black/15 p-5 sm:p-8">
-              <InquiryPanel initialService="general" embedded />
-            </div>
-          </div>
+      {/* 5. CONCISE COMMISSION BANNER -> DEDICATED /CONTACT PAGE */}
+      <section className="bg-[#EAEAEA] text-[#0B0B0B] py-16 sm:py-20 border-t border-black/10">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <DynamicReveal className="max-w-2xl">
+            <p className="text-xs tracking-[0.22em] uppercase voscomo-accent-text">
+              Start a Commission
+            </p>
+            <h2 className="voscomo-headline mt-2 font-display font-extrabold text-3xl sm:text-4xl tracking-tight">
+              LET&apos;S CREATE SOMETHING DISTINCTIVE.
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-[#0B0B0B]/75 leading-relaxed">
+              Open the dedicated Contact page for our project estimator, instant WhatsApp brief
+              builder, and studio inquiry form.
+            </p>
+          </DynamicReveal>
+          <DynamicReveal delayMs={90}>
+            <button
+              type="button"
+              onClick={() => navigate('/contact')}
+              className="inline-flex items-center gap-3 px-8 py-4 min-h-[50px] text-white text-xs font-semibold tracking-[0.16em] uppercase transition-transform hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
+              style={{ background: 'var(--page-gradient)' }}
+            >
+              <span>Open Contact Page</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
+          </DynamicReveal>
         </div>
       </section>
 

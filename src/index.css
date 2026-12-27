@@ -51,6 +51,16 @@
   }
 }
 
+:root {
+  --page-accent: #ff4d00;
+  --page-accent-2: #ff9e00;
+  --page-accent-3: #ff2e7e;
+  --page-glow-1: rgba(255, 77, 0, 0.28);
+  --page-glow-2: rgba(255, 158, 0, 0.22);
+  --page-glow-3: rgba(255, 46, 126, 0.2);
+  --page-gradient: linear-gradient(90deg, #ff4d00 0%, #ff9e00 45%, #ff2e7e 78%, #7b2fff 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -85,3 +95,114 @@
 .voscomo-loader-bar {
   animation: voscomo-loader-glide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+
+@keyframes voscomo-aurora-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5vw, -3vh, 0) scale(1.12);
+  }
+}
+
+@keyframes voscomo-aurora-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(-6vw, 4vh, 0) scale(0.96);
+  }
+}
+
+@keyframes voscomo-spectrum-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes voscomo-edge-sweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  55% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.72;
+  }
+}
+
+.voscomo-aurora-a {
+  animation: voscomo-aurora-drift-a 16s ease-in-out infinite;
+}
+
+.voscomo-aurora-b {
+  animation: voscomo-aurora-drift-b 20s ease-in-out infinite;
+}
+
+.voscomo-spectrum-bar {
+  background-image: var(--page-gradient);
+  background-size: 200% 100%;
+  animation: voscomo-spectrum-flow 8s ease-in-out infinite;
+}
+
+.voscomo-spectrum-bar-enter {
+  transform-origin: left center;
+  animation:
+    voscomo-edge-sweep 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    voscomo-spectrum-flow 8s ease-in-out infinite;
+}
+
+.voscomo-accent-text {
+  color: var(--page-accent);
+  transition: color 500ms ease;
+}
+
+.voscomo-accent-bg {
+  background-color: var(--page-accent);
+  transition: background-color 500ms ease;
+}
+
+.voscomo-accent-border {
+  border-color: var(--page-accent);
+  transition: border-color 500ms ease;
+}
+
+.voscomo-dynamic-card {
+  position: relative;
+  transition:
+    transform 380ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 360ms ease,
+    box-shadow 380ms ease;
+}
+
+.voscomo-dynamic-card:hover {
+  border-color: var(--page-accent);
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 18px 44px -22px var(--page-glow-1);
+}
+
+.voscomo-reveal {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.985);
+  transition:
+    opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.voscomo-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+

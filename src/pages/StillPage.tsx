@@ -54,7 +54,7 @@ export const StillPage: React.FC = () => {
   const activePlate = lightboxIdx !== null ? plates[lightboxIdx] : null;
 
   return (
-    <div className="bg-[#0B0B0B] text-white min-h-screen">
+    <div className="relative z-10 bg-transparent text-white min-h-screen">
       <section className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-10 pb-10 border-b border-white/10">
         <button
           type="button"

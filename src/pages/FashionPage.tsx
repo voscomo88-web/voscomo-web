@@ -14,7 +14,7 @@ export const FashionPage: React.FC = () => {
   const [selectedCollectionIdx, setSelectedCollectionIdx] = useState(0);
 
   return (
-    <div className="bg-[#F4F4F4] text-[#0B0B0B] min-h-screen">
+    <div className="relative z-10 bg-[#F4F4F4]/78 text-[#0B0B0B] min-h-screen">
       {/* Editorial Fashion House Hero */}
       <section className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-10 pb-16 border-b border-black/15">
         <button

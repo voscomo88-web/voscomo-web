@@ -8,28 +8,32 @@ import { VOSCOMO_ROUTES, type VoscomoRoute } from '../../lib/navigation';
 interface PrimaryNavItem {
   label: string;
   href: string;
-  route?: VoscomoRoute;
-  sectionId?: string;
+  route: VoscomoRoute;
 }
 
 const PRIMARY_NAV_ITEMS: PrimaryNavItem[] = [
   { label: 'Home', href: '/', route: '/' },
   { label: 'Work', href: '/work', route: '/work' },
-  { label: 'Colour Science', href: '/#colour-science', sectionId: 'colour-science' },
-  { label: 'About', href: '/#about', sectionId: 'about' },
-  { label: 'Contact', href: '/#contact', sectionId: 'contact' },
+  { label: 'Colour Science', href: '/colour-science', route: '/colour-science' },
+  { label: 'About', href: '/about', route: '/about' },
+  { label: 'Contact', href: '/contact', route: '/contact' },
 ];
 
 export const Navbar: React.FC = () => {
-  const { route, navigate, navigateToSection, openInquiryDrawer } = useVoscomoRouter();
+  const { route, projectStoryId, transitionKey, navigate, openInquiryDrawer } = useVoscomoRouter();
   const { isActive, isPlaying, isMuted, remainingSec, toggleMute } = useIntroAudio();
   const [mobileOpen, setMobileOpen] = useState(false);
   const soundEnabled = isPlaying && !isMuted;
 
-  const isArchitecturalLight = VOSCOMO_ROUTES[route]?.divisionTheme === 'architectural';
+  const isArchitecturalLight =
+    !projectStoryId && VOSCOMO_ROUTES[route]?.divisionTheme === 'architectural';
   const isHomeRoute = route === '/' || route === '/studio';
   const isWorkGroupRoute =
-    route === '/work' || route === '/motion' || route === '/still' || route === '/design';
+    Boolean(projectStoryId) ||
+    route === '/work' ||
+    route === '/motion' ||
+    route === '/still' ||
+    route === '/design';
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -42,15 +46,10 @@ export const Navbar: React.FC = () => {
 
   const handleNavItem = (item: PrimaryNavItem) => {
     setMobileOpen(false);
-    if (item.sectionId) {
-      navigateToSection(item.sectionId);
-      return;
-    }
-    navigate(item.route ?? '/');
+    navigate(item.route);
   };
 
   const isItemActive = (item: PrimaryNavItem): boolean => {
-    if (item.sectionId) return false;
     if (item.route === '/') return isHomeRoute;
     if (item.route === '/work') return isWorkGroupRoute;
     return route === item.route;
@@ -58,10 +57,10 @@ export const Navbar: React.FC = () => {
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full border-b transition-colors duration-300 ${
+      className={`sticky top-0 z-40 w-full border-b transition-colors duration-500 backdrop-blur-md ${
         isArchitecturalLight
-          ? 'bg-[#EAEAEA]/95 text-[#0B0B0B] border-black/10'
-          : 'bg-[#0B0B0B]/95 text-white border-white/10'
+          ? 'bg-[#EAEAEA]/92 text-[#0B0B0B] border-black/10'
+          : 'bg-[#0B0B0B]/92 text-white border-white/10'
       }`}
     >
       <div className="max-w-[1440px] mx-auto px-5 sm:px-10 h-14 sm:h-16 flex items-center justify-between gap-6">
@@ -79,7 +78,7 @@ export const Navbar: React.FC = () => {
           <VoscomoLogo variant="lockup" invert={isArchitecturalLight} />
         </a>
 
-        {/* Zone 2: Streamlined 5-Link Primary Navigation */}
+        {/* Zone 2: Dedicated Full-Page Navigation (5 Pages) */}
         <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-6 xl:gap-8">
           {PRIMARY_NAV_ITEMS.map((item) => {
             const active = isItemActive(item);
@@ -91,6 +90,7 @@ export const Navbar: React.FC = () => {
                   e.preventDefault();
                   handleNavItem(item);
                 }}
+                aria-current={active ? 'page' : undefined}
                 className={`relative py-1 text-xs font-medium tracking-[0.14em] uppercase whitespace-nowrap shrink-0 transition-colors ${
                   active
                     ? isArchitecturalLight
@@ -105,7 +105,7 @@ export const Navbar: React.FC = () => {
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-[#FF4D00]"
+                    className="absolute left-0 right-0 -bottom-0.5 h-[2px] voscomo-spectrum-bar"
                   />
                 )}
               </a>
@@ -113,7 +113,7 @@ export const Navbar: React.FC = () => {
           })}
         </nav>
 
-        {/* Zone 3: Optional Active Soundtrack Control + Primary CTA + Mobile Menu Trigger */}
+        {/* Zone 3: Active Soundtrack Control + Dedicated Contact Page CTA + Mobile Menu */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           {isActive && (
             <button
@@ -129,7 +129,7 @@ export const Navbar: React.FC = () => {
               }`}
             >
               {soundEnabled ? (
-                <Volume2 className="w-3.5 h-3.5 text-[#FF4D00] shrink-0" />
+                <Volume2 className="w-3.5 h-3.5 voscomo-accent-text shrink-0" />
               ) : (
                 <VolumeX className="w-3.5 h-3.5 shrink-0" />
               )}
@@ -139,14 +139,20 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => openInquiryDrawer('general')}
-            className={`hidden sm:inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-xs font-semibold tracking-[0.14em] uppercase whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              isArchitecturalLight
-                ? 'bg-[#0B0B0B] text-white hover:bg-[#FF4D00]'
-                : 'bg-[#FF4D00] text-white hover:bg-[#D94E1F]'
+            className={`hidden sm:inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-xs font-semibold tracking-[0.14em] uppercase whitespace-nowrap shrink-0 transition-all hover:-translate-y-0.5 cursor-pointer text-white ${
+              isArchitecturalLight ? 'bg-[#0B0B0B]' : 'bg-[#0B0B0B]/85 border'
             }`}
+            style={
+              isArchitecturalLight
+                ? undefined
+                : {
+                    borderColor: 'var(--page-accent)',
+                    boxShadow: '0 0 20px -6px var(--page-glow-1)',
+                  }
+            }
           >
             <span>Start a Project</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <ArrowUpRight className="w-3.5 h-3.5" style={!isArchitecturalLight ? { color: 'var(--page-accent)' } : undefined} />
           </button>
 
           <button
@@ -161,7 +167,16 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Responsive Mobile Navigation Drawer (Exact 5 Links) */}
+      {/* Animated dynamic spectrum hairline edge synchronized with route transitions */}
+      <div
+        key={transitionKey}
+        aria-hidden="true"
+        className={`h-[2px] w-full voscomo-spectrum-bar ${
+          transitionKey > 0 ? 'voscomo-spectrum-bar-enter' : 'opacity-70'
+        }`}
+      />
+
+      {/* Responsive Mobile Navigation Drawer (5 Dedicated Pages) */}
       {mobileOpen && (
         <nav
           aria-label="Mobile Navigation"
@@ -182,7 +197,7 @@ export const Navbar: React.FC = () => {
                   handleNavItem(item);
                 }}
                 className={`py-3 min-h-[44px] flex items-center justify-between text-sm font-medium tracking-[0.16em] uppercase border-b border-current/10 ${
-                  active ? 'text-[#FF4D00]' : ''
+                  active ? 'voscomo-accent-text' : ''
                 }`}
               >
                 <span>{item.label}</span>
@@ -196,7 +211,8 @@ export const Navbar: React.FC = () => {
               setMobileOpen(false);
               openInquiryDrawer('general');
             }}
-            className="mt-4 w-full py-3.5 min-h-[44px] bg-[#FF4D00] text-white text-xs font-semibold tracking-[0.18em] uppercase cursor-pointer"
+            className="mt-4 w-full py-3.5 min-h-[44px] text-white text-xs font-semibold tracking-[0.18em] uppercase cursor-pointer"
+            style={{ background: 'var(--page-gradient)' }}
           >
             Start a Project
           </button>

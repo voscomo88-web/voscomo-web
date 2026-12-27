@@ -1,26 +1,30 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import type { TransitionDirection } from '../../lib/navigation';
+import type { PageColorTheme } from '../../lib/pageThemes';
 
 interface VoscomoTransitionProps {
   transitionKey: number;
   direction: TransitionDirection;
+  theme: PageColorTheme;
   children: React.ReactNode;
 }
 
 /**
- * Signature VOSCOMO Corner-Wave Transition:
- * Sweeps each incoming page dynamically out from the lower corner (bottom-right when
- * moving forward, bottom-left when returning) paired with a synchronized, GPU-composited
- * colorful wave lighting crest that washes diagonally across the viewport.
+ * Signature VOSCOMO Corner-Wave Dynamic Transition:
+ * Sweeps every incoming page smoothly out from the active lower corner paired with
+ * a synchronized, GPU-composited multi-layer color wave tailored to the destination
+ * page's own dynamic palette.
  */
 export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
   transitionKey,
   direction,
+  theme,
   children,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const cornerWaveRef = useRef<HTMLDivElement | null>(null);
+  const edgeRingRef = useRef<HTMLDivElement | null>(null);
   const primaryRibbonRef = useRef<HTMLDivElement | null>(null);
   const echoWaveRef = useRef<HTMLDivElement | null>(null);
 
@@ -31,18 +35,19 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
 
     const container = containerRef.current;
     const cornerWave = cornerWaveRef.current;
+    const edgeRing = edgeRingRef.current;
     const primaryRibbon = primaryRibbonRef.current;
     const echoWave = echoWaveRef.current;
     if (!container) return;
 
     const isForward = direction === 'forward';
     const origin = isForward ? '100% 100%' : '0% 100%';
-    const enterX = isForward ? '6.5vw' : '-6.5vw';
-    const enterY = '4.5vh';
-    const enterRotate = isForward ? 0.8 : -0.8;
+    const enterX = isForward ? '5.5vw' : '-5.5vw';
+    const enterY = '4vh';
+    const enterRotate = isForward ? 0.65 : -0.65;
 
     const ctx = gsap.context(() => {
-      // 1. Incoming page dynamic corner surge
+      // 1. Incoming page kinetic corner surge & crisp settle
       gsap.set(container, {
         transformOrigin: origin,
         willChange: 'transform, opacity',
@@ -50,10 +55,10 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
       gsap.fromTo(
         container,
         {
-          opacity: 0.18,
+          opacity: 0.14,
           x: enterX,
           y: enterY,
-          scale: 0.96,
+          scale: 0.965,
           rotation: enterRotate,
         },
         {
@@ -62,75 +67,97 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
           y: 0,
           scale: 1,
           rotation: 0,
-          duration: 0.62,
+          duration: 0.68,
           ease: 'expo.out',
           clearProps: 'transform,opacity,transformOrigin,willChange',
         },
       );
 
-      // 2. Expanding radial colorful wave bursting from the active bottom corner
+      // 2. Primary expanding corner color wave burst
       if (cornerWave) {
         gsap.set(cornerWave, {
           transformOrigin: origin,
           willChange: 'transform, opacity',
-          left: isForward ? 'auto' : '-25vmax',
-          right: isForward ? '-25vmax' : 'auto',
-          bottom: '-25vmax',
+          left: isForward ? 'auto' : '-26vmax',
+          right: isForward ? '-26vmax' : 'auto',
+          bottom: '-26vmax',
         });
         gsap.fromTo(
           cornerWave,
-          { scale: 0.12, opacity: 0.95 },
+          { scale: 0.1, opacity: 0.98 },
           {
-            scale: 3.1,
+            scale: 3.35,
             opacity: 0,
-            duration: 0.82,
+            duration: 0.88,
             ease: 'power2.out',
             clearProps: 'willChange',
           },
         );
       }
 
-      // 3. Leading prismatic diagonal wave crest sweeping corner-to-corner
-      if (primaryRibbon) {
-        gsap.set(primaryRibbon, {
-          willChange: 'transform, opacity',
-          rotation: isForward ? -34 : 34,
-        });
-        gsap.fromTo(
-          primaryRibbon,
-          {
-            xPercent: isForward ? 115 : -115,
-            yPercent: 45,
-            opacity: 0.95,
-          },
-          {
-            xPercent: isForward ? -135 : 135,
-            yPercent: -55,
-            opacity: 0,
-            duration: 0.74,
-            ease: 'power2.inOut',
-            clearProps: 'willChange',
-          },
-        );
-      }
-
-      // 4. Secondary harmonic trailing wave for layered color depth
-      if (echoWave) {
-        gsap.set(echoWave, {
-          transformOrigin: origin,
+      // 3. Razor-crisp luminous shockwave ring expanding from the corner
+      if (edgeRing) {
+        gsap.set(edgeRing, {
+          transformOrigin: '50% 50%',
           willChange: 'transform, opacity',
           left: isForward ? 'auto' : '-18vmax',
           right: isForward ? '-18vmax' : 'auto',
           bottom: '-18vmax',
         });
         gsap.fromTo(
-          echoWave,
-          { scale: 0.08, opacity: 0.82 },
+          edgeRing,
+          { scale: 0.25, opacity: 0.95 },
           {
-            scale: 2.55,
+            scale: 4.1,
+            opacity: 0,
+            duration: 0.84,
+            ease: 'power3.out',
+            clearProps: 'willChange',
+          },
+        );
+      }
+
+      // 4. Diagonal prismatic light ribbon sweeping corner-to-corner
+      if (primaryRibbon) {
+        gsap.set(primaryRibbon, {
+          willChange: 'transform, opacity',
+          rotation: isForward ? -32 : 32,
+        });
+        gsap.fromTo(
+          primaryRibbon,
+          {
+            xPercent: isForward ? 120 : -120,
+            yPercent: 48,
+            opacity: 0.95,
+          },
+          {
+            xPercent: isForward ? -135 : 135,
+            yPercent: -52,
             opacity: 0,
             duration: 0.78,
-            delay: 0.08,
+            ease: 'power2.inOut',
+            clearProps: 'willChange',
+          },
+        );
+      }
+
+      // 5. Secondary harmonic trailing wave pulse
+      if (echoWave) {
+        gsap.set(echoWave, {
+          transformOrigin: origin,
+          willChange: 'transform, opacity',
+          left: isForward ? 'auto' : '-20vmax',
+          right: isForward ? '-20vmax' : 'auto',
+          bottom: '-20vmax',
+        });
+        gsap.fromTo(
+          echoWave,
+          { scale: 0.08, opacity: 0.88 },
+          {
+            scale: 2.75,
+            opacity: 0,
+            duration: 0.82,
+            delay: 0.09,
             ease: 'power3.out',
             clearProps: 'willChange',
           },
@@ -143,42 +170,51 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
 
   return (
     <div className="relative overflow-x-clip">
-      {/* GPU-composited corner-origin colorful wave lighting stage */}
+      {/* GPU-composited dynamic corner-origin wave lighting stage */}
       <div
         aria-hidden="true"
         data-testid="voscomo-wave-transition"
+        data-wave-theme={theme.id}
         className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
       >
-        {/* Primary expanding corner spectrum wave */}
+        {/* Primary expanding corner spectrum wave (destination page palette) */}
         <div
           ref={cornerWaveRef}
-          className="absolute w-[62vmax] h-[62vmax] rounded-full opacity-0"
+          className="absolute w-[64vmax] h-[64vmax] rounded-full opacity-0"
           style={{
             mixBlendMode: 'screen',
-            background:
-              'radial-gradient(circle at center, rgba(255,255,255,0.42) 0%, rgba(255,77,0,0.68) 20%, rgba(255,158,0,0.46) 36%, rgba(255,46,126,0.42) 52%, rgba(123,47,255,0.34) 66%, rgba(0,212,255,0.22) 78%, transparent 92%)',
+            background: `radial-gradient(circle at center, rgba(255,255,255,0.48) 0%, ${theme.accent}CC 20%, ${theme.accent2}88 40%, ${theme.accent3}66 60%, transparent 86%)`,
+          }}
+        />
+
+        {/* Crisp luminous leading shockwave ring */}
+        <div
+          ref={edgeRingRef}
+          className="absolute w-[36vmax] h-[36vmax] rounded-full opacity-0 border-2"
+          style={{
+            borderColor: theme.accent,
+            boxShadow: `0 0 36px ${theme.glow1}, inset 0 0 24px ${theme.glow2}`,
+            mixBlendMode: 'screen',
           }}
         />
 
         {/* Secondary harmonic trailing color pulse */}
         <div
           ref={echoWaveRef}
-          className="absolute w-[48vmax] h-[48vmax] rounded-full opacity-0"
+          className="absolute w-[50vmax] h-[50vmax] rounded-full opacity-0"
           style={{
             mixBlendMode: 'screen',
-            background:
-              'radial-gradient(circle at center, rgba(255,190,60,0.38) 0%, rgba(255,46,126,0.34) 38%, rgba(0,212,255,0.3) 64%, transparent 86%)',
+            background: `radial-gradient(circle at center, ${theme.accent2}80 0%, ${theme.accent3}66 42%, transparent 82%)`,
           }}
         />
 
-        {/* Diagonal prismatic light crest racing across the viewport */}
+        {/* Diagonal prismatic light crest racing corner-to-corner */}
         <div
           ref={primaryRibbonRef}
           className="absolute -inset-y-1/2 left-0 w-full opacity-0"
           style={{
             mixBlendMode: 'screen',
-            background:
-              'linear-gradient(90deg, transparent 0%, rgba(0,212,255,0.28) 26%, rgba(123,47,255,0.42) 38%, rgba(255,46,126,0.5) 47%, rgba(255,77,0,0.62) 54%, rgba(255,255,255,0.48) 57%, rgba(255,180,40,0.42) 63%, transparent 82%)',
+            background: `linear-gradient(90deg, transparent 0%, ${theme.accent3}55 24%, ${theme.accent2}77 40%, ${theme.accent}99 50%, rgba(255,255,255,0.52) 55%, ${theme.accent2}66 62%, transparent 84%)`,
           }}
         />
       </div>

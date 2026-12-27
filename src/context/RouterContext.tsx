@@ -16,6 +16,7 @@ import {
   type TransitionDirection,
   type VoscomoRoute,
 } from '../lib/navigation';
+import { resolvePageColorTheme, type PageColorTheme } from '../lib/pageThemes';
 import type { ServiceInquiryType } from '../lib/contact';
 
 export type WorkFilterKey = 'all' | 'videography' | 'photography' | 'digitalDesign';
@@ -24,6 +25,7 @@ interface RouterContextValue {
   route: VoscomoRoute;
   pathname: string;
   projectStoryId: string | null;
+  pageTheme: PageColorTheme;
   workFilter: WorkFilterKey;
   setWorkFilter: (filter: WorkFilterKey) => void;
   direction: TransitionDirection;
@@ -56,6 +58,19 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const route = normalizeRoute(pathname);
   const projectStoryId = getProjectStoryId(pathname);
+  const pageTheme = resolvePageColorTheme(route, projectStoryId);
+
+  // Sync dynamic page color palette CSS custom properties globally on route change
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--page-accent', pageTheme.accent);
+    root.style.setProperty('--page-accent-2', pageTheme.accent2);
+    root.style.setProperty('--page-accent-3', pageTheme.accent3);
+    root.style.setProperty('--page-glow-1', pageTheme.glow1);
+    root.style.setProperty('--page-glow-2', pageTheme.glow2);
+    root.style.setProperty('--page-glow-3', pageTheme.glow3);
+    root.style.setProperty('--page-gradient', pageTheme.gradient);
+  }, [pageTheme]);
 
   useEffect(() => {
     const meta = VOSCOMO_ROUTES[route];
@@ -165,50 +180,73 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [pushAppPath],
   );
 
-  const navigateToSection = useCallback((sectionId: string) => {
-    const cleanId = sectionId.replace(/^#/, '');
-    const scrollToTarget = () => {
-      const targetEl = document.getElementById(cleanId);
-      if (targetEl) {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return true;
+  const navigateToSection = useCallback(
+    (sectionId: string) => {
+      const cleanId = sectionId.replace(/^#/, '');
+      // Route primary flagship sections to their own dedicated full pages
+      if (cleanId === 'colour-science' || cleanId === 'color-science') {
+        pushAppPath('/colour-science');
+        return;
       }
-      return false;
-    };
-
-    const currentRoute = normalizeRoute(pathnameRef.current);
-    if (currentRoute === '/' || currentRoute === '/studio') {
-      if (!scrollToTarget()) {
-        window.setTimeout(scrollToTarget, 120);
+      if (cleanId === 'about' || cleanId === 'philosophy') {
+        pushAppPath('/about');
+        return;
       }
-      if (window.location.hash !== `#${cleanId}`) {
-        window.history.replaceState({ route: currentRoute }, '', `${currentRoute}#${cleanId}`);
+      if (cleanId === 'contact') {
+        pushAppPath('/contact');
+        return;
       }
-      return;
-    }
+      if (cleanId === 'work') {
+        pushAppPath('/work');
+        return;
+      }
 
-    const dir = resolveTransitionDirection(pathnameRef.current, '/');
-    window.history.pushState({ route: '/' }, '', `/#${cleanId}`);
-    setDirection(dir);
-    setTransitionKey((k) => k + 1);
-    setPathname('/');
+      const scrollToTarget = () => {
+        const targetEl = document.getElementById(cleanId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return true;
+        }
+        return false;
+      };
 
-    let attempts = 0;
-    const tryScroll = () => {
-      if (scrollToTarget() || attempts >= 10) return;
-      attempts += 1;
+      const currentRoute = normalizeRoute(pathnameRef.current);
+      if (currentRoute === '/' || currentRoute === '/studio') {
+        if (!scrollToTarget()) {
+          window.setTimeout(scrollToTarget, 120);
+        }
+        if (window.location.hash !== `#${cleanId}`) {
+          window.history.replaceState({ route: currentRoute }, '', `${currentRoute}#${cleanId}`);
+        }
+        return;
+      }
+
+      const dir = resolveTransitionDirection(pathnameRef.current, '/');
+      window.history.pushState({ route: '/' }, '', `/#${cleanId}`);
+      setDirection(dir);
+      setTransitionKey((k) => k + 1);
+      setPathname('/');
+
+      let attempts = 0;
+      const tryScroll = () => {
+        if (scrollToTarget() || attempts >= 10) return;
+        attempts += 1;
+        window.setTimeout(tryScroll, 80);
+      };
       window.setTimeout(tryScroll, 80);
-    };
-    window.setTimeout(tryScroll, 80);
-  }, []);
+    },
+    [pushAppPath],
+  );
 
+  // Navigate directly to the dedicated full /contact page instead of opening a side drawer
   const openInquiryDrawer = useCallback(
     (service: ServiceInquiryType = 'general', contextNote = '') => {
       setInquiryService(service);
       setInquiryContextNote(contextNote);
-      setInquiryOpen(true);
+      setInquiryOpen(false);
+      pushAppPath('/contact');
     },
-    [],
+    [pushAppPath],
   );
 
   const closeInquiryDrawer = useCallback(() => {
@@ -221,6 +259,7 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         route,
         pathname,
         projectStoryId,
+        pageTheme,
         workFilter,
         setWorkFilter,
         direction,

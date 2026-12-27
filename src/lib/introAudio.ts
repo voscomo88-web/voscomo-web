@@ -63,3 +63,37 @@ export function computeIntroMusicVolume(
 
   return Math.max(0, Math.min(1, safeTarget * gain));
 }
+
+/**
+ * Computes a target seek position (in seconds) strictly when an unmute or delayed
+ * gesture-unlock would otherwise play from 0:00 or fall far behind the continuous
+ * intro timeline. Returns null when the native audio element is already progressing
+ * smoothly and must NOT be seeked.
+ */
+export function resolveContinuousPlaybackTime(
+  audioCurrentTimeSec: number,
+  timelineElapsedSec: number,
+  audioIsPaused: boolean,
+  durationSec: number = INTRO_MUSIC_DURATION_SEC,
+): number | null {
+  if (!Number.isFinite(timelineElapsedSec) || timelineElapsedSec <= 0.25) {
+    return null;
+  }
+  const safeMedia = Number.isFinite(audioCurrentTimeSec) ? Math.max(0, audioCurrentTimeSec) : 0;
+  const maxSeek = Math.max(0, durationSec - 0.1);
+  const clampedTimeline = Math.min(timelineElapsedSec, maxSeek);
+
+  // When audio is already playing smoothly, never disturb or seek it
+  if (!audioIsPaused && safeMedia > 0.05) {
+    return null;
+  }
+
+  // If audio was never started (still near 0s) or fell > 1.0s behind while paused,
+  // join seamlessly at the continuous timeline position instead of restarting at 0:00
+  if (safeMedia <= 0.05 || clampedTimeline - safeMedia > 1.0) {
+    return clampedTimeline;
+  }
+
+  return null;
+}
+

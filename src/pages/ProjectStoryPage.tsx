@@ -217,7 +217,7 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
 
   return (
     <article
-      className="bg-[#0B0B0B] text-white min-h-screen"
+      className="relative z-10 bg-transparent text-white min-h-screen"
       data-testid="project-story-page"
     >
       {/* Editorial Story Header */}

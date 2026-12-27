@@ -5,8 +5,9 @@ import { IntroAudioProvider, useIntroAudio } from './context/IntroAudioContext';
 import { Navbar } from './components/navigation/Navbar';
 import { MobileQuickBar } from './components/navigation/MobileQuickBar';
 import { Footer } from './components/footer/Footer';
-import { InquiryDrawer } from './components/contact/InquiryDrawer';
+import { DynamicColorAtmosphere } from './components/branding/DynamicColorAtmosphere';
 import { VoscomoTransition } from './components/transitions/VoscomoTransition';
+import { VOSCOMO_ROUTES } from './lib/navigation';
 import { HomePage } from './pages/HomePage';
 
 const StatueIntro = lazy(() =>
@@ -17,6 +18,12 @@ const WorkPage = lazy(() =>
 );
 const ProjectStoryPage = lazy(() =>
   import('./pages/ProjectStoryPage').then((m) => ({ default: m.ProjectStoryPage })),
+);
+const ColourSciencePage = lazy(() =>
+  import('./pages/ColourSciencePage').then((m) => ({ default: m.ColourSciencePage })),
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })),
 );
 const MotionPage = lazy(() =>
   import('./pages/MotionPage').then((m) => ({ default: m.MotionPage })),
@@ -65,9 +72,9 @@ const IntroShellFallback: React.FC = () => (
 );
 
 const RouteLoadingFallback: React.FC = () => (
-  <div className="min-h-[60vh] bg-[#0B0B0B] flex flex-col items-center justify-center px-6">
+  <div className="min-h-[60vh] bg-transparent flex flex-col items-center justify-center px-6">
     <div className="w-28 h-[2px] bg-white/15 overflow-hidden">
-      <div className="voscomo-loader-bar h-full w-1/2 bg-[#FF4D00]" />
+      <div className="voscomo-loader-bar h-full w-1/2 voscomo-accent-bg" />
     </div>
   </div>
 );
@@ -76,7 +83,7 @@ function shouldSkipIntroOnLoad(): boolean {
   if (typeof window === 'undefined') return true;
   const params = new URLSearchParams(window.location.search);
   if (params.get('intro') === '1') return false;
-  // Direct deep links into work, project story, division, or contact pages open immediately
+  // Direct deep links into dedicated pages open immediately
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   return path !== '/' && path !== '/studio';
 }
@@ -87,8 +94,11 @@ interface FlagshipShellProps {
 }
 
 const FlagshipShell: React.FC<FlagshipShellProps> = ({ showIntro, setShowIntro }) => {
-  const { route, projectStoryId, direction, transitionKey } = useVoscomoRouter();
+  const { route, projectStoryId, pageTheme, direction, transitionKey } = useVoscomoRouter();
   const { replay: replayMusic } = useIntroAudio();
+
+  const isLightSurface =
+    !projectStoryId && VOSCOMO_ROUTES[route]?.divisionTheme === 'architectural';
 
   useEffect(() => {
     document.body.dataset.voscomoState = showIntro ? 'intro' : 'studio';
@@ -105,6 +115,10 @@ const FlagshipShell: React.FC<FlagshipShellProps> = ({ showIntro, setShowIntro }
         return <HomePage />;
       case '/work':
         return <WorkPage />;
+      case '/colour-science':
+        return <ColourSciencePage />;
+      case '/about':
+        return <AboutPage />;
       case '/motion':
         return <MotionPage />;
       case '/still':
@@ -136,23 +150,34 @@ const FlagshipShell: React.FC<FlagshipShellProps> = ({ showIntro, setShowIntro }
         </Suspense>
       )}
 
-      <div className="min-h-screen flex flex-col bg-[#0B0B0B]">
+      <div
+        className={`relative min-h-screen flex flex-col transition-colors duration-500 ${
+          isLightSurface ? 'bg-[#EAEAEA] text-[#0B0B0B]' : 'bg-[#0B0B0B] text-white'
+        }`}
+      >
+        <DynamicColorAtmosphere theme={pageTheme} isLightSurface={isLightSurface} />
+
         <Navbar />
-        <main className="flex-1">
-          <VoscomoTransition transitionKey={transitionKey} direction={direction}>
+        <main className="relative z-10 flex-1">
+          <VoscomoTransition
+            transitionKey={transitionKey}
+            direction={direction}
+            theme={pageTheme}
+          >
             <Suspense fallback={<RouteLoadingFallback />}>{renderPage()}</Suspense>
           </VoscomoTransition>
         </main>
-        <Footer
-          onReplayIntro={() => {
-            replayMusic();
-            setShowIntro(true);
-          }}
-        />
+        <div className="relative z-10">
+          <Footer
+            onReplayIntro={() => {
+              replayMusic();
+              setShowIntro(true);
+            }}
+          />
+        </div>
       </div>
 
       {!showIntro && <MobileQuickBar />}
-      <InquiryDrawer />
     </>
   );
 };

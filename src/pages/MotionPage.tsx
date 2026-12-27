@@ -108,7 +108,7 @@ export const MotionPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#0B0B0B] text-white min-h-screen">
+    <div className="relative z-10 bg-transparent text-white min-h-screen">
       {/* Division Header */}
       <section className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-10 pb-10 border-b border-white/10">
         <button

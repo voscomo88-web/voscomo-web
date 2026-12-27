@@ -19,7 +19,8 @@ export const MobileQuickBar: React.FC = () => {
       <button
         type="button"
         onClick={() => openInquiryDrawer('general')}
-        className="flex items-center justify-center gap-1.5 bg-[#FF4D00] hover:bg-[#D94E1F] text-white text-[11px] font-semibold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap"
+        className="flex items-center justify-center gap-1.5 text-white text-[11px] font-semibold tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap transition-colors"
+        style={{ background: 'var(--page-gradient)' }}
       >
         <span>Book</span>
         <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />

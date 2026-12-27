@@ -41,7 +41,7 @@ export const JournalPage: React.FC = () => {
   }, [activeEntry]);
 
   return (
-    <div className="bg-[#EAEAEA] text-[#0B0B0B] min-h-screen">
+    <div className="relative z-10 bg-transparent text-[#0B0B0B] min-h-screen">
       <section className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-10 pb-10 border-b border-black/15">
         <button
           type="button"

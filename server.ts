@@ -365,6 +365,8 @@ async function startServer(): Promise<void> {
       '/',
       '/studio',
       '/work',
+      '/colour-science',
+      '/about',
       '/motion',
       '/still',
       '/design',

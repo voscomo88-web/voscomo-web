@@ -544,12 +544,8 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
   }, [killAllIntroTweens, replayMusic]);
 
   const handleEnterWithSound = useCallback(() => {
-    if (elapsedRef.current < 4) {
-      handleReplay();
-      return;
-    }
     ensureStartedOnGesture();
-  }, [ensureStartedOnGesture, handleReplay]);
+  }, [ensureStartedOnGesture]);
 
   // Auto-advance smoothly after intro finishes if visitor watches full sequence
   useEffect(() => {

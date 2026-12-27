@@ -1909,6 +1909,8 @@ async function startServer() {
       "/",
       "/studio",
       "/work",
+      "/colour-science",
+      "/about",
       "/motion",
       "/still",
       "/design",
