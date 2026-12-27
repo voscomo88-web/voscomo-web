@@ -87,15 +87,15 @@ export const WorkPage: React.FC = () => {
     <div className="relative z-10 bg-transparent text-white min-h-screen">
       {/* Header Band */}
       <section className="max-w-[1440px] mx-auto px-5 sm:px-10 pt-14 pb-10 sm:pt-20 sm:pb-12 border-b border-white/10">
-        <p className="text-xs font-medium tracking-[0.22em] uppercase voscomo-accent-text">
+        <p className="voscomo-hero-reveal text-xs font-medium tracking-[0.22em] uppercase voscomo-accent-text">
           VOSCOMO Work
         </p>
         <div className="mt-4 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div className="max-w-3xl">
-            <h1 className="voscomo-headline font-display font-extrabold text-[clamp(1.85rem,4vw,3rem)] leading-[1.06] tracking-[-0.022em]">
+            <h1 className="voscomo-hero-reveal-delay-1 voscomo-headline font-display font-extrabold text-[clamp(1.85rem,4vw,3rem)] leading-[1.06] tracking-[-0.022em]">
               {activeMeta.heading}
             </h1>
-            <p className="mt-4 text-sm sm:text-base text-[#EAEAEA]/75 leading-relaxed max-w-2xl">
+            <p className="voscomo-hero-reveal-delay-2 mt-4 text-sm sm:text-base text-[#EAEAEA]/75 leading-relaxed max-w-2xl">
               {activeMeta.description}
             </p>
           </div>

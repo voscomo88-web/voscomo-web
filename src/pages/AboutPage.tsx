@@ -55,14 +55,14 @@ export const AboutPage: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-7">
-            <p className="text-xs font-medium tracking-[0.22em] uppercase voscomo-accent-text">
+            <p className="voscomo-hero-reveal text-xs font-medium tracking-[0.22em] uppercase voscomo-accent-text">
               About VOSCOMO
             </p>
-            <h1 className="voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.65rem,3vw,2.65rem)] leading-[1.1] tracking-[-0.02em]">
+            <h1 className="voscomo-hero-reveal-delay-1 voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.65rem,3vw,2.65rem)] leading-[1.1] tracking-[-0.02em]">
               An independent visual studio shaping cinema, photography, and digital design with
               clarity.
             </h1>
-            <p className="mt-5 text-sm sm:text-base text-[#0B0B0B]/78 max-w-2xl leading-relaxed">
+            <p className="voscomo-hero-reveal-delay-2 mt-5 text-sm sm:text-base text-[#0B0B0B]/78 max-w-2xl leading-relaxed">
               From commercial motion pieces and architectural stills to brand visuals and digital
               flagships, VOSCOMO pairs disciplined composition with deliberate colour and calm,
               modern presentation.
@@ -99,7 +99,7 @@ export const AboutPage: React.FC = () => {
           </div>
 
           <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-            <DynamicReveal className="aspect-[3/4] overflow-hidden bg-[#141414] border border-black/10">
+            <DynamicReveal variant="curtain" className="aspect-[3/4] overflow-hidden bg-[#141414] border border-black/10">
               <EditorialImage
                 src={VOSCOMO_ASSETS.statueReference}
                 alt="Classical marble study illuminating sculptural proportion"
@@ -108,7 +108,8 @@ export const AboutPage: React.FC = () => {
               />
             </DynamicReveal>
             <DynamicReveal
-              delayMs={90}
+              variant="curtain"
+              delayMs={120}
               className="aspect-[3/4] overflow-hidden bg-[#141414] border border-black/10 mt-6"
             >
               <EditorialImage

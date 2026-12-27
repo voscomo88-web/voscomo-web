@@ -53,13 +53,13 @@ export const ContactPage: React.FC = () => {
           <span>Back to Home</span>
         </button>
 
-        <p className="text-xs tracking-[0.22em] uppercase voscomo-accent-text">
+        <p className="voscomo-hero-reveal text-xs tracking-[0.22em] uppercase voscomo-accent-text">
           Client Conversion &amp; Studio Desk
         </p>
-        <h1 className="voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.85rem,6vw,3.75rem)] tracking-tight">
+        <h1 className="voscomo-hero-reveal-delay-1 voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.85rem,6vw,3.75rem)] tracking-tight">
           CONTACT VOSCOMO
         </h1>
-        <p className="mt-4 text-sm sm:text-base text-[#EAEAEA]/78 max-w-2xl leading-relaxed">
+        <p className="voscomo-hero-reveal-delay-2 mt-4 text-sm sm:text-base text-[#EAEAEA]/78 max-w-2xl leading-relaxed">
           Commission cinema, architectural photography, digital design, or comprehensive creative
           direction. Select a direct WhatsApp pathway or submit your project brief below.
         </p>

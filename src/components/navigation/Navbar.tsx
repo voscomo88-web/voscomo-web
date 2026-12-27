@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Menu, X, ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
 import { VoscomoLogo } from '../branding/VoscomoLogo';
 import { useVoscomoRouter } from '../../context/RouterContext';
 import { useIntroAudio } from '../../context/IntroAudioContext';
 import { VOSCOMO_ROUTES, type VoscomoRoute } from '../../lib/navigation';
+import { computeScrollProgress } from '../../lib/motionProfile';
 
 interface PrimaryNavItem {
   label: string;
@@ -23,6 +24,7 @@ export const Navbar: React.FC = () => {
   const { route, projectStoryId, transitionKey, navigate, openInquiryDrawer } = useVoscomoRouter();
   const { isActive, isPlaying, isMuted, remainingSec, toggleMute } = useIntroAudio();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const soundEnabled = isPlaying && !isMuted;
 
   const isArchitecturalLight =
@@ -34,6 +36,38 @@ export const Navbar: React.FC = () => {
     route === '/motion' ||
     route === '/still' ||
     route === '/design';
+
+  // Passive, rAF-throttled reading progress rail (zero React re-renders on scroll)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let rafId: number | null = null;
+
+    const update = () => {
+      rafId = null;
+      const bar = progressBarRef.current;
+      if (!bar) return;
+      const p = computeScrollProgress(
+        window.scrollY,
+        document.documentElement.scrollHeight,
+        window.innerHeight,
+      );
+      bar.style.transform = `scaleX(${p.toFixed(4)})`;
+    };
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [route, projectStoryId]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -167,14 +201,27 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Animated dynamic spectrum hairline edge synchronized with route transitions */}
-      <div
-        key={transitionKey}
-        aria-hidden="true"
-        className={`h-[2px] w-full voscomo-spectrum-bar ${
-          transitionKey > 0 ? 'voscomo-spectrum-bar-enter' : 'opacity-70'
-        }`}
-      />
+      {/* Animated dynamic spectrum edge + passive GPU scroll reading progress rail */}
+      <div className="relative h-[2px] w-full overflow-hidden">
+        <div
+          key={transitionKey}
+          aria-hidden="true"
+          className={`absolute inset-0 voscomo-spectrum-bar ${
+            transitionKey > 0 ? 'voscomo-spectrum-bar-enter' : 'opacity-45'
+          }`}
+        />
+        <div
+          ref={progressBarRef}
+          aria-hidden="true"
+          data-testid="scroll-progress-rail"
+          className="absolute inset-0 origin-left will-change-transform"
+          style={{
+            transform: 'scaleX(0)',
+            background: 'linear-gradient(90deg, rgba(255,255,255,0.65), var(--page-accent))',
+            opacity: 0.78,
+          }}
+        />
+      </div>
 
       {/* Responsive Mobile Navigation Drawer (5 Dedicated Pages) */}
       {mobileOpen && (

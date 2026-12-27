@@ -145,7 +145,7 @@ export const ShowreelModal: React.FC<ShowreelModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-5xl bg-[#0B0B0B] border border-white/15 text-white flex flex-col max-h-[94vh] overflow-hidden">
+      <div className="voscomo-modal-enter w-full max-w-5xl bg-[#0B0B0B] border border-white/15 text-white flex flex-col max-h-[94vh] overflow-hidden">
         {/* Top Theater Bar */}
         <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 border-b border-white/10 shrink-0">
           <div className="min-w-0">
@@ -188,10 +188,11 @@ export const ShowreelModal: React.FC<ShowreelModalProps> = ({
           ) : (
             <>
               <img
+                key={chapter.id}
                 src={chapter.imageUrl}
                 alt={chapter.title}
                 decoding="async"
-                className="w-full h-full object-cover transition-transform duration-300 ease-linear"
+                className="voscomo-cinema-chapter-enter w-full h-full object-cover transition-transform duration-300 ease-linear"
                 style={{
                   transform: isPlaying
                     ? `scale(${1.02 + (progress / 100) * 0.08})`

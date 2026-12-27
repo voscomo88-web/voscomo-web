@@ -74,14 +74,14 @@ export const ColourSciencePage: React.FC = () => {
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div className="max-w-4xl">
-            <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.22em] uppercase voscomo-accent-text">
+            <p className="voscomo-hero-reveal inline-flex items-center gap-2 text-xs font-medium tracking-[0.22em] uppercase voscomo-accent-text">
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>VOSCOMO Colour Science</span>
             </p>
-            <h1 className="voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] tracking-[-0.022em]">
+            <h1 className="voscomo-hero-reveal-delay-1 voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] tracking-[-0.022em]">
               Deliberate Colour. Calibrated Across Every Frame.
             </h1>
-            <p className="mt-4 text-sm sm:text-base text-[#EAEAEA]/78 max-w-2xl leading-relaxed">
+            <p className="voscomo-hero-reveal-delay-2 mt-4 text-sm sm:text-base text-[#EAEAEA]/78 max-w-2xl leading-relaxed">
               Colour is not an afterthought filter—it is the emotional architecture of a film,
               photograph, or campaign. Drag the interactive slider below to compare raw ungraded
               captures with finished VOSCOMO colour calibration.

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
 import { useVoscomoRouter } from '../context/RouterContext';
 import { useStudioData } from '../context/StudioDataContext';
@@ -13,6 +13,7 @@ import { ShowreelModal } from '../components/modals/ShowreelModal';
 import type { PortfolioProject } from '../data/portfolioData';
 import { mediaPostToPortfolioProject } from '../lib/mediaPosts';
 import { WORK_DIVISION_META } from '../lib/projectStories';
+import { computeHeroParallaxY, detectHardwareMotionProfile } from '../lib/motionProfile';
 
 const DEDICATED_PAGES = [
   {
@@ -57,6 +58,33 @@ export const HomePage: React.FC = () => {
   const { navigate, navigateToWork, navigateToProject, openInquiryDrawer } = useVoscomoRouter();
   const { curatedProjects, mediaPosts } = useStudioData();
   const [showreelOpen, setShowreelOpen] = useState(false);
+  const bannerImgRef = useRef<HTMLImageElement | null>(null);
+
+  // Subtle GPU-composited hero banner micro-parallax on capable hardware (zero React re-renders)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!detectHardwareMotionProfile().enableParallax) return;
+
+    let rafId: number | null = null;
+    const apply = () => {
+      rafId = null;
+      const img = bannerImgRef.current;
+      if (!img) return;
+      const shift = computeHeroParallaxY(window.scrollY, 26);
+      img.style.transform = `translate3d(0, ${shift}px, 0) scale(${(1 + shift / 900).toFixed(4)})`;
+    };
+    const onScroll = () => {
+      if (window.scrollY > 520) return;
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(apply);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
 
   const liveUploads = mediaPosts.map(mediaPostToPortfolioProject);
   const curatedHighlights: PortfolioProject[] = [
@@ -81,6 +109,7 @@ export const HomePage: React.FC = () => {
         data-testid="home-hero-banner"
       >
         <img
+          ref={bannerImgRef}
           src="/images/hero-banner.png"
           alt="VOSCOMO Creative Studio — Videography, Photography and Digital Design banner"
           width={1920}
@@ -88,7 +117,7 @@ export const HomePage: React.FC = () => {
           loading="eager"
           fetchPriority="high"
           decoding="async"
-          className="w-full h-auto md:h-[250px] lg:h-[270px] xl:h-[295px] 2xl:h-[380px] md:object-cover md:object-[center_36%] block max-w-[1920px] mx-auto"
+          className="w-full h-auto md:h-[250px] lg:h-[270px] xl:h-[295px] 2xl:h-[380px] md:object-cover md:object-[center_36%] block max-w-[1920px] mx-auto will-change-transform"
         />
       </div>
 
@@ -100,13 +129,13 @@ export const HomePage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           <div className="lg:col-span-7 flex flex-col justify-between">
             <div>
-              <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#0B0B0B]/65">
+              <p className="voscomo-hero-reveal text-xs font-medium tracking-[0.22em] uppercase text-[#0B0B0B]/65">
                 VOSCOMO Creative Studio · Digital Flagship
               </p>
-              <h1 className="voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.62rem,5.2vw,3.65rem)] leading-[1.03] tracking-[-0.025em] text-[#0B0B0B]">
+              <h1 className="voscomo-hero-reveal-delay-1 voscomo-headline mt-3 font-display font-extrabold text-[clamp(1.62rem,5.2vw,3.65rem)] leading-[1.03] tracking-[-0.025em] text-[#0B0B0B]">
                 WE CREATE WHAT THE EYE REMEMBERS.
               </h1>
-              <p className="mt-4 text-base sm:text-lg text-[#0B0B0B]/75 max-w-xl leading-relaxed">
+              <p className="voscomo-hero-reveal-delay-2 mt-4 text-base sm:text-lg text-[#0B0B0B]/75 max-w-xl leading-relaxed">
                 High-Tier Cinema, Elite Photography, Avant-Garde Digital Design.
               </p>
             </div>

@@ -860,3 +860,62 @@ test('Each primary destination has its own dedicated page route, zero side drawe
   assert.ok(!navSource.includes('/#about'));
   assert.ok(!navSource.includes('/#contact'));
 });
+
+test('Adaptive hardware motion profile, scroll rail math, magnetic bounds, and zero-rerender primitives work cleanly', async () => {
+  const fs = await import('node:fs');
+  const {
+    computeHeroParallaxY,
+    computeMagneticOffset,
+    computeScrollProgress,
+    resolveHardwareMotionProfile,
+  } = await import('./motionProfile');
+
+  // Modern desktop enables full cinematic suite
+  const desktop = resolveHardwareMotionProfile({
+    prefersReducedMotion: false,
+    hardwareConcurrency: 8,
+    deviceMemoryGb: 8,
+    isTouchOnly: false,
+  });
+  assert.equal(desktop.enableParallax, true);
+  assert.equal(desktop.enableCursorSpotlight, true);
+  assert.equal(desktop.enableAmbientAurora, true);
+
+  // Constrained low-core/saveData device scales secondary effects smoothly
+  const constrained = resolveHardwareMotionProfile({
+    prefersReducedMotion: false,
+    hardwareConcurrency: 2,
+    saveData: true,
+    isTouchOnly: true,
+  });
+  assert.equal(constrained.isConstrainedHardware, true);
+  assert.equal(constrained.enableParallax, false);
+  assert.equal(constrained.enableCursorSpotlight, false);
+  assert.equal(constrained.enableAmbientAurora, false);
+
+  // Scroll progress math clamped to [0, 1]
+  assert.equal(computeScrollProgress(0, 2000, 1000), 0);
+  assert.equal(computeScrollProgress(500, 2000, 1000), 0.5);
+  assert.equal(computeScrollProgress(1400, 2000, 1000), 1);
+  assert.equal(computeScrollProgress(100, 800, 900), 0);
+
+  // Magnetic offsets stay bounded and weighted
+  const bounded = computeMagneticOffset(1000, 1000, 0, 0, 0.2, 9);
+  assert.equal(bounded.x, 9);
+  assert.equal(bounded.y, 9);
+
+  // Hero parallax stays gentle and clamped
+  assert.equal(computeHeroParallaxY(-10, 26), 0);
+  assert.equal(computeHeroParallaxY(100, 26), 12);
+  assert.equal(computeHeroParallaxY(999, 26), 26);
+
+  // Verify InteractivePrimitives uses rAF direct mutation instead of setState on mousemove
+  const primSource = fs.readFileSync(
+    'src/components/interactions/InteractivePrimitives.tsx',
+    'utf8',
+  );
+  assert.ok(primSource.includes('requestAnimationFrame'));
+  assert.ok(!primSource.includes('setOffset'));
+  assert.ok(!primSource.includes('setTilt'));
+});
+

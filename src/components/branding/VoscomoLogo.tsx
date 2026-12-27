@@ -53,7 +53,7 @@ export const VoscomoLogo: React.FC<VoscomoLogoProps> = ({
 
   return (
     <span
-      className={`inline-flex items-center justify-center select-none shrink-0 ${sizeClasses} ${className}`}
+      className={`voscomo-logo-wrap inline-flex items-center justify-center select-none shrink-0 ${sizeClasses} ${className}`}
     >
       <img
         src={VOSCOMO_ASSETS.officialLogo}
