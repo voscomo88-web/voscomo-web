@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import type { TransitionDirection } from '../../lib/navigation';
 import type { PageColorTheme } from '../../lib/pageThemes';
@@ -60,7 +60,8 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
   }, [transitionPhase, direction]);
 
   // Phase 2: Incoming page weighted arrival + corner colour wave lighting sweep
-  useEffect(() => {
+  // useLayoutEffect runs synchronously before browser paint so colour waves never appear delayed
+  useLayoutEffect(() => {
     if (transitionKey === 0 || direction === 'none' || transitionPhase === 'exit') return;
     if (typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -74,9 +75,9 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
 
     const isForward = direction === 'forward';
     const origin = isForward ? '100% 100%' : '0% 100%';
-    const enterX = isForward ? '9vw' : '-9vw';
-    const enterY = '3.5vh';
-    const startClip = isForward ? 'inset(4% 0% 0% 4%)' : 'inset(4% 4% 0% 0%)';
+    const enterX = isForward ? '6vw' : '-6vw';
+    const enterY = '2.5vh';
+    const startClip = isForward ? 'inset(3% 0% 0% 3%)' : 'inset(3% 3% 0% 0%)';
 
     const ctx = gsap.context(() => {
       gsap.set(container, {
@@ -86,10 +87,10 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
       gsap.fromTo(
         container,
         {
-          opacity: 0.14,
+          opacity: 0.45,
           x: enterX,
           y: enterY,
-          scale: 0.96,
+          scale: 0.975,
           clipPath: startClip,
         },
         {
@@ -98,7 +99,7 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
           y: 0,
           scale: 1,
           clipPath: 'inset(0% 0% 0% 0%)',
-          duration: 0.78,
+          duration: 0.52,
           ease: 'expo.out',
           clearProps: 'transform,opacity,clipPath,transformOrigin,willChange',
         },
@@ -109,16 +110,16 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
           cornerWave,
           {
             opacity: 0.95,
-            scale: 0.25,
-            x: isForward ? '35%' : '-35%',
-            y: '35%',
+            scale: 0.45,
+            x: isForward ? '28%' : '-28%',
+            y: '28%',
           },
           {
             opacity: 0,
-            scale: 2.35,
-            x: isForward ? '-18%' : '18%',
-            y: '-24%',
-            duration: 0.95,
+            scale: 2.25,
+            x: isForward ? '-16%' : '16%',
+            y: '-20%',
+            duration: 0.58,
             ease: 'power3.out',
             clearProps: 'transform,opacity',
           },
@@ -128,11 +129,11 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
       if (edgeRing) {
         gsap.fromTo(
           edgeRing,
-          { opacity: 0.85, scale: 0.2 },
+          { opacity: 0.9, scale: 0.35 },
           {
             opacity: 0,
-            scale: 2.1,
-            duration: 0.85,
+            scale: 2.15,
+            duration: 0.52,
             ease: 'power2.out',
             clearProps: 'transform,opacity',
           },
@@ -143,15 +144,15 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
         gsap.fromTo(
           primaryRibbon,
           {
-            opacity: 0.88,
-            x: isForward ? '110%' : '-110%',
-            skewX: isForward ? -16 : 16,
+            opacity: 0.9,
+            x: isForward ? '85%' : '-85%',
+            skewX: isForward ? -14 : 14,
           },
           {
             opacity: 0,
-            x: isForward ? '-120%' : '120%',
+            x: isForward ? '-115%' : '115%',
             skewX: isForward ? -8 : 8,
-            duration: 0.82,
+            duration: 0.5,
             ease: 'power3.out',
             clearProps: 'transform,opacity',
           },
@@ -162,16 +163,16 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
         gsap.fromTo(
           echoWave,
           {
-            opacity: 0.7,
-            x: isForward ? '125%' : '-125%',
-            skewX: isForward ? -18 : 18,
+            opacity: 0.72,
+            x: isForward ? '95%' : '-95%',
+            skewX: isForward ? -16 : 16,
           },
           {
             opacity: 0,
-            x: isForward ? '-135%' : '135%',
+            x: isForward ? '-125%' : '125%',
             skewX: isForward ? -10 : 10,
-            duration: 0.98,
-            delay: 0.08,
+            duration: 0.58,
+            delay: 0.03,
             ease: 'power3.out',
             clearProps: 'transform,opacity',
           },
@@ -205,7 +206,9 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
           style={{
             mixBlendMode: 'screen',
             background: `radial-gradient(circle, ${theme.accent}CC 0%, ${theme.secondary}88 38%, ${theme.tertiary}33 64%, transparent 78%)`,
-            filter: 'blur(36px)',
+            filter: 'blur(28px)',
+            willChange: 'transform, opacity',
+            transform: 'translate3d(0, 0, 0)',
           }}
         />
         <div
@@ -214,7 +217,9 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
           style={{
             mixBlendMode: 'screen',
             border: `2px solid ${theme.tertiary}`,
-            boxShadow: `0 0 60px ${theme.accent}`,
+            boxShadow: `0 0 48px ${theme.accent}`,
+            willChange: 'transform, opacity',
+            transform: 'translate3d(0, 0, 0)',
           }}
         />
         <div
@@ -223,7 +228,9 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
           style={{
             mixBlendMode: 'screen',
             background: `linear-gradient(105deg, transparent 30%, ${theme.accent}66 46%, ${theme.secondary}88 54%, transparent 70%)`,
-            filter: 'blur(24px)',
+            filter: 'blur(20px)',
+            willChange: 'transform, opacity',
+            transform: 'translate3d(0, 0, 0)',
           }}
         />
         <div
@@ -232,7 +239,9 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
           style={{
             mixBlendMode: 'screen',
             background: `linear-gradient(105deg, transparent 34%, ${theme.tertiary}55 50%, ${theme.accent}33 62%, transparent 76%)`,
-            filter: 'blur(32px)',
+            filter: 'blur(24px)',
+            willChange: 'transform, opacity',
+            transform: 'translate3d(0, 0, 0)',
           }}
         />
       </div>

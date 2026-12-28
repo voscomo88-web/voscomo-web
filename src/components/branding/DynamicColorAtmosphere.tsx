@@ -36,7 +36,7 @@ export const DynamicColorAtmosphere: React.FC<DynamicColorAtmosphereProps> = ({ 
     >
       {/* Top-right drifting primary colour wash */}
       <div
-        className={`absolute -top-[18%] -right-[12%] w-[58vw] h-[58vw] max-w-[780px] max-h-[780px] rounded-full blur-[110px] transition-colors duration-700 ${
+        className={`absolute -top-[18%] -right-[12%] w-[58vw] h-[58vw] max-w-[780px] max-h-[780px] rounded-full blur-[110px] transition-colors duration-300 ${
           enableAurora ? 'voscomo-aurora-orb-a' : 'opacity-65'
         }`}
         style={{
@@ -46,7 +46,7 @@ export const DynamicColorAtmosphere: React.FC<DynamicColorAtmosphereProps> = ({ 
 
       {/* Bottom-left drifting secondary colour wash */}
       <div
-        className={`absolute -bottom-[22%] -left-[12%] w-[52vw] h-[52vw] max-w-[700px] max-h-[700px] rounded-full blur-[120px] transition-colors duration-700 ${
+        className={`absolute -bottom-[22%] -left-[12%] w-[52vw] h-[52vw] max-w-[700px] max-h-[700px] rounded-full blur-[120px] transition-colors duration-300 ${
           enableAurora ? 'voscomo-aurora-orb-b' : 'opacity-55'
         }`}
         style={{
@@ -56,7 +56,7 @@ export const DynamicColorAtmosphere: React.FC<DynamicColorAtmosphereProps> = ({ 
 
       {/* Subtle corner horizon tint */}
       <div
-        className="absolute inset-0 opacity-50 transition-opacity duration-700"
+        className="absolute inset-0 opacity-50 transition-opacity duration-300"
         style={{
           background: `radial-gradient(circle at 82% 10%, ${theme.glow} 0%, transparent 42%)`,
         }}

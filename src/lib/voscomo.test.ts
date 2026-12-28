@@ -833,6 +833,12 @@ test('Corner colour wave page transition preserves directional glide and layered
   assert.ok(transitionSource.includes("mixBlendMode: 'screen'"));
   assert.ok(transitionSource.includes('cornerWaveRef'));
   assert.ok(transitionSource.includes('primaryRibbonRef'));
+
+  const routerSource = fs.readFileSync('src/context/RouterContext.tsx', 'utf8');
+  assert.ok(routerSource.includes('triggerEntranceWave'));
+
+  const appSource = fs.readFileSync('src/App.tsx', 'utf8');
+  assert.ok(appSource.includes('triggerEntranceWave()'));
 });
 
 test('Each primary destination has its own dedicated page route, zero side drawer overlay, and distinct dynamic colour theme', async () => {

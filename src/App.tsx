@@ -93,8 +93,15 @@ interface FlagshipShellProps {
 }
 
 const FlagshipShell: React.FC<FlagshipShellProps> = ({ showIntro, setShowIntro }) => {
-  const { route, projectStoryId, pageTheme, direction, transitionPhase, transitionKey } =
-    useVoscomoRouter();
+  const {
+    route,
+    projectStoryId,
+    pageTheme,
+    direction,
+    transitionPhase,
+    transitionKey,
+    triggerEntranceWave,
+  } = useVoscomoRouter();
   const { stop: stopMusic, replay: replayMusic } = useIntroAudio();
 
   useEffect(() => {
@@ -153,6 +160,8 @@ const FlagshipShell: React.FC<FlagshipShellProps> = ({ showIntro, setShowIntro }
           <StatueIntro
             onComplete={() => {
               stopMusic();
+              window.scrollTo({ top: 0, behavior: 'auto' });
+              triggerEntranceWave();
               setShowIntro(false);
             }}
           />

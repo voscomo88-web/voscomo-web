@@ -28,10 +28,10 @@ const CORE_SERVICES: ServiceCategory[] = [
       'Cinematic filmmaking, commercial visuals, creative video production, and refined motion storytelling.',
     cta: 'Explore Motion',
     route: '/motion',
-    imageUrl: VOSCOMO_ASSETS.directionMoodboard,
-    imageAlt: 'Film production storyboards, contact sheets, and architectural lighting notes on studio desk',
-    imageWidth: 1200,
-    imageHeight: 896,
+    imageUrl: '/assets/aistudio/39dfabba34a76db6d79c2eefb55c7b23__1__35a1c9ce.jpg',
+    imageAlt: 'High-energy monochrome film production crew with cinema dolly rig, steadicam, and studio lighting',
+    imageWidth: 735,
+    imageHeight: 599,
     objectPosition: 'object-center',
   },
   {
@@ -41,11 +41,11 @@ const CORE_SERVICES: ServiceCategory[] = [
       'Editorial photography, architectural imagery, business visuals, and premium still production.',
     cta: 'Explore Photography',
     route: '/still',
-    imageUrl: VOSCOMO_ASSETS.fashionEditorial,
-    imageAlt: 'Architectural editorial portrait captured in crisp directional studio light against concrete',
-    imageWidth: 896,
-    imageHeight: 1200,
-    objectPosition: 'object-[center_18%]',
+    imageUrl: '/assets/aistudio/e8752285d43ce02fc1704eeb7635a853_c076022f.jpg',
+    imageAlt: 'Monochrome editorial photography studio featuring curved cyclorama, softbox lighting, tethered monitor, and wardrobe rack',
+    imageWidth: 736,
+    imageHeight: 1104,
+    objectPosition: 'object-[center_56%]',
   },
   {
     index: '03',
@@ -54,11 +54,11 @@ const CORE_SERVICES: ServiceCategory[] = [
       'Digital identities, visual communication, and sophisticated creative design.',
     cta: 'Explore Design',
     route: '/design',
-    imageUrl: VOSCOMO_ASSETS.designMonograph,
-    imageAlt: 'Minimalist obsidian brand identity monograph and print stationery with restrained burnt orange spine',
-    imageWidth: 1200,
-    imageHeight: 896,
-    objectPosition: 'object-center',
+    imageUrl: '/assets/aistudio/be52113ccfbc60d973bf7b842f1a375b_fa31e5b0.jpg',
+    imageAlt: 'Dual-monitor digital design workstation showing Figma layouts, typography, and cobalt blue editorial poster work',
+    imageWidth: 736,
+    imageHeight: 1308,
+    objectPosition: 'object-[center_56%]',
   },
 ];
 
@@ -80,13 +80,13 @@ export const HomePage: React.FC = () => {
             <figure className="h-full flex flex-col">
               <div className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[460px] xl:min-h-[520px] bg-[#121212] overflow-hidden border border-white/10">
                 <EditorialImage
-                  src={VOSCOMO_ASSETS.heroCinema}
-                  alt="Cinema camera slider filming a concrete cliffside residence illuminated at twilight"
-                  title="VOSCOMO Cinema Production"
+                  src="/src/assets/images/voscomo_studio_hero_v2_1798485888205.jpg"
+                  alt="High-angle editorial studio production with diverse creative crew, model in red on a white cyclorama, softbox lighting, and tethered monitors"
+                  title="VOSCOMO Studio Production"
                   priority
-                  width={1376}
-                  height={768}
-                  className="w-full h-full object-cover object-[center_58%]"
+                  width={1264}
+                  height={848}
+                  className="w-full h-full object-cover object-center"
                 />
                 <div
                   aria-hidden="true"

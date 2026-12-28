@@ -41,6 +41,7 @@ interface RouterContextValue {
   inquiryContextNote: string;
   openInquiryDrawer: (service?: ServiceInquiryType, contextNote?: string) => void;
   closeInquiryDrawer: () => void;
+  triggerEntranceWave: () => void;
 }
 
 const RouterContext = createContext<RouterContextValue | null>(null);
@@ -297,6 +298,18 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setInquiryOpen(false);
   }, []);
 
+  const triggerEntranceWave = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (exitTimerRef.current !== null) {
+      window.clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = null;
+    }
+    setDirection('forward');
+    setTransitionKey((k) => k + 1);
+    setTransitionPhase('enter');
+  }, []);
+
   return (
     <RouterContext.Provider
       value={{
@@ -318,6 +331,7 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         inquiryContextNote,
         openInquiryDrawer,
         closeInquiryDrawer,
+        triggerEntranceWave,
       }}
     >
       {children}
