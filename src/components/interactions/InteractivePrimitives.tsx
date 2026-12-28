@@ -45,6 +45,8 @@ interface EditorialImageProps {
   title?: string;
   className?: string;
   priority?: boolean;
+  width?: number;
+  height?: number;
 }
 
 export const EditorialImage: React.FC<EditorialImageProps> = ({
@@ -53,6 +55,8 @@ export const EditorialImage: React.FC<EditorialImageProps> = ({
   title,
   className = '',
   priority = false,
+  width,
+  height,
 }) => {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(priority);
@@ -67,14 +71,14 @@ export const EditorialImage: React.FC<EditorialImageProps> = ({
   if (failed || !src) {
     return (
       <div
-        className={`w-full h-full bg-[#141414] flex flex-col items-center justify-center p-6 text-center border border-white/10 ${className}`}
+        className={`w-full h-full bg-[#121212] flex flex-col items-center justify-center p-6 text-center border border-white/10 ${className}`}
         role="img"
         aria-label={alt}
       >
-        <span className="font-display text-xs tracking-[0.22em] uppercase text-[var(--page-accent)] mb-2">
+        <span className="font-display text-xs tracking-[0.22em] uppercase text-[#FF4D00] mb-2">
           VOSCOMO
         </span>
-        <span className="text-xs sm:text-sm text-[#EAEAEA]/75 max-w-xs">{title || alt}</span>
+        <span className="text-xs sm:text-sm text-[#D9D9D9]/80 max-w-xs">{title || alt}</span>
       </div>
     );
   }
@@ -84,14 +88,16 @@ export const EditorialImage: React.FC<EditorialImageProps> = ({
       ref={imgRef}
       src={src}
       alt={alt}
+      width={width}
+      height={height}
       referrerPolicy="no-referrer"
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
       onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}
-      className={`bg-[#141414] transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        loaded ? 'opacity-100' : 'opacity-0 scale-[1.03]'
+      className={`bg-[#121212] transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        loaded ? 'opacity-100' : 'opacity-0'
       } ${className}`}
     />
   );

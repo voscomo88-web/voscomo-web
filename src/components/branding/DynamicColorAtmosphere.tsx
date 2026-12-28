@@ -15,6 +15,18 @@ interface DynamicColorAtmosphereProps {
 export const DynamicColorAtmosphere: React.FC<DynamicColorAtmosphereProps> = ({ theme }) => {
   const enableAurora = useMemo(() => detectHardwareMotionProfile().enableAmbientAurora, []);
 
+  // Keep the flagship homepage calm obsidian without decorative colour washes
+  if (theme.id === 'flagship') {
+    return (
+      <div
+        aria-hidden="true"
+        data-testid="dynamic-color-atmosphere"
+        data-atmosphere-theme={theme.id}
+        className="fixed inset-0 z-0 pointer-events-none bg-[#0B0B0B]"
+      />
+    );
+  }
+
   return (
     <div
       aria-hidden="true"

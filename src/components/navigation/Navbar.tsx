@@ -54,9 +54,8 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#0B0B0B]/92 backdrop-blur-md border-b border-white/12">
-
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-10 h-14 sm:h-16 flex items-center justify-between gap-6">
+    <header className="sticky top-0 z-40 w-full bg-[#0B0B0B]/95 backdrop-blur-md border-b border-white/10">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 h-14 sm:h-16 flex items-center justify-between gap-6">
         {/* Brand Identity */}
         <a
           href="/"
@@ -84,8 +83,8 @@ export const Navbar: React.FC = () => {
                   handleNavItem(item);
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`relative py-1 text-[11px] font-medium tracking-[0.18em] uppercase whitespace-nowrap shrink-0 transition-colors ${
-                  active ? 'text-white' : 'text-white/60 hover:text-white'
+                className={`relative py-1 text-[11px] font-medium tracking-[0.16em] uppercase whitespace-nowrap shrink-0 transition-colors ${
+                  active ? 'text-[#F4F2EF]' : 'text-[#D9D9D9]/65 hover:text-[#F4F2EF]'
                 }`}
               >
                 {item.label}

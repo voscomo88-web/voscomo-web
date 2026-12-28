@@ -12,14 +12,14 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
   const { navigate } = useVoscomoRouter();
 
   return (
-    <footer className="bg-[#0B0B0B] text-white border-t border-white/12 pb-14 lg:pb-0">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-10 py-16">
+    <footer className="bg-[#0B0B0B] text-[#F4F2EF] border-t border-white/10 pb-[calc(3.25rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Brand Column */}
           <div className="md:col-span-5 flex flex-col justify-between gap-7">
             <div>
-              <VoscomoLogo variant="lockup" className="h-14" />
-              <p className="mt-5 text-sm sm:text-base text-white/70 max-w-sm leading-relaxed">
+              <VoscomoLogo variant="lockup" className="h-12 sm:h-14" />
+              <p className="mt-4 text-sm text-[#D9D9D9]/75 max-w-sm leading-relaxed">
                 High-tier cinema, elite photography, and avant-garde digital design. We create what
                 the eye remembers.
               </p>
