@@ -17,6 +17,7 @@ import {
 } from '../../lib/validation';
 import { ProjectEstimator } from './ProjectEstimator';
 import type { ProjectEstimate } from '../../lib/estimator';
+import { trackVoscomoEvent } from '../../lib/analytics';
 
 interface InquiryPanelProps {
   initialService: ServiceInquiryType;
@@ -38,6 +39,8 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
     initialContext ? `Reference: ${initialContext}\n` : '',
   );
   const [budget, setBudget] = useState('');
+  const [timeline, setTimeline] = useState('');
+  const [location, setLocation] = useState('');
   const [preferredMethod, setPreferredMethod] = useState<PreferredContactMethod>('either');
   const [companyWebsite, setCompanyWebsite] = useState(''); // Honeypot
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -83,6 +86,8 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
       preferredService,
       description,
       budget,
+      timeline,
+      location,
       preferredMethod,
       companyWebsite,
     };
@@ -114,6 +119,8 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
           email: clean.email,
           service: serviceLabel,
           budget: clean.budget || 'Not specified',
+          timeline: clean.timeline || 'Not specified',
+          location: clean.location || 'Not specified',
           preferred_contact_method: clean.preferredMethod,
           message: clean.description,
           botcheck: companyWebsite,
@@ -129,6 +136,10 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
           data.message || 'Unable to submit inquiry right now. Please verify your entries and try again.',
         );
       } else {
+        trackVoscomoEvent('contact_brief_submitted', {
+          service: clean.preferredService,
+          method: clean.preferredMethod,
+        });
         setSubmittedId(`W3F-${Date.now().toString(36).toUpperCase().slice(-6)}`);
       }
     } catch {
@@ -144,6 +155,8 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
     estimateDivision: appliedEstimate?.divisionLabel,
     estimateScope: appliedEstimate?.scopeLabel,
     budget,
+    timeline,
+    location,
     name,
     email,
     description: description || initialContext,
@@ -153,6 +166,8 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
     email,
     service: preferredService,
     budget,
+    timeline,
+    location,
     description,
   });
 
@@ -188,6 +203,12 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           data-testid="whatsapp-direct-link"
+          onClick={() =>
+            trackVoscomoEvent('contact_whatsapp_click', {
+              source: 'inquiry_direct_card',
+              service: preferredService,
+            })
+          }
           className="flex items-center justify-between gap-3 p-4 border border-white/20 hover:border-[var(--page-accent)] bg-[#141416] text-white transition-colors"
         >
           <div>
@@ -252,6 +273,12 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                trackVoscomoEvent('contact_whatsapp_click', {
+                  source: 'inquiry_confirmation',
+                  service: preferredService,
+                })
+              }
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#0B0B0B] text-xs font-semibold tracking-wider uppercase hover:opacity-88 transition-opacity"
             >
               <MessageSquare className="w-3.5 h-3.5" />
@@ -272,6 +299,8 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
                 setEmail('');
                 setDescription('');
                 setBudget('');
+                setTimeline('');
+                setLocation('');
               }}
               className="px-4 py-2.5 text-xs text-white/60 hover:text-white uppercase tracking-wider cursor-pointer"
             >
@@ -382,6 +411,42 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
             </div>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="inq-timeline"
+                className="block text-xs uppercase tracking-[0.14em] text-white/75 mb-2"
+              >
+                Target Timeline (Optional)
+              </label>
+              <input
+                id="inq-timeline"
+                type="text"
+                value={timeline}
+                onChange={(e) => setTimeline(e.target.value)}
+                placeholder="e.g. Next month / Q2 launch"
+                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[var(--page-accent)] text-base sm:text-sm text-white outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="inq-location"
+                className="block text-xs uppercase tracking-[0.14em] text-white/75 mb-2"
+              >
+                Location (Optional)
+              </label>
+              <input
+                id="inq-location"
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="e.g. Nairobi / Remote"
+                className="w-full px-4 py-3 bg-[#141416] border border-white/20 focus:border-[var(--page-accent)] text-base sm:text-sm text-white outline-none"
+              />
+            </div>
+          </div>
+
           <div>
             <label
               htmlFor="inq-method"
@@ -457,6 +522,12 @@ export const InquiryPanel: React.FC<InquiryPanelProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               data-testid="send-brief-whatsapp"
+              onClick={() =>
+                trackVoscomoEvent('contact_whatsapp_click', {
+                  source: 'inquiry_structured_brief',
+                  service: preferredService,
+                })
+              }
               className="inline-flex items-center justify-center gap-2 px-5 py-3.5 min-h-[44px] border border-white/25 hover:border-white text-white text-xs font-semibold tracking-[0.14em] uppercase transition-colors whitespace-nowrap"
             >
               <MessageSquare className="w-3.5 h-3.5 shrink-0" />

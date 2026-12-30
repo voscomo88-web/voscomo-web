@@ -95,6 +95,17 @@ export const IntroAudioProvider: React.FC<IntroAudioProviderProps> = ({
   const [isFinished, setIsFinished] = useState(!autoStartOnMount);
   const [needsGestureUnlock, setNeedsGestureUnlock] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
+  const elapsedSecRef = useRef(0);
+  const lastPublishedSecRef = useRef(-1);
+
+  const publishElapsedWholeSecond = useCallback((sec: number) => {
+    elapsedSecRef.current = sec;
+    const floored = Math.floor(sec);
+    if (floored !== lastPublishedSecRef.current) {
+      lastPublishedSecRef.current = floored;
+      setElapsedSec(floored);
+    }
+  }, []);
 
   const getOrCreateAudio = useCallback((): HTMLAudioElement | null => {
     if (typeof window === 'undefined') return null;
@@ -141,6 +152,8 @@ export const IntroAudioProvider: React.FC<IntroAudioProviderProps> = ({
     isPlayingRef.current = false;
     isFinishedRef.current = true;
     isActiveRef.current = false;
+    elapsedSecRef.current = INTRO_MUSIC_DURATION_SEC;
+    lastPublishedSecRef.current = INTRO_MUSIC_DURATION_SEC;
     setIsPlaying(false);
     setIsFinished(true);
     setIsActive(false);
@@ -203,6 +216,8 @@ export const IntroAudioProvider: React.FC<IntroAudioProviderProps> = ({
             // Ignore seek errors before metadata loads
           }
         }
+        elapsedSecRef.current = 0;
+        lastPublishedSecRef.current = 0;
         setElapsedSec(0);
       } else {
         // Preserve continuous playback timeline; never reset currentTime to 0
@@ -291,7 +306,7 @@ export const IntroAudioProvider: React.FC<IntroAudioProviderProps> = ({
         timelineAnchorMsRef.current = performance.now() - current * 1000;
       }
       syncVolumeForCurrentTime(audio);
-      setElapsedSec(current);
+      publishElapsedWholeSecond(current);
     };
     const handlePause = () => {
       isPlayingRef.current = false;
@@ -324,7 +339,7 @@ export const IntroAudioProvider: React.FC<IntroAudioProviderProps> = ({
         return;
       }
       syncVolumeForCurrentTime(audio);
-      setElapsedSec(effectiveCurrent);
+      publishElapsedWholeSecond(effectiveCurrent);
     }, 50);
 
     return () => {
@@ -336,7 +351,7 @@ export const IntroAudioProvider: React.FC<IntroAudioProviderProps> = ({
       audio.removeEventListener('pause', handlePause);
       audio.removeEventListener('error', handleError);
     };
-  }, [finishTrack, getOrCreateAudio, getTimelineElapsedSec, syncVolumeForCurrentTime]);
+  }, [finishTrack, getOrCreateAudio, getTimelineElapsedSec, publishElapsedWholeSecond, syncVolumeForCurrentTime]);
 
   // Attempt immediate playback ONCE on initial mount when intro is active.
   // Never destroy or clear persistentIntroAudio on React re-renders or StrictMode cleanup.
@@ -428,6 +443,8 @@ export const IntroAudioProvider: React.FC<IntroAudioProviderProps> = ({
     isFinishedRef.current = false;
     isActiveRef.current = true;
     timelineAnchorMsRef.current = performance.now();
+    elapsedSecRef.current = 0;
+    lastPublishedSecRef.current = 0;
     setIsMuted(false);
     setIsFinished(false);
     setIsActive(true);

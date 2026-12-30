@@ -6,6 +6,7 @@ import { SceneFallback } from '../../three/SceneFallback';
 import { StatueErrorBoundary } from './StatueErrorBoundary';
 import { VoscomoLogo } from '../branding/VoscomoLogo';
 import { useIntroAudio } from '../../context/IntroAudioContext';
+import { trackVoscomoEvent } from '../../lib/analytics';
 import {
   computeFinaleCloseUp,
   computeFinaleExitFade,
@@ -18,6 +19,51 @@ import {
   MANIFESTO_REVEAL_SEC,
   WELCOME_COPY_SEC,
 } from '../../three/rotationCurve';
+
+interface IntroPhaseFlags {
+  showSideLogo: boolean;
+  showWelcomeCopy: boolean;
+  showEnterCta: boolean;
+  showManifesto: boolean;
+  hideManifesto: boolean;
+  showFinaleLogo: boolean;
+  showReplayBtn: boolean;
+}
+
+function computePhaseFlags(elapsedSec: number, reducedMotion: boolean): IntroPhaseFlags {
+  if (reducedMotion) {
+    return {
+      showSideLogo: true,
+      showWelcomeCopy: true,
+      showEnterCta: true,
+      showManifesto: false,
+      hideManifesto: false,
+      showFinaleLogo: false,
+      showReplayBtn: true,
+    };
+  }
+  return {
+    showSideLogo: elapsedSec >= LOGO_REVEAL_SEC,
+    showWelcomeCopy: elapsedSec >= WELCOME_COPY_SEC,
+    showEnterCta: elapsedSec >= ENTER_CTA_SEC,
+    showManifesto: elapsedSec >= MANIFESTO_REVEAL_SEC,
+    hideManifesto: elapsedSec >= FINALE_SWEEP_START_SEC - 0.55,
+    showFinaleLogo: elapsedSec >= FINALE_LOGO_START_SEC,
+    showReplayBtn: elapsedSec >= 8,
+  };
+}
+
+function phaseFlagsEqual(a: IntroPhaseFlags, b: IntroPhaseFlags): boolean {
+  return (
+    a.showSideLogo === b.showSideLogo &&
+    a.showWelcomeCopy === b.showWelcomeCopy &&
+    a.showEnterCta === b.showEnterCta &&
+    a.showManifesto === b.showManifesto &&
+    a.hideManifesto === b.hideManifesto &&
+    a.showFinaleLogo === b.showFinaleLogo &&
+    a.showReplayBtn === b.showReplayBtn
+  );
+}
 
 const MANIFESTO_EYEBROW = 'VOSCOMO Manifesto';
 const MANIFESTO_LINES = [
@@ -40,14 +86,28 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
     stop: stopMusic,
     replay: replayMusic,
   } = useIntroAudio();
-  const [elapsed, setElapsed] = useState(0);
   const [webglUnsupported, setWebglUnsupported] = useState(false);
+  const [fallbackElapsed, setFallbackElapsed] = useState(0);
   const [sceneReady, setSceneReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false,
   );
+  const [phase, setPhase] = useState<IntroPhaseFlags>(() =>
+    computePhaseFlags(
+      typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 13.5
+        : 0,
+      typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    ),
+  );
+  const phaseRef = useRef<IntroPhaseFlags>(phase);
+  phaseRef.current = phase;
+  const didFinishRef = useRef(false);
+  const autoFinishTimerRef = useRef<number | null>(null);
 
   // Never trap the user on slow connections if texture decoding stalls
   useEffect(() => {
@@ -62,6 +122,14 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
   const elapsedRef = useRef(0);
   const isPausedRef = useRef(false);
   const soundEnabled = isPlaying && !isMuted;
+
+  // Refs for zero-rerender timeline DOM updates (progress bar, fade, HUD stage text)
+  const overlayRef = useRef<HTMLElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const stageLabelRef = useRef<HTMLSpanElement | null>(null);
+  const timerTextRef = useRef<HTMLSpanElement | null>(null);
+  const lastStageTextRef = useRef('');
+  const lastTimerTextRef = useRef('');
 
   // Refs for left-side dynamic GSAP choreography (Phase V: Identity & About)
   const aboutBlockRef = useRef<HTMLDivElement | null>(null);
@@ -139,11 +207,108 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
 
   useEffect(() => killAllIntroTweens, [killAllIntroTweens]);
 
-  // Sync HUD timeline display at <= 10Hz with wall-clock fallback so words never stall if WebGL stalls
+  const finishIntro = useCallback(
+    (source: 'auto' | 'skip' | 'enter_cta') => {
+      if (didFinishRef.current) return;
+      didFinishRef.current = true;
+      if (autoFinishTimerRef.current !== null) {
+        window.clearTimeout(autoFinishTimerRef.current);
+        autoFinishTimerRef.current = null;
+      }
+      trackVoscomoEvent(source === 'auto' ? 'intro_completed' : 'intro_skipped', {
+        source,
+        elapsed_sec: Math.round(elapsedRef.current * 10) / 10,
+      });
+      // Stop intro music immediately when exiting the intro onto the main site
+      stopMusic();
+      onComplete();
+    },
+    [stopMusic, onComplete],
+  );
+
+  const handleFinish = useCallback(() => {
+    finishIntro('skip');
+  }, [finishIntro]);
+
+  const handleEnterCtaFinish = useCallback(() => {
+    finishIntro('enter_cta');
+  }, [finishIntro]);
+
+  useEffect(() => {
+    return () => {
+      if (autoFinishTimerRef.current !== null) {
+        window.clearTimeout(autoFinishTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Zero-rerender visual timeline sync invoked by the single WebGL rAF loop
+  // (or fallback interval when WebGL is unavailable/stalled).
+  const syncTimelineDom = useCallback(
+    (t: number, isReduced: boolean) => {
+      const overlay = overlayRef.current;
+      const closeUp = isReduced ? 0 : computeFinaleCloseUp(t);
+      const exitFade = isReduced ? 0 : computeFinaleExitFade(t);
+
+      if (overlay) {
+        overlay.style.opacity = String(Math.max(0, 1 - exitFade));
+        overlay.dataset.elapsed = t.toFixed(1);
+        overlay.dataset.finaleCloseup = closeUp.toFixed(2);
+      }
+
+      if (progressBarRef.current) {
+        const scale = Math.max(0, Math.min(1, t / INTRO_AUTO_END_SEC));
+        progressBarRef.current.style.transform = `scaleX(${scale.toFixed(4)})`;
+      }
+
+      const stageText = getIntroStageLabel(t);
+      if (stageLabelRef.current && stageText !== lastStageTextRef.current) {
+        lastStageTextRef.current = stageText;
+        stageLabelRef.current.textContent = stageText;
+      }
+
+      const secDisplay = `${Math.min(Math.ceil(INTRO_AUTO_END_SEC), Math.floor(t))
+        .toString()
+        .padStart(2, '0')}s`;
+      if (timerTextRef.current && secDisplay !== lastTimerTextRef.current) {
+        lastTimerTextRef.current = secDisplay;
+        timerTextRef.current.textContent = secDisplay;
+      }
+
+      // Only trigger a React render on the ~7 discrete phase boundaries across 21.6s
+      const nextPhase = computePhaseFlags(t, isReduced);
+      if (!phaseFlagsEqual(phaseRef.current, nextPhase)) {
+        phaseRef.current = nextPhase;
+        setPhase(nextPhase);
+      }
+
+      if (
+        !isReduced &&
+        !didFinishRef.current &&
+        autoFinishTimerRef.current === null &&
+        t >= INTRO_AUTO_END_SEC - 0.3
+      ) {
+        autoFinishTimerRef.current = window.setTimeout(() => {
+          finishIntro('auto');
+        }, 350);
+      }
+    },
+    [finishIntro],
+  );
+
+  const handleTimelineFrame = useCallback(
+    (t: number) => {
+      if (reducedMotion) return;
+      syncTimelineDom(t, false);
+    },
+    [reducedMotion, syncTimelineDom],
+  );
+
+  // Reduced-motion immediate lock + stall-guard watchdog (never calls React setState at 10Hz)
   useEffect(() => {
     if (reducedMotion) {
       elapsedRef.current = 13.5;
-      setElapsed(13.5);
+      syncTimelineDom(13.5, true);
       return;
     }
 
@@ -165,24 +330,26 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
           elapsedRef.current = Math.min(INTRO_AUTO_END_SEC, elapsedRef.current + dt);
           lastObservedElapsedRef.current = elapsedRef.current;
           lastAdvanceAtRef.current = now;
+          syncTimelineDom(elapsedRef.current, false);
+          if (webglUnsupported) {
+            setFallbackElapsed(elapsedRef.current);
+          }
         }
       }
-      setElapsed(elapsedRef.current);
     }, 100);
 
     return () => window.clearInterval(timer);
-  }, [reducedMotion, webglUnsupported, sceneReady]);
+  }, [reducedMotion, webglUnsupported, sceneReady, syncTimelineDom]);
 
-
-
-  const showSideLogo = reducedMotion || elapsed >= LOGO_REVEAL_SEC;
-  const showWelcomeCopy = reducedMotion || elapsed >= WELCOME_COPY_SEC;
-  const showEnterCta = reducedMotion || elapsed >= ENTER_CTA_SEC;
-  const showManifesto = !reducedMotion && elapsed >= MANIFESTO_REVEAL_SEC;
-  const hideManifesto = !reducedMotion && elapsed >= FINALE_SWEEP_START_SEC - 0.55;
-  const showFinaleLogo = !reducedMotion && elapsed >= FINALE_LOGO_START_SEC;
-  const closeUpProgress = reducedMotion ? 0 : computeFinaleCloseUp(elapsed);
-  const exitFadeProgress = reducedMotion ? 0 : computeFinaleExitFade(elapsed);
+  const {
+    showSideLogo,
+    showWelcomeCopy,
+    showEnterCta,
+    showManifesto,
+    hideManifesto,
+    showFinaleLogo,
+    showReplayBtn,
+  } = phase;
 
   // Dynamic GSAP Left-Side Identity Reveal: VOSCOMO emblem + oversized kinetic wordmark
   useEffect(() => {
@@ -212,7 +379,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
         gsap.killTweensOf(aboutBlock);
         gsap.set(aboutBlock, { opacity: 1, y: 0, scale: 1 });
       }
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out', overwrite: 'auto' } });
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out', overwrite: 'auto', force3D: true } });
       logoTlRef.current = tl;
       tl.fromTo(
         el,
@@ -268,7 +435,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
 
     if (showWelcomeCopy && !welcomeAnimatedRef.current) {
       welcomeAnimatedRef.current = true;
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out', overwrite: 'auto' } });
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out', overwrite: 'auto', force3D: true } });
       welcomeTlRef.current = tl;
       tl.fromTo(
         titleEl,
@@ -319,7 +486,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
       gsap.fromTo(
         ctaEl,
         { opacity: 0, x: -16, y: 16 },
-        { opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'power2.out', overwrite: 'auto' },
+        { opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'power2.out', overwrite: 'auto', force3D: true },
       );
     } else if (showEnterCta && ctaAnimatedRef.current) {
       gsap.set(ctaEl, { opacity: 1, x: 0, y: 0 });
@@ -377,7 +544,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
       manifestoTlRef.current?.kill();
       gsap.killTweensOf([manifestoBlock, mLogo, rule, eyebrow, sub, ...lines]);
       gsap.set(manifestoBlock, { opacity: 1, y: 0 });
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out', overwrite: 'auto' } });
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out', overwrite: 'auto', force3D: true } });
       manifestoTlRef.current = tl;
       tl.fromTo(
         mLogo,
@@ -405,17 +572,16 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
         )
         .fromTo(
           eyebrow,
-          { opacity: 0, y: 12, letterSpacing: '0.38em' },
-          { opacity: 1, y: 0, letterSpacing: '0.24em', duration: 0.7 },
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.7 },
           '-=0.50',
         )
         .fromTo(
           lines,
           {
             yPercent: 118,
-            rotateX: 52,
+            rotateX: 48,
             opacity: 0,
-            letterSpacing: '0.22em',
             transformPerspective: 900,
             transformOrigin: '50% 100%',
           },
@@ -423,7 +589,6 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
             yPercent: 0,
             rotateX: 0,
             opacity: 1,
-            letterSpacing: '0.07em',
             duration: 1.05,
             stagger: 0.16,
           },
@@ -431,8 +596,8 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
         )
         .fromTo(
           sub,
-          { opacity: 0, y: 18, letterSpacing: '0.3em' },
-          { opacity: 1, y: 0, letterSpacing: '0.16em', duration: 0.8 },
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.8 },
           '-=0.52',
         );
     } else if (!showManifesto) {
@@ -480,7 +645,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
       finaleLogoAnimatedRef.current = true;
       finaleTlRef.current?.kill();
       gsap.set(wrap, { opacity: 1 });
-      const tl = gsap.timeline({ defaults: { overwrite: 'auto' } });
+      const tl = gsap.timeline({ defaults: { overwrite: 'auto', force3D: true } });
       finaleTlRef.current = tl;
       tl.fromTo(
         logo,
@@ -519,13 +684,12 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
     }
   }, [showFinaleLogo, reducedMotion]);
 
-  const handleFinish = useCallback(() => {
-    // Stop intro music immediately when exiting the intro onto the main site
-    stopMusic();
-    onComplete();
-  }, [stopMusic, onComplete]);
-
   const handleReplay = useCallback(() => {
+    didFinishRef.current = false;
+    if (autoFinishTimerRef.current !== null) {
+      window.clearTimeout(autoFinishTimerRef.current);
+      autoFinishTimerRef.current = null;
+    }
     killAllIntroTweens();
     logoAnimatedRef.current = false;
     welcomeAnimatedRef.current = false;
@@ -540,43 +704,35 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
     if (aboutBlockRef.current) {
       gsap.set(aboutBlockRef.current, { opacity: 1, y: 0, scale: 1 });
     }
-    setElapsed(0);
+    trackVoscomoEvent('intro_replayed');
+    syncTimelineDom(0, false);
     replayMusic();
-  }, [killAllIntroTweens, replayMusic]);
+  }, [killAllIntroTweens, replayMusic, syncTimelineDom]);
 
   const handleEnterWithSound = useCallback(() => {
     ensureStartedOnGesture();
   }, [ensureStartedOnGesture]);
 
-  // Auto-advance smoothly after intro finishes if visitor watches full sequence
-  useEffect(() => {
-    if (!reducedMotion && elapsed >= INTRO_AUTO_END_SEC - 0.3) {
-      const timeout = window.setTimeout(handleFinish, 350);
-      return () => window.clearTimeout(timeout);
-    }
-  }, [elapsed, reducedMotion, handleFinish]);
-
-  const stageLabel = getIntroStageLabel(elapsed);
-
   return (
     <section
+      ref={overlayRef}
       className="fixed inset-0 z-50 bg-[#020203] text-white overflow-hidden select-none flex flex-col"
       aria-label="VOSCOMO Classical Gallery Introduction"
       data-testid="statue-intro-overlay"
-      data-elapsed={elapsed.toFixed(1)}
+      data-elapsed="0.0"
       data-logo-visible={showSideLogo ? '1' : '0'}
       data-welcome-visible={showWelcomeCopy ? '1' : '0'}
       data-manifesto-visible={showManifesto && !hideManifesto ? '1' : '0'}
-      data-finale-closeup={closeUpProgress.toFixed(2)}
+      data-finale-closeup="0.00"
       data-finale-logo-visible={showFinaleLogo ? '1' : '0'}
       data-scene-ready={sceneReady || webglUnsupported || reducedMotion ? '1' : '0'}
       data-lockup-side="left"
-      style={{ opacity: Math.max(0, 1 - exitFadeProgress) }}
+      style={{ opacity: 1 }}
     >
       {/* 3D WebGL Sculpted Marble Bust Stage (180° asymmetric chiaroscuro reveal -> glides RIGHT) */}
       {webglUnsupported || reducedMotion ? (
         <SceneFallback
-          elapsedSec={elapsed}
+          elapsedSec={reducedMotion ? 13.5 : fallbackElapsed}
           reducedMotion={reducedMotion}
           reason={reducedMotion ? 'reduced-motion' : 'webgl-unavailable'}
         />
@@ -588,7 +744,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
           }}
           fallback={
             <SceneFallback
-              elapsedSec={elapsed}
+              elapsedSec={fallbackElapsed}
               reducedMotion={reducedMotion}
               reason="webgl-unavailable"
             />
@@ -602,6 +758,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
               setWebglUnsupported(true);
             }}
             onSceneReady={handleSceneReady}
+            onTimelineFrame={handleTimelineFrame}
           />
         </StatueErrorBoundary>
       )}
@@ -643,10 +800,12 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
       {/* Top minimal gallery controls */}
       <div className="relative z-20 flex items-center justify-between gap-2 px-4 sm:px-10 pt-4 sm:pt-6 shrink-0">
         <div className="flex items-center gap-2 sm:gap-4 text-[10px] sm:text-xs tracking-[0.14em] sm:tracking-[0.18em] uppercase text-white/65 tabular-nums whitespace-nowrap min-w-0">
-          <span className="truncate max-w-[140px] sm:max-w-none">{stageLabel}</span>
+          <span ref={stageLabelRef} className="truncate max-w-[140px] sm:max-w-none">
+            {getIntroStageLabel(reducedMotion ? 13.5 : 0)}
+          </span>
           <span aria-hidden="true" className="hidden sm:inline">/</span>
-          <span className="hidden sm:inline">
-            {Math.min(Math.ceil(INTRO_AUTO_END_SEC), Math.floor(elapsed)).toString().padStart(2, '0')}s
+          <span ref={timerTextRef} className="hidden sm:inline">
+            {reducedMotion ? '13s' : '00s'}
           </span>
         </div>
 
@@ -772,7 +931,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
               >
                 <button
                   type="button"
-                  onClick={handleFinish}
+                  onClick={handleEnterCtaFinish}
                   className="group inline-flex items-center gap-3 px-6 sm:px-7 py-3 min-h-[44px] bg-white hover:bg-white/85 text-[#0B0B0B] text-xs sm:text-sm font-semibold tracking-[0.18em] uppercase transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span>Enter the VOSCOMO World</span>
@@ -819,7 +978,7 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
                           ref={(el) => {
                             manifestoLineRefs.current[index] = el;
                           }}
-                          className="block font-display font-extrabold uppercase text-white leading-[1.12] text-[clamp(1.05rem,2.1vw,1.72rem)]"
+                          className="block font-display font-extrabold uppercase text-white tracking-[0.07em] leading-[1.12] text-[clamp(1.05rem,2.1vw,1.72rem)]"
                           style={{ opacity: 0 }}
                         >
                           {line}
@@ -879,15 +1038,16 @@ export const StatueIntro: React.FC<StatueIntroProps> = ({ onComplete }) => {
         </div>
       )}
 
-      {/* Bottom timeline progress bar */}
+      {/* Bottom timeline progress bar — pure GPU scaleX transform (zero layout thrash) */}
       <div className="relative z-20 px-5 sm:px-10 pb-5 flex items-center justify-between gap-6 shrink-0">
         <div className="flex-1 h-[2px] bg-white/15 overflow-hidden">
           <div
-            className="h-full bg-white/80 transition-all duration-150"
-            style={{ width: `${Math.min(100, (elapsed / INTRO_AUTO_END_SEC) * 100)}%` }}
+            ref={progressBarRef}
+            className="h-full w-full bg-white/80 origin-left"
+            style={{ transform: 'scaleX(0)' }}
           />
         </div>
-        {elapsed >= 8 && (
+        {showReplayBtn && (
           <button
             type="button"
             onClick={handleReplay}

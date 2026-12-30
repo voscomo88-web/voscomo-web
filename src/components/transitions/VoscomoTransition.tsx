@@ -206,7 +206,7 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
           style={{
             mixBlendMode: 'screen',
             background: `radial-gradient(circle, ${theme.accent}CC 0%, ${theme.secondary}88 38%, ${theme.tertiary}33 64%, transparent 78%)`,
-            filter: 'blur(28px)',
+            filter: 'blur(20px)',
             willChange: 'transform, opacity',
             transform: 'translate3d(0, 0, 0)',
           }}
@@ -228,7 +228,7 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
           style={{
             mixBlendMode: 'screen',
             background: `linear-gradient(105deg, transparent 30%, ${theme.accent}66 46%, ${theme.secondary}88 54%, transparent 70%)`,
-            filter: 'blur(20px)',
+            filter: 'blur(16px)',
             willChange: 'transform, opacity',
             transform: 'translate3d(0, 0, 0)',
           }}
@@ -239,7 +239,7 @@ export const VoscomoTransition: React.FC<VoscomoTransitionProps> = ({
           style={{
             mixBlendMode: 'screen',
             background: `linear-gradient(105deg, transparent 34%, ${theme.tertiary}55 50%, ${theme.accent}33 62%, transparent 76%)`,
-            filter: 'blur(24px)',
+            filter: 'blur(18px)',
             willChange: 'transform, opacity',
             transform: 'translate3d(0, 0, 0)',
           }}

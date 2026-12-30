@@ -5,6 +5,7 @@ import { InquiryPanel } from '../components/contact/InquiryDrawer';
 import { DynamicReveal } from '../components/interactions/DynamicReveal';
 import { StudioFaqAccordion, StudioWorkflowStrip } from '../components/trust/StudioWorkflowAndFaq';
 import { buildWhatsAppUrl, VOSCOMO_EMAIL, type ServiceInquiryType } from '../lib/contact';
+import { trackVoscomoEvent } from '../lib/analytics';
 
 const CONTEXTUAL_WHATSAPP_CARDS: Array<{
   service: ServiceInquiryType;
@@ -82,6 +83,12 @@ export const ContactPage: React.FC = () => {
                   href={buildWhatsAppUrl(card.service)}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    trackVoscomoEvent('contact_whatsapp_click', {
+                      source: 'contact_page_card',
+                      service: card.service,
+                    })
+                  }
                   className="block py-5 px-4 border-b border-white/12 hover:bg-[#161619] transition-colors"
                 >
                   <div className="flex items-center justify-between gap-3">

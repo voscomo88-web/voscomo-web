@@ -1387,6 +1387,8 @@ function validateInquiryInput(raw) {
   const email = sanitizePlainText(record.email, 254).toLowerCase();
   const description = sanitizePlainText(record.description, 2500);
   const budget = sanitizePlainText(record.budget, 80);
+  const timeline = sanitizePlainText(record.timeline, 100);
+  const location = sanitizePlainText(record.location, 120);
   const preferredService = typeof record.preferredService === "string" && VALID_SERVICES.has(record.preferredService) ? record.preferredService : "general";
   const preferredMethod = typeof record.preferredMethod === "string" && VALID_METHODS.has(record.preferredMethod) ? record.preferredMethod : "either";
   if (name.length < 2) {
@@ -1410,6 +1412,8 @@ function validateInquiryInput(raw) {
       preferredService,
       description,
       budget: budget || void 0,
+      timeline: timeline || void 0,
+      location: location || void 0,
       preferredMethod
     }
   };

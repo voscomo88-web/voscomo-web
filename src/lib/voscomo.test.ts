@@ -947,4 +947,104 @@ test('Adaptive hardware motion profile, stationary buttons/bars, and restored dy
   assert.ok(cssSource.includes('background-color: #ffffff;'));
 });
 
+test('C1 camera orbit & finale sweep velocity continuity and smooth idle breath ramp eliminate snaps', async () => {
+  const {
+    computeAsymmetricTurnProgress,
+    computeFinaleSweepProgress,
+    computeIdleBreathWeight,
+    FINALE_SWEEP_MID_SEC,
+    ROTATION_MID_SEC,
+  } = await import('../three/rotationCurve');
 
+  const eps = 1e-4;
+  // Exact C1 derivative continuity across the 90-degree midpoint
+  const rotSlopeLeft =
+    (computeAsymmetricTurnProgress(ROTATION_MID_SEC) -
+      computeAsymmetricTurnProgress(ROTATION_MID_SEC - eps)) /
+    eps;
+  const rotSlopeRight =
+    (computeAsymmetricTurnProgress(ROTATION_MID_SEC + eps) -
+      computeAsymmetricTurnProgress(ROTATION_MID_SEC)) /
+    eps;
+  assert.ok(
+    Math.abs(rotSlopeLeft - rotSlopeRight) < 0.005,
+    `Expected smooth C1 orbit velocity handoff: left=${rotSlopeLeft.toFixed(4)}, right=${rotSlopeRight.toFixed(4)}`,
+  );
+
+  // Exact C1 derivative continuity across the finale sweep midpoint
+  const finSlopeLeft =
+    (computeFinaleSweepProgress(FINALE_SWEEP_MID_SEC) -
+      computeFinaleSweepProgress(FINALE_SWEEP_MID_SEC - eps)) /
+    eps;
+  const finSlopeRight =
+    (computeFinaleSweepProgress(FINALE_SWEEP_MID_SEC + eps) -
+      computeFinaleSweepProgress(FINALE_SWEEP_MID_SEC)) /
+    eps;
+  assert.ok(
+    Math.abs(finSlopeLeft - finSlopeRight) < 0.01,
+    `Expected smooth C1 finale velocity handoff: left=${finSlopeLeft.toFixed(4)}, right=${finSlopeRight.toFixed(4)}`,
+  );
+
+  // Smooth idle breath weight ramps from 0 -> 1 -> 0 without step pops
+  assert.equal(computeIdleBreathWeight(0.0, 0.0), 0);
+  assert.equal(computeIdleBreathWeight(0.35, 0.0), 0);
+  const midRamp = computeIdleBreathWeight(0.625, 0.0);
+  assert.ok(midRamp > 0.2 && midRamp < 0.8);
+  assert.equal(computeIdleBreathWeight(1.0, 0.0), 1);
+  assert.ok(computeIdleBreathWeight(1.0, 0.175) > 0.2 && computeIdleBreathWeight(1.0, 0.175) < 0.8);
+  assert.equal(computeIdleBreathWeight(1.0, 0.4), 0);
+});
+
+test('Optional timeline and location brief fields sanitize cleanly across validation, WhatsApp, and mailto builders', async () => {
+  const { buildStructuredWhatsAppBriefUrl } = await import('./contact');
+  const checked = validateInquiryInput({
+    name: 'Nadia O.',
+    email: 'nadia@example.com',
+    preferredService: 'videography',
+    description: 'Two-day architectural hotel launch film and drone sequence.',
+    budget: '$8,000',
+    timeline: '  Q3 <2026>  ',
+    location: 'Diani, <b>Kenya</b>',
+    preferredMethod: 'whatsapp',
+  });
+  assert.equal(checked.valid, true);
+  assert.equal(checked.sanitized?.timeline, 'Q3 2026');
+  assert.equal(checked.sanitized?.location, 'Diani, bKenya/b');
+
+  const waUrl = buildStructuredWhatsAppBriefUrl({
+    service: 'videography',
+    budget: '$8,000',
+    timeline: checked.sanitized?.timeline,
+    location: checked.sanitized?.location,
+    name: checked.sanitized?.name,
+    description: checked.sanitized?.description,
+  });
+  const decodedWa = decodeURIComponent(waUrl.split('?text=')[1] ?? '');
+  assert.ok(decodedWa.includes('Timeline: Q3 2026'));
+  assert.ok(decodedWa.includes('Location: Diani, bKenya/b'));
+
+  const mailto = buildMailtoUrl({
+    service: 'videography',
+    timeline: 'Q3 2026',
+    location: 'Nairobi',
+  });
+  assert.ok(mailto.includes('Target%20Timeline%3A%20Q3%202026'));
+  assert.ok(mailto.includes('Location%3A%20Nairobi'));
+});
+
+test('Static SEO discovery files exist in public/ for Vercel static deployments', async () => {
+  const fs = await import('node:fs');
+  const robots = fs.readFileSync('public/robots.txt', 'utf8');
+  const sitemap = fs.readFileSync('public/sitemap.xml', 'utf8');
+  const manifest = JSON.parse(fs.readFileSync('public/manifest.webmanifest', 'utf8')) as {
+    name?: string;
+    start_url?: string;
+  };
+
+  assert.ok(robots.includes('Disallow: /admin'));
+  assert.ok(robots.includes('Sitemap: https://voscomo-web.vercel.app/sitemap.xml'));
+  assert.ok(sitemap.includes('https://voscomo-web.vercel.app/work'));
+  assert.ok(sitemap.includes('https://voscomo-web.vercel.app/contact'));
+  assert.equal(manifest.start_url, '/studio');
+  assert.ok(manifest.name?.includes('VOSCOMO'));
+});

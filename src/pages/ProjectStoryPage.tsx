@@ -17,6 +17,7 @@ import {
   WORK_DIVISION_META,
 } from '../lib/projectStories';
 import { resolveVideoEmbed } from '../lib/videoEmbed';
+import { trackVoscomoEvent } from '../lib/analytics';
 
 interface ProjectStoryPageProps {
   projectId: string;
@@ -159,6 +160,11 @@ export const ProjectStoryPage: React.FC<ProjectStoryPageProps> = ({ projectId })
     if (ogTitle) ogTitle.setAttribute('content', `${project.title} — VOSCOMO Project Story`);
     const ogDesc = document.head.querySelector('meta[property="og:description"]');
     if (ogDesc) ogDesc.setAttribute('content', project.description);
+    trackVoscomoEvent('portfolio_project_open', {
+      project_id: project.id,
+      division: project.division,
+      category: project.category,
+    });
   }, [project]);
 
   useEffect(() => {

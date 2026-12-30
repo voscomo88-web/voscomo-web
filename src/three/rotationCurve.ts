@@ -44,25 +44,49 @@ export function smoothstep01(value: number): number {
   return t * t * (3 - 2 * t);
 }
 
+function cubicHermite(p0: number, p1: number, t0: number, t1: number, s: number): number {
+  const s2 = s * s;
+  const s3 = s2 * s;
+  return (
+    (2 * s3 - 3 * s2 + 1) * p0 +
+    (s3 - 2 * s2 + s) * t0 +
+    (-2 * s3 + 3 * s2) * p1 +
+    (s3 - s2) * t1
+  );
+}
+
+/**
+ * Smoothly ramps subtle idle drift/breathing on after lockup and off before the finale
+ * so camera azimuth, bust yaw, and key light never pop across boolean thresholds.
+ */
+export function computeIdleBreathWeight(sideShift: number, craneDrop: number): number {
+  const enter = smoothstep01((sideShift - 0.35) / 0.55);
+  const exit = 1 - smoothstep01(craneDrop / 0.35);
+  return enter * exit;
+}
+
 /**
  * Computes normalized progress [0, 1] for the 180-degree orbit:
  *  - [0, 0.5] spans 1.6s -> 6.2s (4.6s duration: deliberately slow, contemplative)
  *  - [0.5, 1.0] spans 6.2s -> 7.6s (1.4s duration: >3x faster decisive whip-orbit)
- * C1-like smooth acceleration handoff at 90° so motion never snaps abruptly.
+ * Exact C1-continuous velocity handoff at 90° (0.28/s on both sides) via monotone
+ * cubic Hermite splines so camera acceleration never snaps or jerks.
  */
 export function computeAsymmetricTurnProgress(elapsedSec: number): number {
   if (elapsedSec <= ROTATION_START_SEC) return 0;
   if (elapsedSec >= ROTATION_END_SEC) return 1;
 
+  const d1 = ROTATION_MID_SEC - ROTATION_START_SEC;
+  const d2 = ROTATION_END_SEC - ROTATION_MID_SEC;
+  const midSlopePerSec = 0.28;
+
   if (elapsedSec <= ROTATION_MID_SEC) {
-    const u = (elapsedSec - ROTATION_START_SEC) / (ROTATION_MID_SEC - ROTATION_START_SEC);
-    const eased = 0.35 * (u * u * (3 - 2 * u)) + 0.65 * Math.pow(u, 1.45);
-    return 0.5 * clamp01(eased);
+    const u = clamp01((elapsedSec - ROTATION_START_SEC) / d1);
+    return clamp01(cubicHermite(0, 0.5, 0, midSlopePerSec * d1, u));
   }
 
-  const v = (elapsedSec - ROTATION_MID_SEC) / (ROTATION_END_SEC - ROTATION_MID_SEC);
-  const fastEase = 1 - Math.pow(1 - clamp01(v), 2.35);
-  return 0.5 + 0.5 * fastEase;
+  const v = clamp01((elapsedSec - ROTATION_MID_SEC) / d2);
+  return clamp01(cubicHermite(0.5, 1.0, midSlopePerSec * d2, 0, v));
 }
 
 /**
@@ -106,24 +130,23 @@ export function computeFinaleCraneDrop(elapsedSec: number): number {
  * Asymmetric low-left -> right finale camera sweep [0, 1]:
  *  - [0.0, 0.5] spans 15.2s -> 17.5s (2.3s: deliberately slow low-angle reveal)
  *  - [0.5, 1.0] spans 17.5s -> 18.4s (0.9s: >2.5x faster decisive whip right)
+ * Exact C1-continuous velocity handoff at midpoint (0.56/s on both sides).
  */
 export function computeFinaleSweepProgress(elapsedSec: number): number {
   if (elapsedSec <= FINALE_SWEEP_START_SEC) return 0;
   if (elapsedSec >= FINALE_SWEEP_END_SEC) return 1;
 
+  const d1 = FINALE_SWEEP_MID_SEC - FINALE_SWEEP_START_SEC;
+  const d2 = FINALE_SWEEP_END_SEC - FINALE_SWEEP_MID_SEC;
+  const midSlopePerSec = 0.56;
+
   if (elapsedSec <= FINALE_SWEEP_MID_SEC) {
-    const u =
-      (elapsedSec - FINALE_SWEEP_START_SEC) /
-      (FINALE_SWEEP_MID_SEC - FINALE_SWEEP_START_SEC);
-    const eased = 0.35 * (u * u * (3 - 2 * u)) + 0.65 * Math.pow(u, 1.48);
-    return 0.5 * clamp01(eased);
+    const u = clamp01((elapsedSec - FINALE_SWEEP_START_SEC) / d1);
+    return clamp01(cubicHermite(0, 0.5, 0, midSlopePerSec * d1, u));
   }
 
-  const v =
-    (elapsedSec - FINALE_SWEEP_MID_SEC) /
-    (FINALE_SWEEP_END_SEC - FINALE_SWEEP_MID_SEC);
-  const fastEase = 1 - Math.pow(1 - clamp01(v), 2.3);
-  return 0.5 + 0.5 * fastEase;
+  const v = clamp01((elapsedSec - FINALE_SWEEP_MID_SEC) / d2);
+  return clamp01(cubicHermite(0.5, 1.0, midSlopePerSec * d2, 0, v));
 }
 
 /**

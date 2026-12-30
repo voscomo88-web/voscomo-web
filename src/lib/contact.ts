@@ -36,6 +36,8 @@ export interface MailtoInquiryPayload {
   email?: string;
   service?: ServiceInquiryType;
   budget?: string;
+  timeline?: string;
+  location?: string;
   description?: string;
 }
 
@@ -62,10 +64,14 @@ export function buildMailtoUrl(payload: MailtoInquiryPayload = {}): string {
   const cleanName = sanitizePlainText(payload.name, 120);
   const cleanEmail = sanitizePlainText(payload.email, 254);
   const cleanBudget = sanitizePlainText(payload.budget, 80);
+  const cleanTimeline = sanitizePlainText(payload.timeline, 100);
+  const cleanLocation = sanitizePlainText(payload.location, 120);
   const cleanDesc = sanitizePlainText(payload.description, 1500);
   if (cleanName) lines.push(`Name: ${cleanName}`);
   if (cleanEmail) lines.push(`Reply Email: ${cleanEmail}`);
   if (cleanBudget) lines.push(`Indicative Budget: ${cleanBudget}`);
+  if (cleanTimeline) lines.push(`Target Timeline: ${cleanTimeline}`);
+  if (cleanLocation) lines.push(`Location: ${cleanLocation}`);
   if (cleanDesc) {
     lines.push('', 'Project Brief:', cleanDesc);
   }
@@ -77,6 +83,8 @@ export interface WhatsAppBriefPayload {
   estimateDivision?: string;
   estimateScope?: string;
   budget?: string;
+  timeline?: string;
+  location?: string;
   name?: string;
   email?: string;
   description?: string;
@@ -94,12 +102,16 @@ export function buildStructuredWhatsAppBriefUrl(payload: WhatsAppBriefPayload): 
 
   const cleanScope = sanitizePlainText(payload.estimateScope, 100);
   const cleanBudget = sanitizePlainText(payload.budget, 100);
+  const cleanTimeline = sanitizePlainText(payload.timeline, 100);
+  const cleanLocation = sanitizePlainText(payload.location, 120);
   const cleanName = sanitizePlainText(payload.name, 120);
   const cleanEmail = sanitizePlainText(payload.email, 254);
   const cleanDesc = sanitizePlainText(payload.description, 1000);
 
   if (cleanScope) lines.push(`Scope: ${cleanScope}`);
   if (cleanBudget) lines.push(`Estimated Budget: ${cleanBudget}`);
+  if (cleanTimeline) lines.push(`Timeline: ${cleanTimeline}`);
+  if (cleanLocation) lines.push(`Location: ${cleanLocation}`);
   if (cleanName) lines.push(`Client: ${cleanName}`);
   if (cleanEmail) lines.push(`Email: ${cleanEmail}`);
   if (cleanDesc) {

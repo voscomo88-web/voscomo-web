@@ -7,6 +7,7 @@ import {
   computeFinaleCloseUp,
   computeFinaleCraneDrop,
   computeFinaleSweepProgress,
+  computeIdleBreathWeight,
   computeSideLockupShift,
   FINALE_LOGO_START_SEC,
   INTRO_AUTO_END_SEC,
@@ -19,6 +20,7 @@ interface StatueSceneProps {
   isPausedRef: React.MutableRefObject<boolean>;
   onWebGLUnsupported: () => void;
   onSceneReady?: () => void;
+  onTimelineFrame?: (elapsedSec: number) => void;
 }
 
 // Reusable scratch vectors (zero GC per frame)
@@ -53,12 +55,15 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
   isPausedRef,
   onWebGLUnsupported,
   onSceneReady,
+  onTimelineFrame,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const onUnsupportedRef = useRef(onWebGLUnsupported);
   onUnsupportedRef.current = onWebGLUnsupported;
   const onSceneReadyRef = useRef(onSceneReady);
   onSceneReadyRef.current = onSceneReady;
+  const onTimelineFrameRef = useRef(onTimelineFrame);
+  onTimelineFrameRef.current = onTimelineFrame;
 
   useEffect(() => {
     const container = mountRef.current;
@@ -148,6 +153,9 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
     let frameId = 0;
     let lastTimestamp = performance.now();
     let lastRenderAt = 0;
+    let viewportWidth = initialWidth;
+    let isMobileViewport = viewportWidth < 768;
+    bustStage.setViewportAspect(isMobileViewport);
 
     const handleContextLost = (e: Event) => {
       e.preventDefault();
@@ -159,11 +167,15 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
       if (!container || disposed) return;
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
+      if (w <= 0 || h <= 0) return;
+      viewportWidth = w;
+      isMobileViewport = w < 768;
+      bustStage.setViewportAspect(isMobileViewport);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
 
     const syncLoopState = () => {
       if (disposed) return;
@@ -214,18 +226,20 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
       frameId = window.setTimeout(poll, 5);
     }
 
+    // Tolerance prevents 60Hz mobile panels (~16.67ms cadence with slight rAF jitter)
+    // from skipping every other frame and dropping to 30fps, while capping 120Hz phones near 60fps.
+    const minFrameGapMs =
+      qualityProfile.frameIntervalMs > 0 ? Math.max(0, qualityProfile.frameIntervalMs - 3.5) : 0;
+    const maxDeltaSec = isSoftwareGl ? 0.45 : 0.06;
+
     function tick(now: number = performance.now()): void {
       if (disposed || document.hidden || !inView) return;
-      if (
-        qualityProfile.frameIntervalMs > 0 &&
-        lastRenderAt > 0 &&
-        now - lastRenderAt < qualityProfile.frameIntervalMs
-      ) {
+      if (minFrameGapMs > 0 && lastRenderAt > 0 && now - lastRenderAt < minFrameGapMs) {
         frameId = requestAnimationFrame(tick);
         return;
       }
       lastRenderAt = now;
-      const dt = Math.min(0.45, Math.max(0.001, (now - lastTimestamp) / 1000));
+      const dt = Math.min(maxDeltaSec, Math.max(0.001, (now - lastTimestamp) / 1000));
       lastTimestamp = now;
 
       if (textureLoaded && !isPausedRef.current) {
@@ -233,6 +247,8 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
       }
 
       const t = elapsedRef.current;
+      onTimelineFrameRef.current?.(t);
+
       const turnProgress = computeAsymmetricTurnProgress(t);
       const sideShift = computeSideLockupShift(t);
       const camZoom = smoothstep01((t - 0.25) / 6.8);
@@ -240,15 +256,14 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
       const sweepProgress = computeFinaleSweepProgress(t);
       const closeUp = computeFinaleCloseUp(t);
       const logoDim = smoothstep01((t - FINALE_LOGO_START_SEC) / 0.85);
+      const breathWeight = computeIdleBreathWeight(sideShift, craneDrop);
 
-      const w = container?.clientWidth || window.innerWidth;
-      const isMobileViewport = w < 768;
-      bustStage.setViewportAspect(isMobileViewport);
       bustStage.update(t, turnProgress, sideShift, {
         craneDrop,
         sweepProgress,
         closeUp,
         logoDim,
+        breathWeight,
       });
 
       // Phase 1-3: gentle orbital sweep -> lock bust heroically on the RIGHT
@@ -261,7 +276,7 @@ export const StatueScene: React.FC<StatueSceneProps> = ({
         (lockDist - midDist) * sideShift;
 
       const lateralShift = (isMobileViewport ? 0.0 : -1.24) * sideShift;
-      const idleDriftX = sideShift > 0.6 && craneDrop < 0.1 ? Math.sin(t * 0.34) * 0.038 : 0;
+      const idleDriftX = Math.sin(t * 0.34) * 0.038 * breathWeight;
       const camY = THREE.MathUtils.lerp(0.14, 0.02, turnProgress);
 
       _lookAt.set(lateralShift, isMobileViewport ? 0.04 * sideShift : -0.02, 0.06);

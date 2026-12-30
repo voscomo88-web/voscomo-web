@@ -8,6 +8,8 @@ export interface InquirySubmission {
   preferredService: ServiceInquiryType;
   description: string;
   budget?: string;
+  timeline?: string;
+  location?: string;
   preferredMethod: PreferredContactMethod;
   companyWebsite?: string; // Honeypot field (must remain empty)
 }
@@ -65,6 +67,8 @@ export function validateInquiryInput(raw: unknown): ValidationResult<InquirySubm
   const email = sanitizePlainText(record.email, 254).toLowerCase();
   const description = sanitizePlainText(record.description, 2500);
   const budget = sanitizePlainText(record.budget, 80);
+  const timeline = sanitizePlainText(record.timeline, 100);
+  const location = sanitizePlainText(record.location, 120);
 
   const preferredService =
     typeof record.preferredService === 'string' &&
@@ -101,6 +105,8 @@ export function validateInquiryInput(raw: unknown): ValidationResult<InquirySubm
       preferredService,
       description,
       budget: budget || undefined,
+      timeline: timeline || undefined,
+      location: location || undefined,
       preferredMethod,
     },
   };

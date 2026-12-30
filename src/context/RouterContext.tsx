@@ -18,6 +18,7 @@ import {
 } from '../lib/navigation';
 import { resolvePageColorTheme, type PageColorTheme } from '../lib/pageThemes';
 import type { ServiceInquiryType } from '../lib/contact';
+import { trackVoscomoEvent } from '../lib/analytics';
 
 export type WorkFilterKey = 'all' | 'videography' | 'photography' | 'digitalDesign';
 export type TransitionPhase = 'idle' | 'exit' | 'enter';
@@ -129,6 +130,20 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       document.head.appendChild(canonical);
     }
     canonical.setAttribute('href', canonicalUrl);
+
+    if (
+      !projectStoryId &&
+      (route === '/motion' ||
+        route === '/still' ||
+        route === '/design' ||
+        route === '/creative-direction' ||
+        route === '/work' ||
+        route === '/colour-science' ||
+        route === '/about' ||
+        route === '/contact')
+    ) {
+      trackVoscomoEvent('service_page_view', { page_path: route });
+    }
   }, [route, pathname, projectStoryId]);
 
   const performPageSwap = useCallback(

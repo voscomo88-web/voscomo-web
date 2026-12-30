@@ -6,6 +6,7 @@ export interface FinaleMotionState {
   sweepProgress: number;
   closeUp: number;
   logoDim: number;
+  breathWeight?: number;
 }
 
 export interface SculptureBustHandle {
@@ -139,14 +140,18 @@ const FRAGMENT_SHADER = /* glsl */ `
     float ndlKey = dot(N, keyDir);
     float wrapKey = max(0.0, (ndlKey + 0.52) / 1.52);
 
-    // Dry satin marble specular — ultra-refined and subtle (never glossy bronze/wet stone)
+    // Dry satin marble specular — chained multiplies avoid pow() cost on mobile GPUs
     vec3 H = normalize(keyDir + V);
     float ndh = max(0.0, dot(N, H));
-    float spec = pow(ndh, 14.0) * smoothstep(0.08, 0.55, luma) * 0.14;
+    float ndh2 = ndh * ndh;
+    float ndh4 = ndh2 * ndh2;
+    float ndh8 = ndh4 * ndh4;
+    float spec = (ndh8 * ndh4 * ndh2) * smoothstep(0.08, 0.55, luma) * 0.14;
 
     // Controlled razor-fine rim strictly on raised hair curls & stone edge (no foggy halo)
     float ndv = max(0.0, dot(N, V));
-    float fresnel = pow(1.0 - ndv, 3.6);
+    float invV = max(0.0, 1.0 - ndv);
+    float fresnel = invV * invV * invV * sqrt(invV);
     float rimMask = smoothstep(0.04, 0.25, luma);
     float rimLight = fresnel * rimMask * (0.35 + 0.65 * max(0.0, dot(N, rimDir) + 0.25));
 
@@ -211,8 +216,19 @@ const FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
-function separableBoxBlur(src: Float32Array, width: number, height: number, radius: number): Float32Array {
-  const temp = new Float32Array(src.length);
+// Precomputed sRGB -> linear LUT eliminates millions of Math.pow calls on startup
+const SRGB_TO_LINEAR_LUT = new Float32Array(256);
+for (let i = 0; i < 256; i++) {
+  SRGB_TO_LINEAR_LUT[i] = Math.pow(i / 255, 2.2);
+}
+
+function separableBoxBlur(
+  src: Float32Array,
+  width: number,
+  height: number,
+  radius: number,
+  temp: Float32Array,
+): Float32Array {
   const dst = new Float32Array(src.length);
   const inv = 1 / (radius * 2 + 1);
 
@@ -329,23 +345,25 @@ function buildSculptureMaps(
   const count = procW * procH;
   const lumaRaw = new Float32Array(count);
   const maskRaw = new Float32Array(count);
+  const blurTemp = new Float32Array(count);
+  // Precompute perceptual threshold in linear space (0.032^2.2 ≈ 0.00051)
+  const maskThreshLinear = Math.pow(0.032, 2.2);
 
   for (let i = 0; i < count; i++) {
     const p = i * 4;
-    const r = Math.pow(imgData[p] / 255, 2.2);
-    const g = Math.pow(imgData[p + 1] / 255, 2.2);
-    const b = Math.pow(imgData[p + 2] / 255, 2.2);
+    const r = SRGB_TO_LINEAR_LUT[imgData[p]];
+    const g = SRGB_TO_LINEAR_LUT[imgData[p + 1]];
+    const b = SRGB_TO_LINEAR_LUT[imgData[p + 2]];
     const l = Math.min(1, 0.2126 * r + 0.7152 * g + 0.0722 * b);
     lumaRaw[i] = l;
     // Perceptual silhouette threshold (keeps deep sculpted stone hollows opaque)
-    const percept = Math.pow(l, 1 / 2.2);
-    maskRaw[i] = percept > 0.032 ? 1 : percept / 0.032;
+    maskRaw[i] = l > maskThreshLinear ? 1 : Math.pow(l, 1 / 2.2) / 0.032;
   }
 
   // Dilate + soften mask so dark eyes, nostrils & cloak folds stay completely solid marble
   const scaleRadius = (r: number) => Math.max(1, Math.round(r * profile.blurScale));
-  let maskBlur = separableBoxBlur(maskRaw, procW, procH, scaleRadius(5));
-  maskBlur = separableBoxBlur(maskBlur, procW, procH, scaleRadius(3));
+  let maskBlur = separableBoxBlur(maskRaw, procW, procH, scaleRadius(5), blurTemp);
+  maskBlur = separableBoxBlur(maskBlur, procW, procH, scaleRadius(3), blurTemp);
   const maskData = new Uint8Array(count * 4);
   for (let i = 0; i < count; i++) {
     const solid = Math.min(1, Math.max(0, Math.max(maskRaw[i], maskBlur[i] * 1.45)));
@@ -358,9 +376,9 @@ function buildSculptureMaps(
   }
 
   // Multi-scale anatomical depth field (smooth macro volume + preserved micro relief)
-  const macro1 = separableBoxBlur(lumaRaw, procW, procH, scaleRadius(14));
-  const macro2 = separableBoxBlur(macro1, procW, procH, scaleRadius(10));
-  const midBlur = separableBoxBlur(lumaRaw, procW, procH, scaleRadius(3));
+  const macro1 = separableBoxBlur(lumaRaw, procW, procH, scaleRadius(14), blurTemp);
+  const macro2 = separableBoxBlur(macro1, procW, procH, scaleRadius(10), blurTemp);
+  const midBlur = separableBoxBlur(lumaRaw, procW, procH, scaleRadius(3), blurTemp);
 
   const depthData = new Uint8Array(count * 4);
   const normalHeight = new Float32Array(count);
@@ -515,7 +533,7 @@ export function createSculptureBustStage(options: {
     fragmentShader: FRAGMENT_SHADER,
     transparent: true,
     depthWrite: true,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
   });
 
   const bustMesh = new THREE.Mesh(geometry, material);
@@ -604,12 +622,15 @@ export function createSculptureBustStage(options: {
     const reveal = smoothstep(0.05, 1.85, elapsedSec);
     uniforms.uRevealAmount.value = 0.24 + 0.76 * reveal;
 
+    const breathWeight =
+      finale?.breathWeight ?? (sideShift > 0.5 && craneDrop < 0.1 ? 1 : 0);
+
     // 180-degree asymmetric sculptural key-light orbit followed by finale low-left -> right light arc
-    const idleBreath = sideShift > 0.5 && craneDrop < 0.1 ? Math.sin(elapsedSec * 0.55) * 0.08 : 0;
+    const idleBreath = Math.sin(elapsedSec * 0.55) * 0.08 * breathWeight;
     const baseAz = THREE.MathUtils.lerp(2.45, 0.42, turnProgress) + idleBreath;
     const baseEl =
       THREE.MathUtils.lerp(0.56, 0.42, turnProgress) +
-      Math.cos(elapsedSec * 0.42) * 0.03 * sideShift * (1 - craneDrop);
+      Math.cos(elapsedSec * 0.42) * 0.03 * breathWeight;
 
     const finaleAz = THREE.MathUtils.lerp(-0.72, 0.52, sweepProgress);
     const finaleEl = THREE.MathUtils.lerp(0.10, 0.48, sweepProgress);
@@ -639,7 +660,7 @@ export function createSculptureBustStage(options: {
     // Gentle sculptural 3D turn (preserves exact classical anatomy with zero side pinch)
     const startYaw = -0.34;
     const endYaw = isMobileLayout ? 0.0 : -0.05;
-    const yawBreath = sideShift > 0.6 && craneDrop < 0.1 ? Math.sin(elapsedSec * 0.38) * 0.025 : 0;
+    const yawBreath = Math.sin(elapsedSec * 0.38) * 0.025 * breathWeight;
     const baseYaw = THREE.MathUtils.lerp(startYaw, endYaw, turnProgress) + yawBreath;
     const finaleYaw = THREE.MathUtils.lerp(-0.13, 0.06, sweepProgress);
     bustMesh.rotation.y = THREE.MathUtils.lerp(
